@@ -34,6 +34,7 @@ abstract final class AppDimensions {
   ); // cubic-bezier(0.2, 0, 0, 1)
 
   static const double iconButtonSize = 40;
+  static const double avatarSize = 44;
   static const double logoSize = 64;
   static const double iconSizeSm = 18;
   static const double iconSize = 20;

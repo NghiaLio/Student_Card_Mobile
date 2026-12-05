@@ -18,6 +18,4 @@ abstract final class AppStrings {
   static const String loginSecurityNote =
       'Bảo mật phiên JWT · Ký số ECDSA P-256';
   static const String loginSupportLink = 'Cần hỗ trợ mở khóa tài khoản?';
-  static const String loginComingSoon =
-      'Chức năng đăng nhập sẽ được kết nối API ở bước sau.';
 }

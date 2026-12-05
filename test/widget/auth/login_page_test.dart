@@ -2,13 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:student_card_mobile/core/theme/app_theme.dart';
-import 'package:student_card_mobile/features/auth/presentation/pages/login_page.dart';
+import 'package:student_card_mobile/features/dashboard/strings/dashboard_strings.dart';
+import 'package:student_card_mobile/routes/app_router.dart';
 import 'package:student_card_mobile/shared/strings/app_strings.dart';
 
 void main() {
   Future<void> pumpLogin(WidgetTester tester) async {
     await tester.pumpWidget(
-      MaterialApp(theme: AppTheme.light, home: const LoginPage()),
+      MaterialApp.router(
+        theme: AppTheme.light,
+        routerConfig: AppRouter.create(),
+      ),
     );
     await tester.pumpAndSettle();
   }
@@ -26,11 +30,12 @@ void main() {
     expect(find.byType(Image), findsOneWidget);
   });
 
-  testWidgets('LoginPage submit shows placeholder snackbar', (tester) async {
+  testWidgets('LoginPage submit navigates to dashboard', (tester) async {
     await pumpLogin(tester);
     await tester.tap(find.text(AppStrings.loginSubmit));
     await tester.pumpAndSettle();
-    expect(find.text(AppStrings.loginComingSoon), findsOneWidget);
+    expect(find.text(DashboardStrings.headerName), findsOneWidget);
+    expect(find.text(DashboardStrings.walletTitle), findsOneWidget);
   });
 
   testWidgets('LoginPage toggles password visibility', (tester) async {

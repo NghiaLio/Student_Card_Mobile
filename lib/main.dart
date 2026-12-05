@@ -16,7 +16,7 @@ class SmartStudentCardApp extends StatelessWidget {
       title: 'Smart Student Card',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      routerConfig: AppRouter.router,
+      routerConfig: AppRouter.create(),
     );
   }
 }

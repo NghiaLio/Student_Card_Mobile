@@ -2,6 +2,8 @@ export 'package:student_card_mobile/shared/components/app_badge.dart';
 export 'package:student_card_mobile/shared/components/app_badge_count.dart';
 export 'package:student_card_mobile/shared/components/app_badge_dot.dart';
 export 'package:student_card_mobile/shared/components/app_badge_tone.dart';
+export 'package:student_card_mobile/shared/components/app_bottom_nav.dart';
+export 'package:student_card_mobile/shared/components/app_bottom_nav_item.dart';
 export 'package:student_card_mobile/shared/components/app_button.dart';
 export 'package:student_card_mobile/shared/components/app_button_variant.dart';
 export 'package:student_card_mobile/shared/components/app_card.dart';

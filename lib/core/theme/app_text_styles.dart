@@ -94,4 +94,13 @@ abstract final class AppTextStyles {
     color: AppColors.onSurface,
     fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
   );
+
+  static const TextStyle monoSm = TextStyle(
+    fontFamily: AppFonts.monoFallback,
+    fontSize: 13,
+    fontWeight: FontWeight.w500,
+    height: 19 / 13,
+    color: AppColors.onSurface,
+    fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+  );
 }
