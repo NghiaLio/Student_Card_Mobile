@@ -1,0 +1,285 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trang chủ Dashboard — Smart Student Card v2.0</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C65300',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#FFF7ED',
+        'on-primary-container': '#9A3412',
+        'secondary': '#475569',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#F1F5F9',
+        'on-secondary-container': '#1E293B',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-container': '#F1F5F9',
+        'on-surface-container': '#334155',
+        'surface-dim': '#E2E8F0',
+        'on-surface-variant': '#475569',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Wix Madefor Display"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header: Student Identity -->
+    <header class="bg-surface border-b border-outline-variant px-page-margin py-lg flex items-center justify-between gap-md">
+      <div class="flex items-center gap-md">
+        <div class="w-11 h-11 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center text-on-surface-container shrink-0">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">person</span>
+        </div>
+        <div>
+          <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Nguyễn Văn An</h1>
+          <p data-design-text-token="body-sm" class="font-mono text-body-sm text-on-surface-variant tabular-nums">SV20260001 · KTPM2026</p>
+        </div>
+      </div>
+
+      <!-- COMPONENT: button-icon -->
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Mở mã QR thẻ nhanh" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container text-on-surface hover:bg-surface-dim transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">qr_code_scanner</span>
+      </button>
+    </header>
+
+    <main class="flex-1 px-page-margin py-lg flex flex-col gap-xl">
+
+      <!-- Section 1: Card & Wallet Summary (card + wallet from dashboard aggregator) -->
+      <section aria-labelledby="section-wallet-card">
+        <h2 id="section-wallet-card" class="sr-only">Thẻ sinh viên và Ví thanh toán</h2>
+        <!-- COMPONENT: card-action -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-outline-variant rounded-lg p-lg flex flex-col gap-lg">
+          <header class="flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-title-lg text-on-primary-container" aria-hidden="true">credit_card</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Thẻ &amp; Ví sinh viên</span>
+            </div>
+            <!-- COMPONENT: badge-success -->
+            <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container">
+              <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">ACTIVE</span>
+            </span>
+          </header>
+
+          <div class="flex items-baseline justify-between gap-md">
+            <div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Số dư khả dụng</p>
+              <p data-design-text-token="display-lg-mobile" class="font-mono text-display-lg-mobile text-on-surface tabular-nums">475.000 đ</p>
+            </div>
+            <div class="text-right">
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Bộ đếm chip</p>
+              <p data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">TX #5</p>
+            </div>
+          </div>
+
+          <footer class="grid grid-cols-2 gap-sm pt-xs">
+            <!-- COMPONENT: button-with-icon -->
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-xs px-md py-md rounded-md bg-primary text-on-primary hover:opacity-90 transition-opacity duration-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">qr_code_2</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Quẹt thẻ</span>
+            </button>
+            <!-- COMPONENT: button-secondary -->
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-xs px-md py-md rounded-md bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-dim transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">payments</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Thanh toán</span>
+            </button>
+          </footer>
+        </article>
+      </section>
+
+      <!-- Section 2: Academic Snapshot (gpa, next_class, next_exam) -->
+      <section aria-labelledby="section-study" class="flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <h2 id="section-study" data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Học tập hôm nay</h2>
+          <a href="#study" data-design-text-token="label-lg" class="font-label text-label-lg text-on-primary-container hover:underline">Xem tất cả</a>
+        </div>
+
+        <!-- GPA Compact Card -->
+        <!-- COMPONENT: card-interactive -->
+        <a href="#grades" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface border border-outline-variant rounded-lg p-lg flex items-center justify-between gap-md hover:bg-surface-container transition-colors duration-state-change">
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">GPA tích lũy (Hệ 4.0)</span>
+            <div class="flex items-baseline gap-sm">
+              <span data-design-text-token="headline-lg" class="font-mono text-headline-lg text-on-surface tabular-nums">3.68</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">· 96 / 132 tín chỉ</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">chevron_right</span>
+        </a>
+
+        <!-- Next Class & Next Exam -->
+        <div class="grid grid-cols-1 gap-md">
+          <!-- COMPONENT: card-elevated -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="bg-surface border border-outline-variant rounded-lg p-lg flex flex-col gap-sm">
+            <header class="flex items-center justify-between gap-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary-container">TIẾT HỌC TIẾP THEO</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">09:30 – 11:30</span>
+            </header>
+            <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Phát triển ứng dụng di động</h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Hôm nay · Phòng B304 · Giảng viên Trần Minh</p>
+          </article>
+
+          <!-- COMPONENT: card-elevated -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="bg-surface border border-outline-variant rounded-lg p-lg flex flex-col gap-sm">
+            <header class="flex items-center justify-between gap-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-warning">LỊCH THI GẦN NHẤT</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">12/12 · 07:30</span>
+            </header>
+            <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Cơ sở dữ liệu phân tán</h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Phòng A201 · Hình thức: Trắc nghiệm &amp; Tự luận</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Section 3: Campus Quick Links (GET /api/campus-links) -->
+      <section aria-labelledby="section-links" class="flex flex-col gap-md">
+        <h2 id="section-links" data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Cổng thông tin</h2>
+
+        <div class="bg-surface border border-outline-variant rounded-lg divide-y divide-outline-variant overflow-hidden">
+          <a href="#academic" class="px-lg py-md flex items-center justify-between gap-md hover:bg-surface-container transition-colors duration-state-change">
+            <div class="flex items-center gap-md">
+              <span class="material-symbols-outlined text-title-lg text-on-surface-variant" aria-hidden="true">school</span>
+              <div>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Cổng đào tạo</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Đăng ký học phần &amp; thông báo</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">open_in_new</span>
+          </a>
+
+          <a href="#library" class="px-lg py-md flex items-center justify-between gap-md hover:bg-surface-container transition-colors duration-state-change">
+            <div class="flex items-center gap-md">
+              <span class="material-symbols-outlined text-title-lg text-on-surface-variant" aria-hidden="true">local_library</span>
+              <div>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Thư viện số</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Tra cứu giáo trình &amp; phòng tự học</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">open_in_new</span>
+          </a>
+
+          <a href="#scholarship" class="px-lg py-md flex items-center justify-between gap-md hover:bg-surface-container transition-colors duration-state-change">
+            <div class="flex items-center gap-md">
+              <span class="material-symbols-outlined text-title-lg text-on-surface-variant" aria-hidden="true">workspace_premium</span>
+              <div>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Học bổng &amp; CTSV</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Hồ sơ học bổng &amp; mở khóa thẻ</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">open_in_new</span>
+          </a>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Shell -->
+    <nav aria-label="Điều hướng chính" class="fixed bottom-md inset-x-page-margin max-w-md mx-auto bg-surface border border-outline-variant rounded-xl px-sm py-sm grid grid-cols-4 gap-xs z-20">
+      <a href="#home" aria-current="page" class="flex flex-col items-center justify-center gap-xs py-xs text-on-primary-container">
+        <span class="inline-flex items-center justify-center px-md py-xs rounded-full bg-primary-container text-on-primary-container">
+          <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Trang chủ</span>
+      </a>
+      <a href="#card" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="inline-flex items-center justify-center px-md py-xs rounded-full">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">credit_card</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Thẻ</span>
+      </a>
+      <a href="#study" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="inline-flex items-center justify-center px-md py-xs rounded-full">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">calendar_today</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Học tập</span>
+      </a>
+      <a href="#wallet" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="inline-flex items-center justify-center px-md py-xs rounded-full">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">account_balance_wallet</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Ví</span>
+      </a>
+    </nav>
+
+  </div>
+
+
+</body></html>

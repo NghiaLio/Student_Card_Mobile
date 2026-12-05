@@ -1,0 +1,195 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập sinh viên — Smart Student Card v2.0</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C65300',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#FFF7ED',
+        'on-primary-container': '#9A3412',
+        'secondary': '#475569',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#F1F5F9',
+        'on-secondary-container': '#1E293B',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-container': '#F1F5F9',
+        'on-surface-container': '#334155',
+        'surface-dim': '#E2E8F0',
+        'on-surface-variant': '#475569',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Wix Madefor Display"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background px-page-margin py-xl flex flex-col justify-between gap-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Brand & Title -->
+    <header class="flex flex-col items-center text-center gap-md pt-md">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrApsu_6PIVaHOwdbuurfrf3kFv9MBGFvwZ7pxnVBVA5Y2c_tEmijDdNYbdLCLaXowuqL6XvnXwKLFTp91VveTexwWsCJASgu9-OkQIdgiNiBpgVfvkNPKtEyMVc8snJ3tWTXReGzTWWhiN4-xLdPA--Mdi9Qbi6mcd1iohqug-4rCh5jStNpGPDdrSKagMn7r4phwIT4hXgCECJCTQXyNo2cszJiSsQuzEXKKsBeRNAHHg" alt="Logo Smart Student Card v2.0" class="w-16 h-16 rounded-xl border border-outline-variant object-cover bg-surface">
+      <div class="flex flex-col items-center gap-xs">
+        <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-primary-container text-on-primary-container">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">SMART STUDENT CARD · V2.0</span>
+        </span>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Đăng nhập sinh viên</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-balance">Truy cập thẻ sinh viên, ví thanh toán ECDSA và lịch học cá nhân.</p>
+      </div>
+    </header>
+
+    <!-- Login Form (POST /api/auth/login) -->
+    <main class="flex flex-col gap-lg">
+      <form class="bg-surface border border-outline-variant rounded-xl p-lg flex flex-col gap-lg">
+        <!-- COMPONENT: input-field-icon -->
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Email sinh viên</span>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-md text-on-surface-variant text-title-lg" aria-hidden="true">mail</span>
+            <input type="email" placeholder="sv01@school.edu.vn" inputmode="email" autocomplete="email" class="w-full pl-10 pr-md py-md rounded-md bg-surface border border-outline text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+        </label>
+
+        <!-- Password Field -->
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Mật khẩu</span>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-md text-on-surface-variant text-title-lg" aria-hidden="true">lock</span>
+            <input id="login-password" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password" class="w-full pl-10 pr-10 py-md rounded-md bg-surface border border-outline text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary">
+            <button type="button" onclick="toggleLoginPassword()" aria-label="Hiện hoặc ẩn mật khẩu" class="absolute right-md text-on-surface-variant hover:text-on-surface">
+              <span id="eye-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">visibility</span>
+            </button>
+          </div>
+        </label>
+
+        <!-- Remember & Forgot Password -->
+        <div class="flex items-center justify-between gap-sm">
+          <label class="inline-flex items-center gap-xs cursor-pointer">
+            <input type="checkbox" checked class="rounded-sm border-outline text-on-primary-container focus:ring-primary">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Ghi nhớ thiết bị</span>
+          </label>
+          <a href="#forgot" data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary-container hover:underline">Quên mật khẩu?</a>
+        </div>
+
+        <!-- COMPONENT: button-primary -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center px-lg py-md rounded-md bg-primary text-on-primary hover:opacity-90 transition-opacity duration-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Đăng nhập</span>
+        </button>
+
+        <!-- Divider -->
+        <div class="flex items-center gap-md">
+          <span class="flex-1 h-px bg-outline-variant" aria-hidden="true"></span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">hoặc</span>
+          <span class="flex-1 h-px bg-outline-variant" aria-hidden="true"></span>
+        </div>
+
+        <!-- Quick NFC / Biometric Login -->
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-xs px-lg py-md rounded-md bg-surface-container text-on-surface border border-outline-variant hover:opacity-90 transition-opacity duration-state-change">
+          <span class="material-symbols-outlined text-title-lg text-on-primary-container" aria-hidden="true">contactless</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Chạm thẻ NFC / Sinh trắc học</span>
+        </button>
+      </form>
+    </main>
+
+    <footer class="flex flex-col items-center gap-xs text-center pb-sm">
+      <div class="inline-flex items-center gap-xs text-on-surface-variant">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">verified_user</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Bảo mật phiên JWT · Ký số ECDSA P-256</span>
+      </div>
+      <a href="#support" data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary-container hover:underline">Cần hỗ trợ mở khóa tài khoản?</a>
+    </footer>
+
+  </div>
+
+  <script>
+    function toggleLoginPassword() {
+      var input = document.getElementById('login-password');
+      var icon = document.getElementById('eye-icon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility_off';
+      } else {
+        input.type = 'password';
+        icon.textContent = 'visibility';
+      }
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ví &amp; Lịch sử giao dịch — Smart Student Card v2.0</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C65300',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#FFF7ED',
+        'on-primary-container': '#9A3412',
+        'secondary': '#475569',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#F1F5F9',
+        'on-secondary-container': '#1E293B',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-container': '#F1F5F9',
+        'on-surface-container': '#334155',
+        'surface-dim': '#E2E8F0',
+        'on-surface-variant': '#475569',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Wix Madefor Display"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header -->
+    <header class="bg-surface border-b border-outline-variant px-page-margin py-lg flex items-center justify-between gap-md">
+      <div>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Ví sinh viên</h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Quản lý số dư &amp; lịch sử thanh toán</p>
+      </div>
+      <!-- COMPONENT: badge-success -->
+      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container">
+        <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">ACTIVE</span>
+      </span>
+    </header>
+
+    <main class="flex-1 px-page-margin py-lg flex flex-col gap-xl">
+
+      <!-- Wallet Balance Card (GET /api/wallets?student_id={studentId}) -->
+      <section aria-labelledby="wallet-balance">
+        <h2 id="wallet-balance" class="sr-only">Số dư ví hiện tại</h2>
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface border border-outline-variant rounded-lg p-lg flex flex-col gap-lg">
+          <div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Số dư khả dụng</p>
+            <p data-design-text-token="display-lg-mobile" class="font-mono text-display-lg-mobile text-on-surface tabular-nums">475.000 đ</p>
+          </div>
+          <footer class="grid grid-cols-2 gap-sm">
+            <!-- COMPONENT: button-with-icon -->
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-xs px-md py-md rounded-md bg-primary text-on-primary hover:opacity-90 transition-opacity duration-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">qr_code_2</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Thanh toán</span>
+            </button>
+            <!-- COMPONENT: button-secondary -->
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-xs px-md py-md rounded-md bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-dim transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Nạp tiền</span>
+            </button>
+          </footer>
+        </article>
+      </section>
+
+      <!-- Tabs: Giao dịch ví vs Lịch sử thanh toán -->
+      <!-- COMPONENT: tabs-horizontal -->
+      <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="flex flex-col gap-md">
+        <div role="tablist" aria-label="Lịch sử tài chính" class="grid grid-cols-2 p-xs rounded-md bg-surface-container border border-outline-variant gap-xs">
+          <button role="tab" id="tab-wallet-tx" aria-selected="true" aria-controls="panel-wallet-tx" tabindex="0" onclick="switchWalletTab(&#39;wallet&#39;)" class="py-sm px-md rounded-sm bg-surface text-on-surface font-label text-label-lg border border-outline-variant/60">
+            <span data-design-text-token="label-lg">Giao dịch ví</span>
+          </button>
+          <button role="tab" id="tab-payments" aria-selected="false" aria-controls="panel-payments" tabindex="-1" onclick="switchWalletTab(&#39;payments&#39;)" class="py-sm px-md rounded-sm text-on-surface-variant font-label text-label-lg hover:text-on-surface">
+            <span data-design-text-token="label-lg">Thanh toán thẻ</span>
+          </button>
+        </div>
+
+        <!-- Panel 1: Wallet Transactions (GET /api/wallets/{walletId}/transactions?limit=30) -->
+        <div role="tabpanel" id="panel-wallet-tx" aria-labelledby="tab-wallet-tx" tabindex="0" class="bg-surface border border-outline-variant rounded-lg divide-y divide-outline-variant">
+          <div class="px-lg py-md flex items-center justify-between gap-md">
+            <div>
+              <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Cơm trưa căn tin</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">05/12/2026 · 14:20 · CANTEEN-01</p>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums shrink-0">-25.000 đ</span>
+          </div>
+
+          <div class="px-lg py-md flex items-center justify-between gap-md">
+            <div>
+              <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Nạp tiền vào ví</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">03/12/2026 · 09:15 · Chuyển khoản</p>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-success tabular-nums shrink-0">+500.000 đ</span>
+          </div>
+
+          <div class="px-lg py-md flex items-center justify-between gap-md">
+            <div>
+              <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">In tài liệu thư viện</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">01/12/2026 · 16:05 · LIBRARY-POS</p>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums shrink-0">-12.000 đ</span>
+          </div>
+        </div>
+
+        <!-- Panel 2: Card Payments (GET /api/payments/student/{studentId}?limit=30) -->
+        <div role="tabpanel" id="panel-payments" aria-labelledby="tab-payments" tabindex="0" hidden class="bg-surface border border-outline-variant rounded-lg divide-y divide-outline-variant">
+          <div class="px-lg py-md flex items-center justify-between gap-md">
+            <div>
+              <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">CANTEEN-01 · TX #6</p>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">pos-order-20261205-0001 · COMPLETED</p>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums shrink-0">25.000 đ</span>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Bottom Navigation Shell (Identical to HomeDashboard, StudySchedule & MyCard) -->
+    <nav aria-label="Điều hướng chính" class="fixed bottom-md inset-x-page-margin max-w-md mx-auto bg-surface border border-outline-variant rounded-xl px-sm py-sm grid grid-cols-4 gap-xs z-20">
+      <a href="#home" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="inline-flex items-center justify-center px-md py-xs rounded-full">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Trang chủ</span>
+      </a>
+      <a href="#card" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="inline-flex items-center justify-center px-md py-xs rounded-full">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">credit_card</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Thẻ</span>
+      </a>
+      <a href="#study" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="inline-flex items-center justify-center px-md py-xs rounded-full">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">calendar_today</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Học tập</span>
+      </a>
+      <a href="#wallet" aria-current="page" class="flex flex-col items-center justify-center gap-xs py-xs text-on-primary-container">
+        <span class="inline-flex items-center justify-center px-md py-xs rounded-full bg-primary-container text-on-primary-container">
+          <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">account_balance_wallet</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Ví</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    function switchWalletTab(tabName) {
+      var isWallet = tabName === 'wallet';
+      var tabWallet = document.getElementById('tab-wallet-tx');
+      var tabPayments = document.getElementById('tab-payments');
+      var panelWallet = document.getElementById('panel-wallet-tx');
+      var panelPayments = document.getElementById('panel-payments');
+
+      tabWallet.setAttribute('aria-selected', isWallet ? 'true' : 'false');
+      tabWallet.setAttribute('tabindex', isWallet ? '0' : '-1');
+      tabPayments.setAttribute('aria-selected', !isWallet ? 'true' : 'false');
+      tabPayments.setAttribute('tabindex', !isWallet ? '0' : '-1');
+
+      if (isWallet) {
+        tabWallet.className = 'py-sm px-md rounded-sm bg-surface text-on-surface font-label text-label-lg border border-outline-variant/60';
+        tabPayments.className = 'py-sm px-md rounded-sm text-on-surface-variant font-label text-label-lg hover:text-on-surface';
+        panelWallet.removeAttribute('hidden');
+        panelPayments.setAttribute('hidden', '');
+      } else {
+        tabPayments.className = 'py-sm px-md rounded-sm bg-surface text-on-surface font-label text-label-lg border border-outline-variant/60';
+        tabWallet.className = 'py-sm px-md rounded-sm text-on-surface-variant font-label text-label-lg hover:text-on-surface';
+        panelPayments.removeAttribute('hidden');
+        panelWallet.setAttribute('hidden', '');
+      }
+    }
+  </script>
+
+
+</body></html>

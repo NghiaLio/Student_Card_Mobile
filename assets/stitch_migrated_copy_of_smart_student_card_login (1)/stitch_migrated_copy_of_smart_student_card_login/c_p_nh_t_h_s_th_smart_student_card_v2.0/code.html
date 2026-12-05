@@ -1,0 +1,173 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cập nhật hồ sơ thẻ — Smart Student Card v2.0</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C65300',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#FFF7ED',
+        'on-primary-container': '#9A3412',
+        'secondary': '#475569',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#F1F5F9',
+        'on-secondary-container': '#1E293B',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-container': '#F1F5F9',
+        'on-surface-container': '#334155',
+        'surface-dim': '#E2E8F0',
+        'on-surface-variant': '#475569',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Wix Madefor Display"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Task Flow Header -->
+    <header class="bg-surface border-b border-outline-variant px-page-margin py-lg flex items-center gap-md">
+      <!-- COMPONENT: button-icon -->
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Quay lại thẻ của tôi" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container text-on-surface hover:bg-surface-dim transition-colors duration-state-change shrink-0">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+      </button>
+      <div>
+        <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Cập nhật hồ sơ thẻ</h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Tự động giữ lại các trường không đổi</p>
+      </div>
+    </header>
+
+    <main class="flex-1 px-page-margin py-lg flex flex-col gap-xl">
+
+      <!-- Profile Fields (PUT /api/cards/{cardId}/profile) -->
+      <form class="flex flex-col gap-xl">
+        <section aria-labelledby="card-info" class="bg-surface border border-outline-variant rounded-lg p-lg flex flex-col gap-lg">
+          <div class="flex items-center justify-between gap-sm pb-sm border-b border-outline-variant">
+            <div>
+              <h2 id="card-info" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Nguyễn Văn An</h2>
+              <p data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">SV20260001 · CNTT</p>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Cố định</span>
+          </div>
+
+          <label class="flex flex-col gap-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Email sinh viên</span>
+            <input type="email" value="a@school.edu.vn" placeholder="newmail@school.edu.vn" inputmode="email" class="w-full px-md py-md rounded-md bg-surface border border-outline text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+          </label>
+
+          <label class="flex flex-col gap-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Lớp sinh hoạt</span>
+            <input type="text" value="KTPM2026" placeholder="KTPM2026B" class="w-full px-md py-md rounded-md bg-surface border border-outline text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+          </label>
+
+          <label class="flex flex-col gap-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Chuyên ngành</span>
+            <input type="text" value="Kỹ thuật phần mềm" class="w-full px-md py-md rounded-md bg-surface border border-outline text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+          </label>
+        </section>
+
+        <!-- PIN Confirmation -->
+        <section aria-labelledby="pin-confirm" class="bg-surface border border-outline-variant rounded-lg p-lg flex flex-col gap-md">
+          <h2 id="pin-confirm" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Xác thực mã PIN 6 số</h2>
+          <input type="password" inputmode="numeric" maxlength="6" placeholder="••••••" aria-label="Mã PIN 6 số" class="w-full px-md py-md rounded-md bg-surface border border-outline font-mono text-mono-md text-on-surface tracking-widest focus:border-primary focus:ring-1 focus:ring-primary">
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-balance">
+            Yêu cầu nhập PIN để ghi thông tin mới lên chip thẻ.
+          </p>
+        </section>
+      </form>
+
+    </main>
+
+    <!-- Sticky Action Footer -->
+    <footer class="fixed bottom-0 inset-x-0 max-w-md mx-auto bg-surface border-t border-outline-variant px-page-margin py-md grid grid-cols-3 gap-sm z-20">
+      <!-- COMPONENT: button-secondary -->
+      <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="col-span-1 inline-flex items-center justify-center px-md py-md rounded-md bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-dim transition-colors duration-state-change">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Hủy</span>
+      </button>
+      <!-- COMPONENT: button-primary -->
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="col-span-2 inline-flex items-center justify-center px-lg py-md rounded-md bg-primary text-on-primary hover:opacity-90 transition-opacity duration-state-change">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Lưu lên chip thẻ</span>
+      </button>
+    </footer>
+
+  </div>
+
+
+</body></html>

@@ -1,0 +1,412 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Học tập: Thời khóa biểu (Dạng lịch) — Smart Student Card v2.0</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C65300',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#FFF7ED',
+        'on-primary-container': '#9A3412',
+        'secondary': '#475569',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#F1F5F9',
+        'on-secondary-container': '#1E293B',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-container': '#F1F5F9',
+        'on-surface-container': '#334155',
+        'surface-dim': '#E2E8F0',
+        'on-surface-variant': '#475569',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Wix Madefor Display"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header (Identical to StudySchedule.html) -->
+    <header class="bg-surface border-b border-outline-variant px-page-margin py-lg flex items-center justify-between gap-md">
+      <div>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Lịch học &amp; Lịch thi</h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Học kỳ 2 · Năm học 2025–2026</p>
+      </div>
+      <!-- COMPONENT: button-icon -->
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Thêm lịch học thủ công" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container text-on-surface hover:bg-surface-dim transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">add</span>
+      </button>
+    </header>
+
+    <main class="flex-1 px-page-margin py-lg flex flex-col gap-lg">
+
+      <!-- View Mode Switcher + AI Import Shortcut -->
+      <div class="flex items-center justify-between gap-sm">
+        <div class="inline-flex p-xs rounded-md bg-surface-container border border-outline-variant gap-xs" role="group" aria-label="Chế độ hiển thị">
+          <button type="button" class="inline-flex items-center gap-xs px-md py-xs rounded-sm text-on-surface-variant font-label text-label-sm hover:text-on-surface">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">view_agenda</span>
+            <span data-design-text-token="label-sm">Danh sách</span>
+          </button>
+          <button type="button" aria-pressed="true" class="inline-flex items-center gap-xs px-md py-xs rounded-sm bg-surface text-on-surface font-label text-label-sm border border-outline-variant/60">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">calendar_month</span>
+            <span data-design-text-token="label-sm">Dạng lịch</span>
+          </button>
+        </div>
+
+        <button type="button" class="inline-flex items-center gap-xs px-md py-sm rounded-md bg-primary text-on-primary hover:opacity-90 transition-opacity duration-state-change">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">auto_awesome</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">AI Import</span>
+        </button>
+      </div>
+
+      <!-- Month Calendar Card -->
+      <section aria-labelledby="calendar-month" class="bg-surface border border-outline-variant rounded-lg p-lg flex flex-col gap-md">
+        <header class="flex items-center justify-between">
+          <h2 id="calendar-month" data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Tháng 12, 2026</h2>
+          <div class="flex items-center gap-xs">
+            <button type="button" aria-label="Tháng trước" class="w-8 h-8 rounded-full bg-surface-container text-on-surface flex items-center justify-center hover:bg-surface-dim">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">chevron_left</span>
+            </button>
+            <button type="button" aria-label="Tháng sau" class="w-8 h-8 rounded-full bg-surface-container text-on-surface flex items-center justify-center hover:bg-surface-dim">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Weekday Headers -->
+        <div class="grid grid-cols-7 text-center">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant py-xs">T2</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant py-xs">T3</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant py-xs">T4</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant py-xs">T5</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant py-xs">T6</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant py-xs">T7</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant py-xs">CN</span>
+        </div>
+
+        <!-- Calendar Days Grid (Dec 2026 starts on Tuesday) -->
+        <div class="grid grid-cols-7 gap-y-xs text-center">
+          <span aria-hidden="true"></span>
+
+          <button type="button" onclick="selectDay(1)" data-day="1" class="day-btn flex flex-col items-center justify-center py-xs rounded-md hover:bg-surface-container">
+            <span class="w-8 h-8 flex items-center justify-center rounded-full font-mono text-mono-md text-on-surface tabular-nums">1</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-transparent"></span>
+          </button>
+          <button type="button" onclick="selectDay(2)" data-day="2" class="day-btn flex flex-col items-center justify-center py-xs rounded-md hover:bg-surface-container">
+            <span class="w-8 h-8 flex items-center justify-center rounded-full font-mono text-mono-md text-on-surface tabular-nums">2</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+          </button>
+          <button type="button" onclick="selectDay(3)" data-day="3" class="day-btn flex flex-col items-center justify-center py-xs rounded-md hover:bg-surface-container">
+            <span class="w-8 h-8 flex items-center justify-center rounded-full font-mono text-mono-md text-on-surface tabular-nums">3</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+          </button>
+          <button type="button" onclick="selectDay(4)" data-day="4" class="day-btn flex flex-col items-center justify-center py-xs rounded-md hover:bg-surface-container">
+            <span class="w-8 h-8 flex items-center justify-center rounded-full font-mono text-mono-md text-on-surface tabular-nums">4</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-transparent"></span>
+          </button>
+          <!-- Selected Day: 5 (Today) -->
+          <button type="button" onclick="selectDay(5)" data-day="5" class="day-btn flex flex-col items-center justify-center py-xs rounded-md">
+            <span class="day-circle w-8 h-8 flex items-center justify-center rounded-full bg-primary text-on-primary font-mono text-mono-md tabular-nums">5</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-primary mt-0.5"></span>
+          </button>
+          <button type="button" onclick="selectDay(6)" data-day="6" class="day-btn flex flex-col items-center justify-center py-xs rounded-md hover:bg-surface-container">
+            <span class="day-circle w-8 h-8 flex items-center justify-center rounded-full font-mono text-mono-md text-on-surface tabular-nums">6</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-primary mt-0.5"></span>
+          </button>
+
+          <!-- Week 2 -->
+          <button type="button" onclick="selectDay(7)" data-day="7" class="day-btn flex flex-col items-center justify-center py-xs rounded-md hover:bg-surface-container">
+            <span class="w-8 h-8 flex items-center justify-center rounded-full font-mono text-mono-md text-on-surface tabular-nums">7</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+          </button>
+          <button type="button" onclick="selectDay(8)" data-day="8" class="day-btn flex flex-col items-center justify-center py-xs rounded-md hover:bg-surface-container">
+            <span class="w-8 h-8 flex items-center justify-center rounded-full font-mono text-mono-md text-on-surface tabular-nums">8</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-transparent"></span>
+          </button>
+          <button type="button" onclick="selectDay(9)" data-day="9" class="day-btn flex flex-col items-center justify-center py-xs rounded-md hover:bg-surface-container">
+            <span class="w-8 h-8 flex items-center justify-center rounded-full font-mono text-mono-md text-on-surface tabular-nums">9</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+          </button>
+          <button type="button" onclick="selectDay(10)" data-day="10" class="day-btn flex flex-col items-center justify-center py-xs rounded-md hover:bg-surface-container">
+            <span class="w-8 h-8 flex items-center justify-center rounded-full font-mono text-mono-md text-on-surface tabular-nums">10</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+          </button>
+          <button type="button" onclick="selectDay(11)" data-day="11" class="day-btn flex flex-col items-center justify-center py-xs rounded-md hover:bg-surface-container">
+            <span class="w-8 h-8 flex items-center justify-center rounded-full font-mono text-mono-md text-on-surface tabular-nums">11</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-transparent"></span>
+          </button>
+          <button type="button" onclick="selectDay(12)" data-day="12" class="day-btn flex flex-col items-center justify-center py-xs rounded-md hover:bg-surface-container">
+            <span class="day-circle w-8 h-8 flex items-center justify-center rounded-full font-mono text-mono-md text-on-surface tabular-nums">12</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-warning mt-0.5"></span>
+          </button>
+          <button type="button" onclick="selectDay(13)" data-day="13" class="day-btn flex flex-col items-center justify-center py-xs rounded-md hover:bg-surface-container">
+            <span class="w-8 h-8 flex items-center justify-center rounded-full font-mono text-mono-md text-on-surface tabular-nums">13</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-transparent"></span>
+          </button>
+
+          <!-- Week 3 -->
+          <button type="button" onclick="selectDay(14)" data-day="14" class="day-btn flex flex-col items-center justify-center py-xs rounded-md hover:bg-surface-container">
+            <span class="w-8 h-8 flex items-center justify-center rounded-full font-mono text-mono-md text-on-surface tabular-nums">14</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-transparent"></span>
+          </button>
+          <button type="button" onclick="selectDay(15)" data-day="15" class="day-btn flex flex-col items-center justify-center py-xs rounded-md hover:bg-surface-container">
+            <span class="w-8 h-8 flex items-center justify-center rounded-full font-mono text-mono-md text-on-surface tabular-nums">15</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-transparent"></span>
+          </button>
+          <button type="button" onclick="selectDay(16)" data-day="16" class="day-btn flex flex-col items-center justify-center py-xs rounded-md hover:bg-surface-container">
+            <span class="day-circle w-8 h-8 flex items-center justify-center rounded-full font-mono text-mono-md text-on-surface tabular-nums">16</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-warning mt-0.5"></span>
+          </button>
+          <button type="button" onclick="selectDay(17)" data-day="17" class="day-btn flex flex-col items-center justify-center py-xs rounded-md hover:bg-surface-container">
+            <span class="w-8 h-8 flex items-center justify-center rounded-full font-mono text-mono-md text-on-surface tabular-nums">17</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-transparent"></span>
+          </button>
+          <button type="button" onclick="selectDay(18)" data-day="18" class="day-btn flex flex-col items-center justify-center py-xs rounded-md hover:bg-surface-container">
+            <span class="w-8 h-8 flex items-center justify-center rounded-full font-mono text-mono-md text-on-surface tabular-nums">18</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-transparent"></span>
+          </button>
+          <button type="button" onclick="selectDay(19)" data-day="19" class="day-btn flex flex-col items-center justify-center py-xs rounded-md hover:bg-surface-container">
+            <span class="w-8 h-8 flex items-center justify-center rounded-full font-mono text-mono-md text-on-surface tabular-nums">19</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-transparent"></span>
+          </button>
+          <button type="button" onclick="selectDay(20)" data-day="20" class="day-btn flex flex-col items-center justify-center py-xs rounded-md hover:bg-surface-container">
+            <span class="w-8 h-8 flex items-center justify-center rounded-full font-mono text-mono-md text-on-surface tabular-nums">20</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-transparent"></span>
+          </button>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex items-center gap-lg pt-sm border-t border-outline-variant">
+          <div class="flex items-center gap-xs">
+            <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Lịch học</span>
+          </div>
+          <div class="flex items-center gap-xs">
+            <span class="w-2 h-2 rounded-full bg-warning" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Lịch thi</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Selected Day Agenda -->
+      <section aria-labelledby="selected-day-title" class="flex flex-col gap-sm">
+        <div class="flex items-center justify-between">
+          <h2 id="selected-day-title" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Thứ Bảy, 05/12/2026 · Hôm nay</h2>
+          <span id="selected-day-count" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">2 môn học</span>
+        </div>
+
+        <div id="agenda-list" class="flex flex-col gap-sm">
+          <!-- Slot 1 -->
+          <article class="bg-surface border border-outline-variant rounded-lg p-lg flex items-start gap-md">
+            <div class="flex flex-col items-end shrink-0 pt-xs">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-primary-container tabular-nums">09:30</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">11:30</span>
+            </div>
+            <div class="w-px self-stretch bg-outline-variant" aria-hidden="true"></div>
+            <div class="flex-1 flex flex-col gap-xs">
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Phát triển ứng dụng di động</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Phòng B304 · GV Trần Minh</p>
+            </div>
+          </article>
+
+          <!-- Slot 2 -->
+          <article class="bg-surface border border-outline-variant rounded-lg p-lg flex items-start gap-md">
+            <div class="flex flex-col items-end shrink-0 pt-xs">
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-variant tabular-nums">13:30</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">15:30</span>
+            </div>
+            <div class="w-px self-stretch bg-outline-variant" aria-hidden="true"></div>
+            <div class="flex-1 flex flex-col gap-xs">
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">An toàn và Bảo mật thông tin</h3>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Phòng C102 · GV Lê Hoàng</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Shell (Identical to StudySchedule.html) -->
+    <nav aria-label="Điều hướng chính" class="fixed bottom-md inset-x-page-margin max-w-md mx-auto bg-surface border border-outline-variant rounded-xl px-sm py-sm grid grid-cols-4 gap-xs z-20">
+      <a href="#home" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="inline-flex items-center justify-center px-md py-xs rounded-full">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Trang chủ</span>
+      </a>
+      <a href="#card" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="inline-flex items-center justify-center px-md py-xs rounded-full">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">credit_card</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Thẻ</span>
+      </a>
+      <a href="#study" aria-current="page" class="flex flex-col items-center justify-center gap-xs py-xs text-on-primary-container">
+        <span class="inline-flex items-center justify-center px-md py-xs rounded-full bg-primary-container text-on-primary-container">
+          <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">calendar_today</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Học tập</span>
+      </a>
+      <a href="#wallet" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="inline-flex items-center justify-center px-md py-xs rounded-full">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">account_balance_wallet</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Ví</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    var agendaData = {
+      5: {
+        title: 'Thứ Bảy, 05/12/2026 · Hôm nay',
+        count: '2 môn học',
+        items: [
+          { start: '09:30', end: '11:30', name: 'Phát triển ứng dụng di động', meta: 'Phòng B304 · GV Trần Minh', highlight: true },
+          { start: '13:30', end: '15:30', name: 'An toàn và Bảo mật thông tin', meta: 'Phòng C102 · GV Lê Hoàng', highlight: false }
+        ]
+      },
+      6: {
+        title: 'Chủ Nhật, 06/12/2026',
+        count: '1 môn học',
+        items: [
+          { start: '07:30', end: '09:30', name: 'Cơ sở dữ liệu phân tán', meta: 'Phòng A201 · GV Phạm Lan', highlight: false }
+        ]
+      },
+      12: {
+        title: 'Thứ Bảy, 12/12/2026 · Lịch thi',
+        count: '1 môn thi',
+        items: [
+          { start: '07:30', end: '09:00', name: 'Thi: Cơ sở dữ liệu phân tán', meta: 'Phòng A201 · Số báo danh: 18', highlight: true }
+        ]
+      },
+      16: {
+        title: 'Thứ Tư, 16/12/2026 · Lịch thi',
+        count: '1 môn thi',
+        items: [
+          { start: '13:30', end: '15:00', name: 'Thi: Phát triển ứng dụng di động', meta: 'Phòng Lab B102 · Thực hành', highlight: true }
+        ]
+      }
+    };
+
+    function selectDay(day) {
+      var buttons = document.querySelectorAll('.day-btn');
+      for (var i = 0; i < buttons.length; i++) {
+        var circle = buttons[i].querySelector('span:first-child');
+        if (Number(buttons[i].getAttribute('data-day')) === day) {
+          circle.className = 'day-circle w-8 h-8 flex items-center justify-center rounded-full bg-primary text-on-primary font-mono text-mono-md tabular-nums';
+        } else {
+          circle.className = 'day-circle w-8 h-8 flex items-center justify-center rounded-full font-mono text-mono-md text-on-surface tabular-nums';
+        }
+      }
+
+      var info = agendaData[day] || {
+        title: 'Ngày ' + (day < 10 ? '0' + day : day) + '/12/2026',
+        count: 'Trống lịch',
+        items: []
+      };
+
+      document.getElementById('selected-day-title').textContent = info.title;
+      document.getElementById('selected-day-count').textContent = info.count;
+
+      var container = document.getElementById('agenda-list');
+      if (info.items.length === 0) {
+        container.innerHTML = '<div class="bg-surface border border-outline-variant rounded-lg p-lg text-center"><p class="font-body text-body-sm text-on-surface-variant">Không có lịch học hoặc lịch thi trong ngày này.</p></div>';
+        return;
+      }
+
+      container.innerHTML = info.items.map(function (item) {
+        var startClass = item.highlight ? 'text-primary' : 'text-on-surface-variant';
+        return '<article class="bg-surface border border-outline-variant rounded-lg p-lg flex items-start gap-md">' +
+          '<div class="flex flex-col items-end shrink-0 pt-xs">' +
+            '<span class="font-mono text-mono-md ' + startClass + ' tabular-nums">' + item.start + '</span>' +
+            '<span class="font-label text-label-sm text-on-surface-variant tabular-nums">' + item.end + '</span>' +
+          '</div>' +
+          '<div class="w-px self-stretch bg-outline-variant" aria-hidden="true"></div>' +
+          '<div class="flex-1 flex flex-col gap-xs">' +
+            '<h3 class="font-title text-title-lg text-on-surface">' + item.name + '</h3>' +
+            '<p class="font-body text-body-sm text-on-surface-variant">' + item.meta + '</p>' +
+          '</div>' +
+        '</article>';
+      }).join('');
+    }
+  </script>
+
+
+</body></html>

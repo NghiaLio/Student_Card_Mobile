@@ -1,0 +1,457 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thẻ của tôi (Smart Card) — Smart Student Card v2.0</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C65300',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#FFF7ED',
+        'on-primary-container': '#9A3412',
+        'secondary': '#475569',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#F1F5F9',
+        'on-secondary-container': '#1E293B',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-container': '#F1F5F9',
+        'on-surface-container': '#334155',
+        'surface-dim': '#E2E8F0',
+        'on-surface-variant': '#475569',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Wix Madefor Display"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header -->
+    <header class="bg-surface border-b border-outline-variant px-page-margin py-lg flex items-center justify-between gap-md">
+      <div>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Thẻ sinh viên</h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Đọc nhanh không cần PIN · ECDSA P-256</p>
+      </div>
+      <!-- COMPONENT: badge-success -->
+      <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container">
+        <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">ACTIVE</span>
+      </span>
+    </header>
+
+    <main class="flex-1 px-page-margin py-lg flex flex-col gap-xl">
+
+      <!-- Physical-style Virtual Student Card (POST /api/cards/{cardId}/read) -->
+      <section aria-label="Thẻ sinh viên vật lý" class="flex flex-col gap-md">
+
+        <!-- Standalone Physical Card -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="outlined" class="rounded-xl overflow-hidden border border-outline bg-on-surface text-surface flex flex-col">
+          <!-- Card Top Header Strip -->
+          <header class="bg-primary text-on-primary px-lg py-md flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">school</span>
+              <div>
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary">THẺ SINH VIÊN THÔNG MINH</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-title-lg text-on-primary" aria-hidden="true">contactless</span>
+          </header>
+
+          <!-- Card Main Face -->
+          <div class="p-lg flex flex-col gap-lg">
+            <div class="flex items-start justify-between gap-md">
+              <div class="flex items-center gap-md">
+                <!-- Portrait Photo (3:4) -->
+                <div class="w-16 h-20 rounded-md bg-surface-container border border-outline/40 flex items-center justify-center text-on-surface-variant shrink-0">
+                  <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">person</span>
+                </div>
+                <div class="flex flex-col gap-xs">
+                  <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-surface">Nguyễn Văn An</h3>
+                  <p data-design-text-token="mono-md" class="font-mono text-mono-md text-primary-container tabular-nums">SV20260001</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-surface-dim">CNTT · KTPM2026</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-surface-dim tabular-nums">Khóa 2026–2030</p>
+                </div>
+              </div>
+
+              <!-- Smart Chip -->
+              <div class="w-10 h-8 rounded-sm bg-warning-container border border-warning/40 flex items-center justify-center text-on-warning-container shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-title-lg">memory</span>
+              </div>
+            </div>
+
+            <!-- Card Bottom Serial Strip -->
+            <div class="pt-sm border-t border-surface/20 flex items-center justify-between gap-sm">
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm text-surface-dim tabular-nums">SN 261205-7CCF6E</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary-container">JAVA CARD · ECDSA</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card Actions Separated Below -->
+        <div class="grid grid-cols-2 gap-sm">
+          <!-- COMPONENT: button-with-icon -->
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-xs px-md py-md rounded-md bg-primary text-on-primary hover:opacity-90 transition-opacity duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">qr_code_2</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Quẹt QR / NFC</span>
+          </button>
+          <!-- COMPONENT: button-secondary -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="openCodeDialog(&#39;qr&#39;)" class="inline-flex items-center justify-center gap-xs px-md py-md rounded-md bg-surface text-on-surface border border-outline-variant hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">qr_code</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Mã QR / Barcode</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- On-Card Chip Status (GET /on-card-status) -->
+      <section aria-labelledby="chip-status" class="flex flex-col gap-md">
+        <h2 id="chip-status" data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Trạng thái trên chip</h2>
+
+        <div class="bg-surface border border-outline-variant rounded-lg divide-y divide-outline-variant">
+          <div class="px-lg py-md flex items-center justify-between gap-md">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Lần thử PIN còn lại</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">9 / 9 (3 đợt)</span>
+          </div>
+          <div class="px-lg py-md flex items-center justify-between gap-md">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Bộ đếm giao dịch</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">TX #5</span>
+          </div>
+          <div class="px-lg py-md flex items-center justify-between gap-md">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Khóa mật mã ECDSA</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-success">Đã khởi tạo</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card Management Actions (Requires 6-digit PIN) -->
+      <section aria-labelledby="card-manage" class="flex flex-col gap-md">
+        <h2 id="card-manage" data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Quản lý thẻ (Yêu cầu PIN)</h2>
+
+        <div class="bg-surface border border-outline-variant rounded-lg divide-y divide-outline-variant overflow-hidden">
+          <a href="#change-pin" class="px-lg py-md flex items-center justify-between gap-md hover:bg-surface-container transition-colors duration-state-change">
+            <div class="flex items-center gap-md">
+              <span class="material-symbols-outlined text-title-lg text-on-surface-variant" aria-hidden="true">pin</span>
+              <div>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Đổi mã PIN 6 số</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Không trùng PIN cũ hoặc PIN yếu</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+
+          <a href="#edit-profile" class="px-lg py-md flex items-center justify-between gap-md hover:bg-surface-container transition-colors duration-state-change">
+            <div class="flex items-center gap-md">
+              <span class="material-symbols-outlined text-title-lg text-on-surface-variant" aria-hidden="true">badge</span>
+              <div>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Cập nhật hồ sơ thẻ</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Email, lớp sinh hoạt trên chip</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+
+          <a href="#edit-photo" class="px-lg py-md flex items-center justify-between gap-md hover:bg-surface-container transition-colors duration-state-change">
+            <div class="flex items-center gap-md">
+              <span class="material-symbols-outlined text-title-lg text-on-surface-variant" aria-hidden="true">photo_camera</span>
+              <div>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Đổi / Xóa ảnh thẻ</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Tự động nén JPEG ≤ 15 KB</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Shell (Identical to HomeDashboard & StudySchedule) -->
+    <nav aria-label="Điều hướng chính" class="fixed bottom-md inset-x-page-margin max-w-md mx-auto bg-surface border border-outline-variant rounded-xl px-sm py-sm grid grid-cols-4 gap-xs z-20">
+      <a href="#home" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="inline-flex items-center justify-center px-md py-xs rounded-full">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Trang chủ</span>
+      </a>
+      <a href="#card" aria-current="page" class="flex flex-col items-center justify-center gap-xs py-xs text-on-primary-container">
+        <span class="inline-flex items-center justify-center px-md py-xs rounded-full bg-primary-container text-on-primary-container">
+          <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">credit_card</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Thẻ</span>
+      </a>
+      <a href="#study" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="inline-flex items-center justify-center px-md py-xs rounded-full">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">calendar_today</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Học tập</span>
+      </a>
+      <a href="#wallet" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="inline-flex items-center justify-center px-md py-xs rounded-full">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">account_balance_wallet</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Ví</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <!-- QR / Barcode Display Dialog (Hidden by default; opened via "Mã QR / Barcode") -->
+  <div id="code-dialog" role="dialog" aria-modal="true" aria-labelledby="code-dialog-title" class="hidden fixed inset-0 z-50 bg-on-surface/50 px-page-margin flex items-center justify-center" onclick="if (event.target === this) closeCodeDialog()">
+    <div class="w-full max-w-sm bg-surface border border-outline-variant rounded-xl p-lg flex flex-col gap-md">
+      <!-- Dialog Header -->
+      <div class="flex items-start justify-between gap-md">
+        <div>
+          <h2 id="code-dialog-title" data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Mã quét thẻ sinh viên</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Cho máy POS hoặc đầu đọc quét trực tiếp</p>
+        </div>
+        <button type="button" onclick="closeCodeDialog()" aria-label="Đóng hộp thoại" class="w-8 h-8 rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Mode Switcher: QR (Thanh toán) vs Barcode (Thông tin / Check-in) -->
+      <div role="tablist" aria-label="Loại mã quét" class="bg-surface-container p-xs rounded-lg grid grid-cols-2 gap-xs">
+        <button id="tab-qr" type="button" role="tab" aria-selected="true" onclick="switchCodeTab(&#39;qr&#39;)" class="inline-flex items-center justify-center gap-xs px-sm py-sm rounded-md bg-surface text-on-primary-container border border-outline-variant">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">qr_code_2</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">QR Thanh toán</span>
+        </button>
+        <button id="tab-barcode" type="button" role="tab" aria-selected="false" onclick="switchCodeTab(&#39;barcode&#39;)" class="inline-flex items-center justify-center gap-xs px-sm py-sm rounded-md text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">barcode</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Barcode Thẻ</span>
+        </button>
+      </div>
+
+      <!-- Panel 1: QR Code for Payment -->
+      <div id="panel-qr" role="tabpanel" aria-labelledby="tab-qr" class="flex flex-col gap-md">
+        <div class="bg-surface border border-outline-variant rounded-lg p-lg flex flex-col items-center gap-md">
+          <svg viewBox="0 0 160 160" class="w-40 h-40 text-on-surface" role="img" aria-label="Mã QR thanh toán thẻ sinh viên">
+            <rect width="160" height="160" fill="#FFFFFF"></rect>
+            <!-- Top-left finder -->
+            <rect x="8" y="8" width="42" height="42" rx="4" fill="none" stroke="currentColor" stroke-width="6"></rect>
+            <rect x="20" y="20" width="18" height="18" rx="2" fill="currentColor"></rect>
+            <!-- Top-right finder -->
+            <rect x="110" y="8" width="42" height="42" rx="4" fill="none" stroke="currentColor" stroke-width="6"></rect>
+            <rect x="122" y="20" width="18" height="18" rx="2" fill="currentColor"></rect>
+            <!-- Bottom-left finder -->
+            <rect x="8" y="110" width="42" height="42" rx="4" fill="none" stroke="currentColor" stroke-width="6"></rect>
+            <rect x="20" y="122" width="18" height="18" rx="2" fill="currentColor"></rect>
+            <!-- QR Data Modules -->
+            <rect x="60" y="10" width="8" height="8" fill="currentColor"></rect>
+            <rect x="76" y="10" width="8" height="8" fill="currentColor"></rect>
+            <rect x="92" y="10" width="8" height="8" fill="currentColor"></rect>
+            <rect x="60" y="26" width="16" height="8" fill="currentColor"></rect>
+            <rect x="84" y="26" width="16" height="8" fill="currentColor"></rect>
+            <rect x="68" y="42" width="8" height="8" fill="currentColor"></rect>
+            <rect x="92" y="42" width="8" height="8" fill="currentColor"></rect>
+            <rect x="10" y="60" width="8" height="8" fill="currentColor"></rect>
+            <rect x="26" y="60" width="16" height="8" fill="currentColor"></rect>
+            <rect x="52" y="60" width="8" height="8" fill="currentColor"></rect>
+            <rect x="68" y="60" width="24" height="8" fill="currentColor"></rect>
+            <rect x="100" y="60" width="8" height="8" fill="currentColor"></rect>
+            <rect x="118" y="60" width="16" height="8" fill="currentColor"></rect>
+            <rect x="142" y="60" width="8" height="8" fill="currentColor"></rect>
+            <rect x="18" y="76" width="8" height="8" fill="currentColor"></rect>
+            <rect x="36" y="76" width="16" height="8" fill="currentColor"></rect>
+            <rect x="60" y="76" width="8" height="16" fill="currentColor"></rect>
+            <rect x="76" y="76" width="16" height="8" fill="currentColor"></rect>
+            <rect x="100" y="76" width="16" height="8" fill="currentColor"></rect>
+            <rect x="126" y="76" width="8" height="8" fill="currentColor"></rect>
+            <rect x="142" y="76" width="8" height="16" fill="currentColor"></rect>
+            <rect x="10" y="92" width="16" height="8" fill="currentColor"></rect>
+            <rect x="42" y="92" width="8" height="8" fill="currentColor"></rect>
+            <rect x="76" y="92" width="8" height="8" fill="currentColor"></rect>
+            <rect x="92" y="92" width="16" height="8" fill="currentColor"></rect>
+            <rect x="118" y="92" width="16" height="8" fill="currentColor"></rect>
+            <rect x="60" y="110" width="16" height="8" fill="currentColor"></rect>
+            <rect x="84" y="110" width="8" height="16" fill="currentColor"></rect>
+            <rect x="108" y="110" width="24" height="8" fill="currentColor"></rect>
+            <rect x="142" y="110" width="8" height="8" fill="currentColor"></rect>
+            <rect x="60" y="126" width="8" height="8" fill="currentColor"></rect>
+            <rect x="100" y="126" width="16" height="8" fill="currentColor"></rect>
+            <rect x="126" y="126" width="8" height="16" fill="currentColor"></rect>
+            <rect x="142" y="126" width="8" height="8" fill="currentColor"></rect>
+            <rect x="68" y="142" width="16" height="8" fill="currentColor"></rect>
+            <rect x="92" y="142" width="16" height="8" fill="currentColor"></rect>
+            <rect x="118" y="142" width="8" height="8" fill="currentColor"></rect>
+            <rect x="134" y="142" width="16" height="8" fill="currentColor"></rect>
+          </svg>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-center">Đưa mã QR cho máy POS hoặc thu ngân quét để thanh toán</p>
+        </div>
+
+        <div class="bg-surface-container rounded-md px-md py-sm flex items-center justify-between gap-sm">
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">PAY-SV20260001</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary-container">Tự làm mới 58s</span>
+        </div>
+      </div>
+
+      <!-- Panel 2: Barcode for Check-in / Check-out & Info -->
+      <div id="panel-barcode" role="tabpanel" aria-labelledby="tab-barcode" class="hidden flex-col gap-md">
+        <div class="bg-surface border border-outline-variant rounded-lg p-lg flex flex-col items-center gap-md">
+          <svg viewBox="0 0 240 68" class="w-full max-w-[240px] h-16 text-on-surface" role="img" aria-label="Mã vạch thông tin sinh viên SV20260001">
+            <rect width="240" height="68" fill="#FFFFFF"></rect>
+            <rect x="8" y="6" width="4" height="56" fill="currentColor"></rect>
+            <rect x="15" y="6" width="2" height="56" fill="currentColor"></rect>
+            <rect x="21" y="6" width="6" height="56" fill="currentColor"></rect>
+            <rect x="30" y="6" width="2" height="56" fill="currentColor"></rect>
+            <rect x="35" y="6" width="4" height="56" fill="currentColor"></rect>
+            <rect x="43" y="6" width="2" height="56" fill="currentColor"></rect>
+            <rect x="48" y="6" width="5" height="56" fill="currentColor"></rect>
+            <rect x="57" y="6" width="3" height="56" fill="currentColor"></rect>
+            <rect x="63" y="6" width="2" height="56" fill="currentColor"></rect>
+            <rect x="69" y="6" width="6" height="56" fill="currentColor"></rect>
+            <rect x="78" y="6" width="3" height="56" fill="currentColor"></rect>
+            <rect x="84" y="6" width="2" height="56" fill="currentColor"></rect>
+            <rect x="90" y="6" width="5" height="56" fill="currentColor"></rect>
+            <rect x="98" y="6" width="2" height="56" fill="currentColor"></rect>
+            <rect x="104" y="6" width="4" height="56" fill="currentColor"></rect>
+            <rect x="112" y="6" width="6" height="56" fill="currentColor"></rect>
+            <rect x="121" y="6" width="2" height="56" fill="currentColor"></rect>
+            <rect x="126" y="6" width="3" height="56" fill="currentColor"></rect>
+            <rect x="133" y="6" width="5" height="56" fill="currentColor"></rect>
+            <rect x="141" y="6" width="2" height="56" fill="currentColor"></rect>
+            <rect x="147" y="6" width="4" height="56" fill="currentColor"></rect>
+            <rect x="155" y="6" width="2" height="56" fill="currentColor"></rect>
+            <rect x="160" y="6" width="6" height="56" fill="currentColor"></rect>
+            <rect x="169" y="6" width="3" height="56" fill="currentColor"></rect>
+            <rect x="176" y="6" width="2" height="56" fill="currentColor"></rect>
+            <rect x="182" y="6" width="5" height="56" fill="currentColor"></rect>
+            <rect x="190" y="6" width="3" height="56" fill="currentColor"></rect>
+            <rect x="197" y="6" width="2" height="56" fill="currentColor"></rect>
+            <rect x="203" y="6" width="6" height="56" fill="currentColor"></rect>
+            <rect x="213" y="6" width="3" height="56" fill="currentColor"></rect>
+            <rect x="219" y="6" width="2" height="56" fill="currentColor"></rect>
+            <rect x="225" y="6" width="5" height="56" fill="currentColor"></rect>
+          </svg>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums tracking-widest">SV20260001</span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-center">Quét tại cổng thư viện, phòng thi hoặc điểm danh check-in / check-out</p>
+        </div>
+
+        <div class="bg-surface-container rounded-md px-md py-sm flex items-center justify-between gap-sm">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Nguyễn Văn An · KTPM2026</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary-container">Check-in / Ra vào</span>
+        </div>
+      </div>
+
+      <!-- Close Button -->
+      <button type="button" onclick="closeCodeDialog()" class="w-full py-sm px-md rounded-md bg-surface-container text-on-surface hover:opacity-90 transition-opacity duration-state-change">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Đóng</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    function openCodeDialog(mode) {
+      var dialog = document.getElementById('code-dialog');
+      dialog.classList.remove('hidden');
+      switchCodeTab(mode || 'qr');
+    }
+    function closeCodeDialog() {
+      document.getElementById('code-dialog').classList.add('hidden');
+    }
+    function switchCodeTab(mode) {
+      var tabQr = document.getElementById('tab-qr');
+      var tabBarcode = document.getElementById('tab-barcode');
+      var panelQr = document.getElementById('panel-qr');
+      var panelBarcode = document.getElementById('panel-barcode');
+      var activeCls = 'inline-flex items-center justify-center gap-xs px-sm py-sm rounded-md bg-surface text-primary border border-outline-variant';
+      var inactiveCls = 'inline-flex items-center justify-center gap-xs px-sm py-sm rounded-md text-on-surface-variant hover:text-on-surface';
+
+      if (mode === 'barcode') {
+        tabQr.className = inactiveCls;
+        tabQr.setAttribute('aria-selected', 'false');
+        tabBarcode.className = activeCls;
+        tabBarcode.setAttribute('aria-selected', 'true');
+        panelQr.classList.add('hidden');
+        panelQr.classList.remove('flex');
+        panelBarcode.classList.remove('hidden');
+        panelBarcode.classList.add('flex');
+      } else {
+        tabQr.className = activeCls;
+        tabQr.setAttribute('aria-selected', 'true');
+        tabBarcode.className = inactiveCls;
+        tabBarcode.setAttribute('aria-selected', 'false');
+        panelQr.classList.remove('hidden');
+        panelQr.classList.add('flex');
+        panelBarcode.classList.add('hidden');
+        panelBarcode.classList.remove('flex');
+      }
+    }
+  </script>
+
+
+</body></html>
