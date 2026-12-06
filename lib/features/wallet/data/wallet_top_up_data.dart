@@ -11,7 +11,6 @@ abstract final class WalletTopUpData {
   ];
 
   static const int initialPresetIndex = 1;
-  static const int initialMethodIndex = 0;
 
   static String formatVnd(int amount) {
     return amount

@@ -123,9 +123,10 @@ class _WalletVietQrViewState extends State<_WalletVietQrView> {
   Widget build(BuildContext context) {
     final walletState = context.watch<WalletCubit>().state;
     final amount = widget.amount ?? walletState.pendingTopUpAmount;
-    final qrPayload =
-        'VIETQR|BIDV|${WalletStrings.vietqrAccountValue}|$amount|'
-        '${WalletStrings.vietqrContentValue}|V$_qrVersion';
+    final qrPayload = context.read<WalletCubit>().buildVietQrPayload(
+      amount: amount,
+      version: _qrVersion,
+    );
 
     return Scaffold(
       backgroundColor: AppColors.background,

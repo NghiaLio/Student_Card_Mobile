@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
-import 'package:flutter/widgets.dart';
 
 import 'package:student_card_mobile/features/dashboard/domain/dashboard_gateway.dart';
 import 'package:student_card_mobile/features/dashboard/presentation/cubit/dashboard_state.dart';
@@ -22,9 +21,6 @@ class DashboardCubit extends Cubit<DashboardState> {
       _gateway.refresh(skipDelay: skipDelay);
 
   void logout() => _gateway.logout();
-
-  Future<void> showCodeDialog(BuildContext context) =>
-      _gateway.showCodeDialog(context);
 
   @override
   Future<void> close() async {

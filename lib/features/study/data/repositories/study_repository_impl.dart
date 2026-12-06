@@ -1,17 +1,42 @@
 import 'package:student_card_mobile/core/config/api_config.dart';
 import 'package:student_card_mobile/core/error/api_exception.dart';
 import 'package:student_card_mobile/core/result/api_result.dart';
+import 'package:student_card_mobile/features/study/data/datasources/local/study_local_datasource.dart';
 import 'package:student_card_mobile/features/study/data/datasources/remote/study_remote_datasource.dart';
+import 'package:student_card_mobile/features/study/data/study_ai_import_data.dart';
+import 'package:student_card_mobile/features/study/data/study_grading_config_data.dart';
+import 'package:student_card_mobile/features/study/data/study_seed_data.dart';
+import 'package:student_card_mobile/features/study/domain/entities/study_snapshot_entity.dart';
 import 'package:student_card_mobile/features/study/domain/repositories/study_repository.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/gpa_rule_item.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/grade_course_item.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/schedule_item.dart';
+import 'package:student_card_mobile/features/study/strings/study_strings.dart';
 
 class StudyRepositoryImpl implements StudyRepository {
-  const StudyRepositoryImpl({StudyRemoteDataSource? remoteDataSource})
-    : _remote = remoteDataSource;
+  StudyRepositoryImpl({
+    StudyRemoteDataSource? remoteDataSource,
+    StudyLocalDataSource? localDataSource,
+  }) : _remote = remoteDataSource,
+       _local = localDataSource ?? StudyLocalDataSource();
 
   final StudyRemoteDataSource? _remote;
+  final StudyLocalDataSource _local;
+
+  @override
+  Future<StudySnapshotEntity?> readCachedSnapshot() =>
+      _local.readCachedSnapshot();
+
+  @override
+  Future<void> saveCachedSnapshot(StudySnapshotEntity snapshot) =>
+      _local.saveCachedSnapshot(snapshot);
+
+  @override
+  List<GpaRuleItem> rulesForPreset(String preset) {
+    return preset == StudyGradingConfigData.scalePresetOptions[1]
+        ? StudySeedData.moetRules
+        : StudySeedData.defaultRules;
+  }
 
   @override
   Future<ApiResult<List<ScheduleItem>>> getSchedulesAndExams() async {
@@ -153,5 +178,33 @@ class StudyRepositoryImpl implements StudyRepository {
       }
     }
     return const ApiResult<void>.success(null);
+  }
+
+  @override
+  List<ScheduleItem> buildAiImportSchedules(Set<int> selectedRows) {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    return <ScheduleItem>[
+      for (final index in selectedRows)
+        ScheduleItem(
+          id: 'ai-$index-$now',
+          date: index == 2 ? DateTime(2026, 12, 6) : DateTime(2026, 12, 5),
+          startTime: index == 0
+              ? '09:30'
+              : (index == 1 ? '13:30' : '07:30'),
+          endTime: index == 0
+              ? '11:30'
+              : (index == 1 ? '15:30' : '09:30'),
+          subjectName: StudyAiImportData.rows[index].name,
+          courseCode: 'IT4${400 + index * 10}',
+          classGroup: 'KTPM2026',
+          room: index == 0
+              ? 'Phòng B304'
+              : (index == 1 ? 'Phòng C102' : 'Phòng A201'),
+          extraInfo: 'Nhập từ AI Import',
+          isExam: false,
+          highlight: index == 0,
+          periodBadge: index == 0 ? StudyStrings.slot1Badge : 'AI',
+        ),
+    ];
   }
 }

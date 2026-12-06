@@ -1,17 +1,32 @@
 import 'package:student_card_mobile/core/config/api_config.dart';
 import 'package:student_card_mobile/core/error/api_exception.dart';
 import 'package:student_card_mobile/core/result/api_result.dart';
+import 'package:student_card_mobile/features/wallet/data/datasources/local/wallet_local_datasource.dart';
 import 'package:student_card_mobile/features/wallet/data/datasources/remote/wallet_remote_datasource.dart';
+import 'package:student_card_mobile/features/wallet/data/wallet_mock_resolver.dart';
+import 'package:student_card_mobile/features/wallet/domain/entities/wallet_snapshot_entity.dart';
 import 'package:student_card_mobile/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:student_card_mobile/features/wallet/presentation/cubit/payment_receipt.dart';
 import 'package:student_card_mobile/features/wallet/presentation/cubit/pending_payment.dart';
 import 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_tx_item.dart';
 
 class WalletRepositoryImpl implements WalletRepository {
-  const WalletRepositoryImpl({WalletRemoteDataSource? remoteDataSource})
-    : _remote = remoteDataSource;
+  WalletRepositoryImpl({
+    WalletRemoteDataSource? remoteDataSource,
+    WalletLocalDataSource? localDataSource,
+  }) : _remote = remoteDataSource,
+       _local = localDataSource ?? WalletLocalDataSource();
 
   final WalletRemoteDataSource? _remote;
+  final WalletLocalDataSource _local;
+
+  @override
+  Future<WalletSnapshotEntity?> readCachedSnapshot() =>
+      _local.readCachedSnapshot();
+
+  @override
+  Future<void> saveCachedSnapshot(WalletSnapshotEntity snapshot) =>
+      _local.saveCachedSnapshot(snapshot);
 
   @override
   Future<ApiResult<Map<String, dynamic>>> getWalletSummary() async {
@@ -174,9 +189,8 @@ class WalletRepositoryImpl implements WalletRepository {
         return ApiResult<PendingPayment>.failure(e.message, code: e.code);
       }
     }
-    return const ApiResult<PendingPayment>.failure(
-      'Mock mode',
-      code: 'MOCK_MODE',
+    return ApiResult<PendingPayment>.success(
+      WalletMockResolver.resolve(rawCode),
     );
   }
 

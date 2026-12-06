@@ -6,6 +6,7 @@ class AuthState extends Equatable {
   const AuthState({
     this.studentId = 'sv20260001@school.edu.vn',
     this.resolvedStudentId,
+    this.studentName,
     this.cardId,
     this.walletId,
     this.accessToken,
@@ -23,6 +24,7 @@ class AuthState extends Equatable {
 
   final String studentId;
   final String? resolvedStudentId;
+  final String? studentName;
   final String? cardId;
   final String? walletId;
   final String? accessToken;
@@ -36,6 +38,7 @@ class AuthState extends Equatable {
   AuthState copyWith({
     String? studentId,
     String? resolvedStudentId,
+    String? studentName,
     String? cardId,
     String? walletId,
     String? accessToken,
@@ -53,6 +56,7 @@ class AuthState extends Equatable {
       resolvedStudentId: clearSession
           ? null
           : (resolvedStudentId ?? this.resolvedStudentId),
+      studentName: clearSession ? null : (studentName ?? this.studentName),
       cardId: clearSession ? null : (cardId ?? this.cardId),
       walletId: clearSession ? null : (walletId ?? this.walletId),
       accessToken: clearSession ? null : (accessToken ?? this.accessToken),
@@ -69,6 +73,7 @@ class AuthState extends Equatable {
   List<Object?> get props => <Object?>[
     studentId,
     resolvedStudentId,
+    studentName,
     cardId,
     walletId,
     accessToken,

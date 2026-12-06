@@ -1,9 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
-
 import 'package:student_card_mobile/core/config/api_config.dart';
-import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/features/auth/auth_feature.dart';
 import 'package:student_card_mobile/features/card/card_feature.dart';
 import 'package:student_card_mobile/features/dashboard/dashboard_feature.dart';
@@ -29,6 +26,9 @@ class DashboardGatewayImpl implements DashboardGateway {
   @override
   DashboardState readSnapshot() {
     final cardState = _cardCubit.state;
+    final authState = _authCubit.state;
+    final authStudentName = authState.studentName?.trim() ?? '';
+    final cardStudentName = cardState.studentName.trim();
     final walletState = _walletCubit.state;
     final studyState = _studyCubit.state;
     final nextClass = studyState.classSchedules.isNotEmpty
@@ -39,27 +39,31 @@ class DashboardGatewayImpl implements DashboardGateway {
         : null;
 
     return DashboardState(
-      studentName: cardState.studentName.isNotEmpty
-          ? cardState.studentName
-          : (ApiConfig.useMockApi
-                ? DashboardStrings.headerName
-                : (_authCubit.state.resolvedStudentId ?? 'Sinh viên')),
+      studentName: authStudentName.isNotEmpty
+          ? authStudentName
+          : (cardStudentName.isNotEmpty
+                ? cardStudentName
+                : (ApiConfig.useMockApi
+                      ? DashboardStrings.headerName
+                      : 'Sinh viên')),
       studentId: cardState.studentId.isNotEmpty
           ? cardState.studentId
-          : (_authCubit.state.resolvedStudentId ?? ''),
+          : (authState.resolvedStudentId ?? ''),
       className: cardState.className,
       email: cardState.email,
       hasPhoto: cardState.hasPhoto,
       photoPath: cardState.photoPath,
-      photoBase64: cardState.photoBase64,
+      photoBytes: cardState.photoBytes,
       balance: walletState.balance,
       hideBalance: walletState.hideBalance,
       txCounterLabel: cardState.txCounterLabel,
       gpaText: studyState.formattedGpa4,
       creditsText: '· ${studyState.formattedCredits} tín chỉ',
-      nextClassTime: nextClass?.timeRange ??
+      nextClassTime:
+          nextClass?.timeRange ??
           (ApiConfig.useMockApi ? DashboardStrings.nextClassTime : '--:--'),
-      nextClassTitle: nextClass?.subjectName ??
+      nextClassTitle:
+          nextClass?.subjectName ??
           (ApiConfig.useMockApi
               ? DashboardStrings.nextClassTitle
               : 'Chưa có lịch học sắp tới'),
@@ -71,7 +75,8 @@ class DashboardGatewayImpl implements DashboardGateway {
       nextExamTime: nextExam != null
           ? '${nextExam.date.day.toString().padLeft(2, '0')}/${nextExam.date.month.toString().padLeft(2, '0')} · ${nextExam.startTime}'
           : (ApiConfig.useMockApi ? DashboardStrings.nextExamTime : '--/--'),
-      nextExamTitle: nextExam?.subjectName ??
+      nextExamTitle:
+          nextExam?.subjectName ??
           (ApiConfig.useMockApi
               ? DashboardStrings.nextExamTitle
               : 'Chưa có lịch thi sắp tới'),
@@ -126,13 +131,4 @@ class DashboardGatewayImpl implements DashboardGateway {
 
   @override
   void logout() => _authCubit.logout();
-
-  @override
-  Future<void> showCodeDialog(BuildContext context) {
-    return showDialog<void>(
-      context: context,
-      barrierColor: AppColors.onBackground.withValues(alpha: 0.5),
-      builder: (_) => const CardCodeDialog(),
-    );
-  }
 }

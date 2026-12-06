@@ -1,11 +1,11 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
-import 'package:student_card_mobile/core/utils/base64_image_helper.dart';
 import 'package:student_card_mobile/features/card/analytics/card_keys.dart';
 import 'package:student_card_mobile/features/card/strings/card_strings.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
@@ -16,22 +16,20 @@ class CardPhotoPreviewCard extends StatelessWidget {
     required this.hasPhoto,
     required this.sizeLabel,
     required this.onPick,
-    this.photoBase64,
+    this.photoBytes,
     super.key,
   });
 
   final String? photoPath;
-  final String? photoBase64;
+  final Uint8List? photoBytes;
   final bool hasPhoto;
   final String sizeLabel;
   final VoidCallback onPick;
 
   @override
   Widget build(BuildContext context) {
-    final memoryBytes = hasPhoto ? Base64ImageHelper.tryDecode(photoBase64) : null;
+    final memoryBytes = hasPhoto ? photoBytes : null;
     final file = photoPath != null ? File(photoPath!) : null;
-    final showFile =
-        memoryBytes == null && hasPhoto && file != null && file.existsSync();
 
     return Semantics(
       container: true,
@@ -50,25 +48,29 @@ class CardPhotoPreviewCard extends StatelessWidget {
               ),
               child: memoryBytes != null
                   ? Image.memory(memoryBytes, fit: BoxFit.cover)
-                  : (showFile
-                      ? Image.file(file, fit: BoxFit.cover)
-                      : Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        Icon(
-                          hasPhoto ? Icons.person : Icons.no_photography,
-                          size: AppDimensions.iconSizeXl,
-                          color: AppColors.onSurfaceVariant,
-                        ),
-                        const SizedBox(height: AppDimensions.spacingSm),
-                        Text(
-                          hasPhoto
-                              ? CardStrings.photoCurrentLabel
-                              : CardStrings.photoEmptyLabel,
-                          style: AppTextStyles.labelSm,
-                        ),
-                      ],
-                    )),
+                  : (hasPhoto && file != null
+                        ? Image.file(
+                            file,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => _photoPlaceholder(),
+                          )
+                        : Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: <Widget>[
+                              Icon(
+                                hasPhoto ? Icons.person : Icons.no_photography,
+                                size: AppDimensions.iconSizeXl,
+                                color: AppColors.onSurfaceVariant,
+                              ),
+                              const SizedBox(height: AppDimensions.spacingSm),
+                              Text(
+                                hasPhoto
+                                    ? CardStrings.photoCurrentLabel
+                                    : CardStrings.photoEmptyLabel,
+                                style: AppTextStyles.labelSm,
+                              ),
+                            ],
+                          )),
             ),
             const SizedBox(height: AppDimensions.spacingLg),
             Row(
@@ -107,4 +109,20 @@ class CardPhotoPreviewCard extends StatelessWidget {
       ),
     );
   }
+
+  Widget _photoPlaceholder() => Column(
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: <Widget>[
+      Icon(
+        hasPhoto ? Icons.person : Icons.no_photography,
+        size: AppDimensions.iconSizeXl,
+        color: AppColors.onSurfaceVariant,
+      ),
+      const SizedBox(height: AppDimensions.spacingSm),
+      Text(
+        hasPhoto ? CardStrings.photoCurrentLabel : CardStrings.photoEmptyLabel,
+        style: AppTextStyles.labelSm,
+      ),
+    ],
+  );
 }

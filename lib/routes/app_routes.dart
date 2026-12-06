@@ -2,6 +2,7 @@ abstract final class AppRoutes {
   static const String login = '/login';
   static const String dashboard = '/dashboard';
   static const String card = '/card';
+  static const String cardCode = '/card/code';
   static const String pinVerify = '/card/pin-verify';
   static const String pinChange = '/card/pin-change';
   static const String cardPhoto = '/card/photo';

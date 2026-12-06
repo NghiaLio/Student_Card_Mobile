@@ -1,4 +1,4 @@
-import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -11,6 +11,7 @@ import 'package:student_card_mobile/core/theme/app_text_styles.dart';
 import 'package:student_card_mobile/core/utils/runtime_env.dart';
 import 'package:student_card_mobile/di/bloc_scope.dart';
 import 'package:student_card_mobile/features/card/analytics/card_keys.dart';
+import 'package:student_card_mobile/features/card/domain/prepared_card_photo.dart';
 import 'package:student_card_mobile/features/card/presentation/cubit/card_cubit.dart';
 import 'package:student_card_mobile/features/card/presentation/widgets/card_photo_pin_card.dart';
 import 'package:student_card_mobile/features/card/presentation/widgets/card_photo_preview_card.dart';
@@ -40,6 +41,7 @@ class _CardPhotoViewState extends State<_CardPhotoView> {
   final ImagePicker _picker = ImagePicker();
   String? _draftPhotoPath;
   String? _draftPhotoBase64;
+  Uint8List? _draftPhotoBytes;
   double? _draftSizeKb;
   String? _pinError;
   bool _obscurePin = true;
@@ -97,11 +99,15 @@ class _CardPhotoViewState extends State<_CardPhotoView> {
       );
       if (picked == null || !mounted) return;
       final bytes = await picked.readAsBytes();
-      final sizeKb = (bytes.length / 1024).clamp(1.0, 14.9);
+      final prepared = PreparedCardPhoto.fromBytes(
+        path: picked.path,
+        bytes: bytes,
+      );
       setState(() {
-        _draftPhotoPath = picked.path;
-        _draftPhotoBase64 = base64Encode(bytes);
-        _draftSizeKb = sizeKb;
+        _draftPhotoPath = prepared.path;
+        _draftPhotoBase64 = prepared.base64;
+        _draftPhotoBytes = prepared.bytes;
+        _draftSizeKb = prepared.sizeKb;
       });
     } on Object {
       if (mounted) {
@@ -169,7 +175,7 @@ class _CardPhotoViewState extends State<_CardPhotoView> {
   Widget build(BuildContext context) {
     final cardState = context.watch<CardCubit>().state;
     final effectivePath = _draftPhotoPath ?? cardState.photoPath;
-    final effectiveBase64 = _draftPhotoBase64 ?? cardState.photoBase64;
+    final effectiveBytes = _draftPhotoBytes ?? cardState.photoBytes;
     final effectiveSizeLabel = _draftSizeKb != null
         ? '${_draftSizeKb!.toStringAsFixed(1)} KB / 15 KB'
         : cardState.photoSizeLabel;
@@ -197,7 +203,7 @@ class _CardPhotoViewState extends State<_CardPhotoView> {
                   children: <Widget>[
                     CardPhotoPreviewCard(
                       photoPath: effectivePath,
-                      photoBase64: effectiveBase64,
+                      photoBytes: effectiveBytes,
                       hasPhoto:
                           cardState.hasPhoto ||
                           _draftPhotoPath != null ||

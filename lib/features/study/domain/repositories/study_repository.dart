@@ -1,10 +1,17 @@
 import 'package:student_card_mobile/core/result/api_result.dart';
+import 'package:student_card_mobile/features/study/domain/entities/study_snapshot_entity.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/gpa_rule_item.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/grade_course_item.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/schedule_item.dart';
 
 /// Contract for schedules, exams, AI import, grades, and GPA configuration.
 abstract class StudyRepository {
+  /// Restores the last cached study snapshot from local storage.
+  Future<StudySnapshotEntity?> readCachedSnapshot();
+
+  /// Persists [snapshot] into local cache.
+  Future<void> saveCachedSnapshot(StudySnapshotEntity snapshot);
+
   /// Fetches both class schedules and exams for the current student.
   Future<ApiResult<List<ScheduleItem>>> getSchedulesAndExams();
 
@@ -39,4 +46,10 @@ abstract class StudyRepository {
     required bool includeFailed,
     required List<GpaRuleItem> rules,
   });
+
+  /// Returns default GPA rules for the selected [preset].
+  List<GpaRuleItem> rulesForPreset(String preset);
+
+  /// Builds schedule items from the selected AI-import preview [selectedRows].
+  List<ScheduleItem> buildAiImportSchedules(Set<int> selectedRows);
 }

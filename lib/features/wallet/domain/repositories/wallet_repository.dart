@@ -1,10 +1,17 @@
 import 'package:student_card_mobile/core/result/api_result.dart';
+import 'package:student_card_mobile/features/wallet/domain/entities/wallet_snapshot_entity.dart';
 import 'package:student_card_mobile/features/wallet/presentation/cubit/payment_receipt.dart';
 import 'package:student_card_mobile/features/wallet/presentation/cubit/pending_payment.dart';
 import 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_tx_item.dart';
 
 /// Contract for student wallet balance, ledger, top-ups, and POS payments.
 abstract class WalletRepository {
+  /// Restores the last cached wallet snapshot from local storage.
+  Future<WalletSnapshotEntity?> readCachedSnapshot();
+
+  /// Persists [snapshot] into local cache.
+  Future<void> saveCachedSnapshot(WalletSnapshotEntity snapshot);
+
   /// Fetches wallet balance and status for the current student.
   Future<ApiResult<Map<String, dynamic>>> getWalletSummary();
 

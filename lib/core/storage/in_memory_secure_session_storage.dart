@@ -27,6 +27,7 @@ class InMemorySecureSessionStorage implements SecureSessionStorage {
       studentId: _data.studentId,
       cardId: _data.cardId,
       walletId: _data.walletId,
+      studentName: _data.studentName,
       accessToken: _data.accessToken,
       refreshToken: _data.refreshToken,
       loginIdentifier: _data.loginIdentifier,

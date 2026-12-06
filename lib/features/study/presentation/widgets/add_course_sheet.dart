@@ -66,12 +66,7 @@ abstract final class AddCourseSheet {
                         label: StudyStrings.addCourseCreditsLabel,
                         controller: creditsCtrl,
                         keyboardType: TextInputType.number,
-                        validator: (v) {
-                          final n = int.tryParse(v ?? '');
-                          return (n == null || n < 1 || n > 10)
-                              ? '1 – 10'
-                              : null;
-                        },
+                        validator: StudyCubit.validateCreditsInput,
                       ),
                     ),
                     const SizedBox(width: AppDimensions.spacingSm),
@@ -82,14 +77,7 @@ abstract final class AddCourseSheet {
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        validator: (v) {
-                          final n = double.tryParse(
-                            (v ?? '').replaceAll(',', '.'),
-                          );
-                          return (n == null || n < 0 || n > 10)
-                              ? '0.0 – 10.0'
-                              : null;
-                        },
+                        validator: StudyCubit.validateScoreInput,
                       ),
                     ),
                   ],
@@ -100,14 +88,16 @@ abstract final class AddCourseSheet {
                   expanded: true,
                   onPressed: () {
                     if (!(formKey.currentState?.validate() ?? false)) return;
-                    studyCubit.addCourse(
+                    final error = studyCubit.addCourseFromInput(
                       code: codeCtrl.text,
                       name: nameCtrl.text,
-                      credits: int.parse(creditsCtrl.text.trim()),
-                      score10: double.parse(
-                        scoreCtrl.text.trim().replaceAll(',', '.'),
-                      ),
+                      credits: creditsCtrl.text,
+                      score10: scoreCtrl.text,
                     );
+                    if (error != null) {
+                      showAppSnackBar(context, error, isError: true);
+                      return;
+                    }
                     Navigator.of(sheetContext).pop();
                     showAppSnackBar(
                       context,

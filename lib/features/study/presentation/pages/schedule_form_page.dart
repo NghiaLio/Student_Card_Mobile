@@ -181,42 +181,33 @@ class _ScheduleFormViewState extends State<_ScheduleFormView> {
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    final startMinutes = _startTime.hour * 60 + _startTime.minute;
-    final endMinutes = _endTime.hour * 60 + _endTime.minute;
-    if (endMinutes <= startMinutes) {
+    final cubit = context.read<StudyCubit>();
+    final existing = widget.initialItem;
+    final saved = cubit.saveSchedule(
+      existing: existing,
+      date: _selectedDate,
+      startTime: _startController.text,
+      endTime: _endController.text,
+      subjectName: _subjectController.text,
+      courseCode: _codeController.text,
+      classGroup: _groupController.text,
+      room: _roomController.text,
+      extraInfo: _extraController.text,
+      isExam: _isExam,
+      repeatWeekly: _repeatWeekly,
+    );
+    if (!saved) {
       showAppSnackBar(
         context,
-        'Giờ kết thúc phải sau giờ bắt đầu.',
+        StudyStrings.scheduleTimeOrderError,
         isError: true,
       );
       return;
     }
 
-    final cubit = context.read<StudyCubit>();
-    final existing = widget.initialItem;
-    final item = ScheduleItem(
-      id: existing?.id ?? 'sch-${DateTime.now().millisecondsSinceEpoch}',
-      date: _selectedDate,
-      startTime: _startController.text.trim(),
-      endTime: _endController.text.trim(),
-      subjectName: _subjectController.text.trim(),
-      courseCode: _codeController.text.trim(),
-      classGroup: _groupController.text.trim(),
-      room: _roomController.text.trim(),
-      extraInfo: _extraController.text.trim(),
-      isExam: _isExam,
-      repeatWeekly: !_isExam && _repeatWeekly,
-      highlight: existing?.highlight ?? true,
-      periodBadge: _isExam
-          ? 'Lịch thi'
-          : (_startTime.hour < 12 ? 'Sáng' : 'Chiều'),
-    );
-
     if (existing != null) {
-      cubit.updateSchedule(item);
       showAppSnackBar(context, 'Đã cập nhật lịch học', isSuccess: true);
     } else {
-      cubit.addSchedule(item);
       showAppSnackBar(context, 'Đã thêm lịch mới', isSuccess: true);
     }
     context.pop();

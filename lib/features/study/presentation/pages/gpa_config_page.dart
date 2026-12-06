@@ -59,17 +59,15 @@ class _GpaConfigViewState extends State<_GpaConfigView> {
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  validator: (v) {
-                    final n = double.tryParse((v ?? '').replaceAll(',', '.'));
-                    return (n == null || n < 0 || n > 10) ? '0.0 – 10.0' : null;
-                  },
+                  validator: StudyCubit.validateGpaScoreInput,
                 ),
                 const SizedBox(height: AppDimensions.spacingSm),
                 AppTextField(
                   label: StudyStrings.gpaRuleLetterLabel,
                   controller: letterCtrl,
-                  validator: (v) =>
-                      (v?.trim().isEmpty ?? true) ? 'Nhập chữ' : null,
+                  validator: (v) => (v?.trim().isEmpty ?? true)
+                      ? StudyStrings.gpaRuleLetterError
+                      : null,
                 ),
                 const SizedBox(height: AppDimensions.spacingSm),
                 AppTextField(
@@ -78,10 +76,7 @@ class _GpaConfigViewState extends State<_GpaConfigView> {
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  validator: (v) {
-                    final n = double.tryParse((v ?? '').replaceAll(',', '.'));
-                    return (n == null || n < 0 || n > 4) ? '0.0 – 4.0' : null;
-                  },
+                  validator: StudyCubit.validateGpaScaleInput,
                 ),
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
@@ -103,18 +98,16 @@ class _GpaConfigViewState extends State<_GpaConfigView> {
             TextButton(
               onPressed: () {
                 if (!(formKey.currentState?.validate() ?? false)) return;
-                cubit.addGpaRule(
-                  GpaRuleItem(
-                    minScore: double.parse(
-                      fromCtrl.text.trim().replaceAll(',', '.'),
-                    ),
-                    letter: letterCtrl.text.trim().toUpperCase(),
-                    scale4: double.parse(
-                      scale4Ctrl.text.trim().replaceAll(',', '.'),
-                    ),
-                    pass: pass,
-                  ),
+                final error = cubit.addGpaRuleFromInput(
+                  minScore: fromCtrl.text,
+                  letter: letterCtrl.text,
+                  scale4: scale4Ctrl.text,
+                  pass: pass,
                 );
+                if (error != null) {
+                  showAppSnackBar(context, error, isError: true);
+                  return;
+                }
                 Navigator.of(dialogContext).pop();
               },
               child: const Text(StudyStrings.gpaRuleAddButton),

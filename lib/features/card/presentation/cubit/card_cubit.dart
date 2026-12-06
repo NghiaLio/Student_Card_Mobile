@@ -4,12 +4,9 @@ import 'package:bloc/bloc.dart';
 
 import 'package:student_card_mobile/core/config/api_config.dart';
 import 'package:student_card_mobile/core/network/session_store.dart';
-import 'package:student_card_mobile/core/storage/app_cache_storage.dart';
-import 'package:student_card_mobile/core/storage/in_memory_app_cache_storage.dart';
-import 'package:student_card_mobile/features/card/data/card_cache_mapper.dart';
-import 'package:student_card_mobile/features/card/data/card_dto.dart';
 import 'package:student_card_mobile/features/card/data/repositories/card_repository_impl.dart';
 import 'package:student_card_mobile/features/card/domain/card_pin_validator.dart';
+import 'package:student_card_mobile/features/card/domain/entities/card_entity.dart';
 import 'package:student_card_mobile/features/card/domain/repositories/card_repository.dart';
 import 'package:student_card_mobile/features/card/presentation/cubit/card_state.dart';
 
@@ -18,21 +15,18 @@ export 'package:student_card_mobile/features/card/presentation/cubit/card_state.
 class CardCubit extends Cubit<CardState> {
   CardCubit({
     CardRepository? repository,
-    AppCacheStorage? cacheStorage,
     SessionStore? sessionStore,
-  }) : _repository = repository ?? const CardRepositoryImpl(),
-       _cacheStorage = cacheStorage ?? InMemoryAppCacheStorage(),
+  }) : _repository = repository ?? CardRepositoryImpl(),
        _sessionStore = sessionStore ?? SessionStore(),
        super(CardState.initial());
 
   final CardRepository _repository;
-  final AppCacheStorage _cacheStorage;
   final SessionStore _sessionStore;
 
   Future<void> restoreFromCache() async {
-    final json = await _cacheStorage.readJson(CardDto.cacheKey);
-    if (json == null || isClosed) return;
-    applyFromDto(CardDto.fromJson(json));
+    final cached = await _repository.readCachedCard();
+    if (cached == null || isClosed) return;
+    applyEntity(cached);
   }
 
   Future<void> loadCard() async {
@@ -43,7 +37,7 @@ class CardCubit extends Cubit<CardState> {
       emit(state.copyWith(errorMessage: result.errorMessage));
       return;
     }
-    applyFromDto(result.data!);
+    applyEntity(result.data!);
   }
 
   void clearError() {
@@ -59,17 +53,12 @@ class CardCubit extends Cubit<CardState> {
   }
 
   void _persist() {
-    unawaited(
-      _cacheStorage.writeJson(
-        CardDto.cacheKey,
-        CardCacheMapper.toJson(state),
-      ),
-    );
+    unawaited(_repository.saveCachedCard(state.toEntity()));
   }
 
-  void applyFromDto(CardDto dto) {
-    emit(CardCacheMapper.applyDto(state, dto));
-    _sessionStore.setMustChangePin(value: dto.mustChangePin);
+  void applyEntity(CardEntity entity) {
+    emit(state.copyFromEntity(entity));
+    _sessionStore.setMustChangePin(value: entity.mustChangePin);
     _persist();
   }
 
@@ -92,12 +81,7 @@ class CardCubit extends Cubit<CardState> {
   }) {
     if (errorCode == '9A0D' || errorCode == 'MUST_CHANGE_PIN') {
       _sessionStore.setMustChangePin(value: true);
-      emit(
-        state.copyWith(
-          mustChangePin: true,
-          lastPinErrorCode: '9A0D',
-        ),
-      );
+      emit(state.copyWith(mustChangePin: true, lastPinErrorCode: '9A0D'));
       _persist();
       return;
     }

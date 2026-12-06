@@ -1,6 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:equatable/equatable.dart';
 
 import 'package:student_card_mobile/core/config/api_config.dart';
+import 'package:student_card_mobile/core/utils/base64_image_helper.dart';
+import 'package:student_card_mobile/features/card/domain/entities/card_entity.dart';
 import 'package:student_card_mobile/features/card/strings/card_strings.dart';
 
 class CardState extends Equatable {
@@ -15,6 +19,7 @@ class CardState extends Equatable {
     this.serial = CardStrings.cardSerial,
     this.photoPath,
     this.photoBase64,
+    this.photoBytes,
     this.photoSizeKb = 8.4,
     this.hasPhoto = true,
     this.currentPin = '246810',
@@ -37,6 +42,7 @@ class CardState extends Equatable {
       serial = '',
       photoPath = null,
       photoBase64 = null,
+      photoBytes = null,
       photoSizeKb = 0,
       hasPhoto = false,
       currentPin = '',
@@ -47,9 +53,8 @@ class CardState extends Equatable {
       errorMessage = null,
       txCounter = 0;
 
-  factory CardState.initial() => ApiConfig.useMockApi
-      ? const CardState()
-      : const CardState.empty();
+  factory CardState.initial() =>
+      ApiConfig.useMockApi ? const CardState() : const CardState.empty();
 
   static const Set<String> weakPins = <String>{
     '000000',
@@ -76,6 +81,7 @@ class CardState extends Equatable {
   final String serial;
   final String? photoPath;
   final String? photoBase64;
+  final Uint8List? photoBytes;
   final double photoSizeKb;
   final bool hasPhoto;
   final String currentPin;
@@ -91,6 +97,44 @@ class CardState extends Equatable {
   String get pinAttemptsLabel =>
       '$remainingPinAttempts / 9 (${(remainingPinAttempts / 3).ceil()} đợt)';
   String get txCounterLabel => 'TX #$txCounter';
+
+  CardState copyFromEntity(CardEntity entity) => copyWith(
+    cardId: entity.cardId.isNotEmpty ? entity.cardId : cardId,
+    studentName:
+        entity.studentName.isNotEmpty ? entity.studentName : studentName,
+    studentId: entity.studentId.isNotEmpty ? entity.studentId : studentId,
+    email: entity.email.isNotEmpty ? entity.email : email,
+    className: entity.className.isNotEmpty ? entity.className : className,
+    major: entity.major.isNotEmpty ? entity.major : major,
+    cohort: entity.cohort.isNotEmpty ? entity.cohort : cohort,
+    serial: entity.serial.isNotEmpty ? entity.serial : serial,
+    photoBase64: entity.photoBase64,
+    hasPhoto: entity.hasPhoto,
+    photoSizeKb: entity.photoSizeKb,
+    remainingPinAttempts: entity.remainingPinAttempts,
+    txCounter: entity.txCounter,
+    mustChangePin: entity.mustChangePin,
+    pinLockMinutes: entity.pinLockMinutes,
+    clearPinLock: entity.pinLockMinutes == null,
+  );
+
+  CardEntity toEntity() => CardEntity(
+    cardId: cardId,
+    studentName: studentName,
+    studentId: studentId,
+    email: email,
+    className: className,
+    major: major,
+    cohort: cohort,
+    serial: serial,
+    photoBase64: photoBase64,
+    hasPhoto: hasPhoto,
+    photoSizeKb: photoSizeKb,
+    remainingPinAttempts: remainingPinAttempts,
+    txCounter: txCounter,
+    mustChangePin: mustChangePin,
+    pinLockMinutes: pinLockMinutes,
+  );
 
   CardState copyWith({
     String? cardId,
@@ -118,6 +162,9 @@ class CardState extends Equatable {
     bool clearError = false,
     int? txCounter,
   }) {
+    final nextPhotoBase64 = clearPhotoBase64
+        ? null
+        : (photoBase64 ?? this.photoBase64);
     return CardState(
       cardId: cardId ?? this.cardId,
       studentName: studentName ?? this.studentName,
@@ -128,7 +175,10 @@ class CardState extends Equatable {
       cohort: cohort ?? this.cohort,
       serial: serial ?? this.serial,
       photoPath: clearPhotoPath ? null : (photoPath ?? this.photoPath),
-      photoBase64: clearPhotoBase64 ? null : (photoBase64 ?? this.photoBase64),
+      photoBase64: nextPhotoBase64,
+      photoBytes: photoBase64 != null || clearPhotoBase64
+          ? Base64ImageHelper.tryDecode(nextPhotoBase64)
+          : photoBytes,
       photoSizeKb: photoSizeKb ?? this.photoSizeKb,
       hasPhoto: hasPhoto ?? this.hasPhoto,
       currentPin: currentPin ?? this.currentPin,
@@ -157,6 +207,7 @@ class CardState extends Equatable {
     serial,
     photoPath,
     photoBase64,
+    photoBytes,
     photoSizeKb,
     hasPhoto,
     currentPin,

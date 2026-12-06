@@ -97,37 +97,13 @@ class _AiImportViewState extends State<_AiImportView> {
 
   void _onConfirm() {
     if (_selectedRows.isEmpty) return;
-    final imported = <ScheduleItem>[
-      for (final index in _selectedRows)
-        ScheduleItem(
-          id: 'ai-$index-${DateTime.now().millisecondsSinceEpoch}',
-          date: index == 2 ? DateTime(2026, 12, 6) : DateTime(2026, 12, 5),
-          startTime: index == 0
-              ? '09:30'
-              : (index == 1 ? '13:30' : '07:30'),
-          endTime: index == 0
-              ? '11:30'
-              : (index == 1 ? '15:30' : '09:30'),
-          subjectName: StudyAiImportData.rows[index].name,
-          courseCode: 'IT4${400 + index * 10}',
-          classGroup: 'KTPM2026',
-          room: index == 0
-              ? 'Phòng B304'
-              : (index == 1 ? 'Phòng C102' : 'Phòng A201'),
-          extraInfo: 'Nhập từ AI Import',
-          isExam: false,
-          highlight: index == 0,
-          periodBadge: index == 0 ? StudyStrings.slot1Badge : 'AI',
-        ),
-    ];
-
-    context.read<StudyCubit>().importSchedules(
-      imported,
+    final importedCount = context.read<StudyCubit>().importAiRows(
+      _selectedRows,
       replaceExistingClasses: _mode == StudyAiImportData.modeValue,
     );
     showAppSnackBar(
       context,
-      'Đã lưu ${imported.length} môn vào thời khóa biểu',
+      'Đã lưu $importedCount môn vào thời khóa biểu',
       isSuccess: true,
     );
     context.pop();

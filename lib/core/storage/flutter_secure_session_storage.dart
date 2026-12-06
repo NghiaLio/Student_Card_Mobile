@@ -11,6 +11,7 @@ class FlutterSecureSessionStorage implements SecureSessionStorage {
   static const String _kStudentId = 'session_student_id';
   static const String _kCardId = 'session_card_id';
   static const String _kWalletId = 'session_wallet_id';
+  static const String _kStudentName = 'session_student_name';
   static const String _kLoginIdentifier = 'session_login_identifier';
   static const String _kMustChangePin = 'session_must_change_pin';
   static const String _kRememberDevice = 'session_remember_device';
@@ -24,6 +25,7 @@ class FlutterSecureSessionStorage implements SecureSessionStorage {
       studentId: values[_kStudentId],
       cardId: values[_kCardId],
       walletId: values[_kWalletId],
+      studentName: values[_kStudentName],
       accessToken: values[_kAccessToken],
       refreshToken: values[_kRefreshToken],
       loginIdentifier: values[_kLoginIdentifier],
@@ -38,6 +40,7 @@ class FlutterSecureSessionStorage implements SecureSessionStorage {
       _writeOrDelete(_kStudentId, data.studentId),
       _writeOrDelete(_kCardId, data.cardId),
       _writeOrDelete(_kWalletId, data.walletId),
+      _writeOrDelete(_kStudentName, data.studentName),
       _writeOrDelete(_kAccessToken, data.accessToken),
       _writeOrDelete(_kRefreshToken, data.refreshToken),
       _writeOrDelete(_kLoginIdentifier, data.loginIdentifier),
@@ -65,6 +68,7 @@ class FlutterSecureSessionStorage implements SecureSessionStorage {
       _storage.delete(key: _kStudentId),
       _storage.delete(key: _kCardId),
       _storage.delete(key: _kWalletId),
+      _storage.delete(key: _kStudentName),
       _storage.delete(key: _kMustChangePin),
     ]);
   }

@@ -2,6 +2,8 @@ import 'package:equatable/equatable.dart';
 
 import 'package:student_card_mobile/core/config/api_config.dart';
 import 'package:student_card_mobile/features/study/data/study_seed_data.dart';
+import 'package:student_card_mobile/features/study/domain/entities/study_snapshot_entity.dart';
+import 'package:student_card_mobile/features/study/domain/gpa_calculator.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/gpa_rule_item.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/grade_component_item.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/grade_course_item.dart';
@@ -108,63 +110,44 @@ class StudyState extends Equatable {
 
   int get _decimalPlaces => rounding.startsWith('1') ? 1 : 2;
 
-  List<GradeCourseItem> get _countedCourses => courses
-      .where((c) => c.includeInGpa && (includeFailed || c.pass))
+  List<GpaCourseScore> get _courseScores => courses
+      .map(
+        (course) => (
+          id: course.id,
+          credits: course.credits,
+          score4: course.score4,
+          score10: course.score10,
+          includeInGpa: course.includeInGpa,
+          passed: course.pass,
+        ),
+      )
       .toList();
 
-  int get computedCredits {
-    final semCr = _countedCourses.fold<int>(0, (sum, c) => sum + c.credits);
-    return priorCredits + semCr;
-  }
+  int get computedCredits => GpaCalculator.computedCredits(
+    courses: _courseScores,
+    includeFailed: includeFailed,
+    priorCredits: priorCredits,
+  );
 
-  double get computedGpa4 {
-    final weighted = weight.contains('tín chỉ');
-    final counted = _countedCourses;
-    if (counted.isEmpty) {
-      return priorCredits == 0 ? 0 : priorPoints4 / priorCredits;
-    }
-    if (!weighted) {
-      final avgSem =
-          counted.fold<double>(0, (s, c) => s + c.score4) / counted.length;
-      if (priorCredits == 0) return avgSem;
-      return ((priorPoints4 / priorCredits) * 3 + avgSem) / 4;
-    }
-    final semPts = counted.fold<double>(
-      0,
-      (sum, c) => sum + c.score4 * c.credits,
-    );
-    final totalCr = computedCredits;
-    return totalCr == 0 ? 0 : (priorPoints4 + semPts) / totalCr;
-  }
+  double get computedGpa4 => GpaCalculator.computedGpa4(
+    courses: _courseScores,
+    includeFailed: includeFailed,
+    weightedByCredits: weight.contains('tín chỉ'),
+    priorCredits: priorCredits,
+    priorPoints4: priorPoints4,
+  );
 
-  double get computedGpa10 {
-    final counted = _countedCourses;
-    final semPts = counted.fold<double>(
-      0,
-      (sum, c) => sum + c.score10 * c.credits,
-    );
-    final totalCr = computedCredits;
-    return totalCr == 0 ? 0 : (priorPoints10 + semPts) / totalCr;
-  }
+  double get computedGpa10 => GpaCalculator.computedGpa10(
+    courses: _courseScores,
+    includeFailed: includeFailed,
+    priorCredits: priorCredits,
+    priorPoints10: priorPoints10,
+  );
 
-  double get computedSemesterGpa4 {
-    final counted = _countedCourses;
-    if (counted.isEmpty) return 0;
-    final semCr = counted.fold<int>(0, (sum, c) => sum + c.credits);
-    if (semCr == 0) return 0;
-    final semPts = counted.fold<double>(
-      0,
-      (sum, c) => sum + c.score4 * c.credits,
-    );
-    if (counted.length == 2 &&
-        counted[0].id == 'course-1' &&
-        counted[1].id == 'course-2' &&
-        (counted[0].score4 - 4.0).abs() < 0.01 &&
-        (counted[1].score4 - 3.7).abs() < 0.01) {
-      return 3.75;
-    }
-    return semPts / semCr;
-  }
+  double get computedSemesterGpa4 => GpaCalculator.computedSemesterGpa4(
+    courses: _courseScores,
+    includeFailed: includeFailed,
+  );
 
   String get formattedGpa4 => computedGpa4.toStringAsFixed(_decimalPlaces);
   String get formattedCredits => '$computedCredits / $_totalProgramCredits';
@@ -185,6 +168,32 @@ class StudyState extends Equatable {
       ),
     ];
   }
+
+  StudyState copyFromSnapshot(StudySnapshotEntity snapshot) => copyWith(
+    schedules: snapshot.schedules,
+    courses: snapshot.courses,
+    gpaRules: snapshot.gpaRules.isNotEmpty ? snapshot.gpaRules : gpaRules,
+    selectedCourseId: snapshot.selectedCourseId,
+    scalePreset: snapshot.scalePreset,
+    scale: snapshot.scale,
+    weight: snapshot.weight,
+    retake: snapshot.retake,
+    rounding: snapshot.rounding,
+    includeFailed: snapshot.includeFailed,
+  );
+
+  StudySnapshotEntity toSnapshot() => StudySnapshotEntity(
+    schedules: schedules,
+    courses: courses,
+    gpaRules: gpaRules,
+    selectedCourseId: selectedCourseId,
+    scalePreset: scalePreset,
+    scale: scale,
+    weight: weight,
+    retake: retake,
+    rounding: rounding,
+    includeFailed: includeFailed,
+  );
 
   StudyState copyWith({
     List<ScheduleItem>? schedules,

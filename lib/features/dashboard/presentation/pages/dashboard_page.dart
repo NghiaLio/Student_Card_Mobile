@@ -12,7 +12,6 @@ import 'package:student_card_mobile/features/dashboard/presentation/widgets/camp
 import 'package:student_card_mobile/features/dashboard/presentation/widgets/dashboard_header.dart';
 import 'package:student_card_mobile/features/dashboard/presentation/widgets/dashboard_info_card.dart';
 import 'package:student_card_mobile/features/dashboard/presentation/widgets/gpa_summary_card.dart';
-import 'package:student_card_mobile/features/dashboard/presentation/widgets/wallet_summary_card.dart';
 import 'package:student_card_mobile/features/dashboard/strings/dashboard_strings.dart';
 import 'package:student_card_mobile/routes/app_routes.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
@@ -54,8 +53,6 @@ class _DashboardView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    WalletSummaryCard(),
-                    SizedBox(height: AppDimensions.spacingXl),
                     _StudySection(),
                     SizedBox(height: AppDimensions.spacingXl),
                     Text(

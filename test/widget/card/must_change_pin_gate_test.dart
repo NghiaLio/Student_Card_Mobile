@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:student_card_mobile/di/service_locator.dart';
-import 'package:student_card_mobile/features/auth/data/auth_login_dto.dart';
+import 'package:student_card_mobile/features/auth/domain/entities/auth_session_entity.dart';
 import 'package:student_card_mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:student_card_mobile/features/card/analytics/card_keys.dart';
 import 'package:student_card_mobile/features/card/presentation/cubit/card_cubit.dart';
@@ -25,15 +25,15 @@ void main() {
       await tester.pumpAndSettle();
 
       // Simulate API login returning must_change_pin: true
-      sl<AuthCubit>().applyLoginResponse(
-        AuthLoginResponseDto.fromJson(<String, dynamic>{
-          'access_token': 'tok',
-          'refresh_token': 'rt',
-          'student_id': 'SV20260001',
-          'card_id': 'card-1',
-          'wallet_id': 'wallet-1',
-          'must_change_pin': true,
-        }),
+      sl<AuthCubit>().applySessionEntity(
+        const AuthSessionEntity(
+          accessToken: 'tok',
+          refreshToken: 'rt',
+          studentId: 'SV20260001',
+          cardId: 'card-1',
+          walletId: 'wallet-1',
+          mustChangePin: true,
+        ),
       );
       sl<CardCubit>().markMustChangePin(errorCode: '9A0D');
       await tester.pumpAndSettle();

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -6,7 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
-import 'package:student_card_mobile/core/utils/base64_image_helper.dart';
 import 'package:student_card_mobile/di/bloc_scope.dart';
 import 'package:student_card_mobile/features/card/presentation/cubit/card_cubit.dart';
 import 'package:student_card_mobile/features/card/strings/card_strings.dart';
@@ -73,7 +73,7 @@ class StudentPhysicalCard extends StatelessWidget {
                             _CardPhotoBox(
                               hasPhoto: state.hasPhoto,
                               photoPath: state.photoPath,
-                              photoBase64: state.photoBase64,
+                              photoBytes: state.photoBytes,
                             ),
                             const SizedBox(width: AppDimensions.spacingMd),
                             Expanded(
@@ -173,19 +173,23 @@ class _CardPhotoBox extends StatelessWidget {
   const _CardPhotoBox({
     required this.hasPhoto,
     required this.photoPath,
-    this.photoBase64,
+    required this.photoBytes,
   });
 
   final bool hasPhoto;
   final String? photoPath;
-  final String? photoBase64;
+  final Uint8List? photoBytes;
+
+  Widget _photoPlaceholder() => Icon(
+    hasPhoto ? Icons.person : Icons.no_photography_outlined,
+    size: AppDimensions.iconSizeLg,
+    color: AppColors.onSurfaceVariant,
+  );
 
   @override
   Widget build(BuildContext context) {
-    final memoryBytes = hasPhoto ? Base64ImageHelper.tryDecode(photoBase64) : null;
+    final memoryBytes = hasPhoto ? photoBytes : null;
     final file = photoPath != null ? File(photoPath!) : null;
-    final hasFile =
-        memoryBytes == null && hasPhoto && file != null && file.existsSync();
 
     return Container(
       width: AppDimensions.cardPhotoWidth,
@@ -200,13 +204,17 @@ class _CardPhotoBox extends StatelessWidget {
       ),
       child: memoryBytes != null
           ? Image.memory(memoryBytes, fit: BoxFit.cover)
-          : (hasFile
-              ? Image.file(file, fit: BoxFit.cover)
-              : Icon(
-                  hasPhoto ? Icons.person : Icons.no_photography_outlined,
-                  size: AppDimensions.iconSizeLg,
-                  color: AppColors.onSurfaceVariant,
-                )),
+          : (hasPhoto && file != null
+                ? Image.file(
+                    file,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => _photoPlaceholder(),
+                  )
+                : Icon(
+                    hasPhoto ? Icons.person : Icons.no_photography_outlined,
+                    size: AppDimensions.iconSizeLg,
+                    color: AppColors.onSurfaceVariant,
+                  )),
     );
   }
 }

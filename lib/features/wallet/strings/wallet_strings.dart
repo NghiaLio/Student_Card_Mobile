@@ -85,6 +85,9 @@ abstract final class WalletStrings {
   static const String topUpCurrentBalance = 'Số dư hiện tại: 475.000 đ';
   static const String topUpAmountTitle = 'Số tiền muốn nạp';
   static const String topUpMinAmount = 'Tối thiểu 10.000 đ';
+  static const String topUpMinAmountError = 'Số tiền nạp tối thiểu 10.000 đ';
+  static const String topUpMaxAmountError =
+      'Số tiền nạp tối đa 5.000.000 đ / lần';
   static const String topUpAmountInitial = '200.000';
   static const String topUpUnit = 'đ';
   static const String topUpPresetsSemanticLabel = 'Mệnh giá nạp nhanh';
@@ -93,7 +96,8 @@ abstract final class WalletStrings {
   static const String topUpMethodVietqrSubtitle =
       'Miễn phí · Cộng số dư tức thì';
   static const String topUpMethodEwalletTitle = 'Ví MoMo / ZaloPay';
-  static const String topUpMethodEwalletSubtitle = 'Miễn phí · Xác nhận qua app';
+  static const String topUpMethodEwalletSubtitle =
+      'Miễn phí · Xác nhận qua app';
   static const String topUpMethodCounterTitle = 'Quầy tài chính trường';
   static const String topUpMethodCounterSubtitle =
       'Nạp tiền mặt trực tiếp · Tạo mã nộp';

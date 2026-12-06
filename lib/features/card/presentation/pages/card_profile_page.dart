@@ -8,6 +8,7 @@ import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
 import 'package:student_card_mobile/di/bloc_scope.dart';
 import 'package:student_card_mobile/features/card/analytics/card_keys.dart';
+import 'package:student_card_mobile/features/card/domain/card_pin_validator.dart';
 import 'package:student_card_mobile/features/card/presentation/cubit/card_cubit.dart';
 import 'package:student_card_mobile/features/card/strings/card_strings.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
@@ -217,7 +218,7 @@ class _ProfileFieldsCard extends StatelessWidget {
             textInputAction: TextInputAction.next,
             validator: (value) {
               final text = value?.trim() ?? '';
-              if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(text)) {
+              if (!CardPinValidator.isValidEmail(text)) {
                 return 'Email sinh viên không hợp lệ';
               }
               return null;

@@ -149,15 +149,19 @@ abstract final class StudyStrings {
   static const String addCourseNameHint = 'Trí tuệ nhân tạo';
   static const String addCourseNameError = 'Nhập tên môn';
   static const String addCourseCreditsLabel = 'Số tín chỉ';
+  static const String addCourseCreditsError = 'Nhập số tín chỉ từ 1 đến 10';
   static const String addCourseScoreLabel = 'Điểm hệ 10';
+  static const String addCourseScoreError = 'Nhập điểm từ 0.0 đến 10.0';
   static const String addCourseSubmit = 'Thêm vào bảng điểm';
-  static const String componentScoreInputLabel =
-      'Điểm thành phần (0.0 – 10.0)';
+  static const String componentScoreInputLabel = 'Điểm thành phần (0.0 – 10.0)';
   static const String componentScoreUpdate = 'Cập nhật';
   static const String gpaRuleAddTitle = 'Thêm mức quy đổi điểm';
   static const String gpaRuleFromLabel = 'Từ điểm (Hệ 10)';
   static const String gpaRuleLetterLabel = 'Điểm chữ';
+  static const String gpaRuleScoreError = 'Nhập điểm từ 0.0 đến 10.0';
   static const String gpaRuleScale4Label = 'Điểm hệ 4';
+  static const String gpaRuleScaleError = 'Nhập điểm từ 0.0 đến 4.0';
+  static const String gpaRuleLetterError = 'Nhập điểm chữ';
   static const String gpaRulePassLabel = 'Đạt môn';
   static const String gpaRuleAddButton = 'Thêm';
   static const String cancelAction = 'Hủy';
@@ -193,6 +197,8 @@ abstract final class StudyStrings {
   static const String scheduleFormRepeatSemanticLabel = 'Lặp lại hàng tuần';
   static const String scheduleFormCancel = 'Hủy';
   static const String scheduleFormSave = 'Lưu vào lịch';
+  static const String scheduleTimeOrderError =
+      'Giờ kết thúc phải sau giờ bắt đầu.';
 
   static const String gradeDetailTitle = 'Chi tiết điểm môn học';
   static const String gradeDetailDelete = 'Xóa môn';

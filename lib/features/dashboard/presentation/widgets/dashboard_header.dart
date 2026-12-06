@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
-import 'package:student_card_mobile/core/utils/base64_image_helper.dart';
 import 'package:student_card_mobile/features/dashboard/analytics/dashboard_keys.dart';
 import 'package:student_card_mobile/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:student_card_mobile/features/dashboard/strings/dashboard_strings.dart';
@@ -94,15 +93,8 @@ class DashboardHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<DashboardCubit>().state;
-    final memoryBytes = state.hasPhoto
-        ? Base64ImageHelper.tryDecode(state.photoBase64)
-        : null;
+    final memoryBytes = state.hasPhoto ? state.photoBytes : null;
     final photoFile = state.photoPath != null ? File(state.photoPath!) : null;
-    final hasFile =
-        memoryBytes == null &&
-        state.hasPhoto &&
-        photoFile != null &&
-        photoFile.existsSync();
 
     return DecoratedBox(
       decoration: const BoxDecoration(
@@ -134,38 +126,27 @@ class DashboardHeader extends StatelessWidget {
                   ),
                   child: memoryBytes != null
                       ? Image.memory(memoryBytes, fit: BoxFit.cover)
-                      : (hasFile
-                          ? Image.file(photoFile, fit: BoxFit.cover)
-                          : const Icon(
-                              Icons.person,
-                              size: AppDimensions.iconSize,
-                              color: AppColors.onSurfaceContainer,
-                            )),
+                      : (state.hasPhoto && photoFile != null
+                            ? Image.file(
+                                photoFile,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => const Icon(
+                                  Icons.person,
+                                  size: AppDimensions.iconSize,
+                                  color: AppColors.onSurfaceContainer,
+                                ),
+                              )
+                            : const Icon(
+                                Icons.person,
+                                size: AppDimensions.iconSize,
+                                color: AppColors.onSurfaceContainer,
+                              )),
                 ),
               ),
               const SizedBox(width: AppDimensions.spacingMd),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(state.studentName, style: AppTextStyles.titleLg),
-                    Text(
-                      state.studentIdLine,
-                      style: AppTextStyles.monoSm.copyWith(
-                        color: AppColors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
+                child: Text(state.studentName, style: AppTextStyles.titleLg),
               ),
-              AppIconButton(
-                key: const ValueKey<String>(DashboardKeys.quickQrButton),
-                icon: Icons.qr_code_scanner,
-                tooltip: DashboardStrings.quickQrTooltip,
-                onPressed: () =>
-                    context.read<DashboardCubit>().showCodeDialog(context),
-              ),
-              const SizedBox(width: AppDimensions.spacingSm),
               AppIconButton(
                 key: const ValueKey<String>(DashboardKeys.logoutButton),
                 icon: Icons.logout,

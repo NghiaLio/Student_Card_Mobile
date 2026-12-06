@@ -5,6 +5,7 @@ import 'package:student_card_mobile/core/network/api_endpoints.dart';
 import 'package:student_card_mobile/core/network/session_store.dart';
 import 'package:student_card_mobile/core/storage/app_cache_storage.dart';
 import 'package:student_card_mobile/core/storage/secure_session_storage.dart';
+import 'package:student_card_mobile/features/auth/data/datasources/local/auth_local_datasource.dart';
 import 'package:student_card_mobile/features/auth/data/datasources/remote/auth_remote_datasource.dart';
 import 'package:student_card_mobile/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:student_card_mobile/features/auth/domain/repositories/auth_repository.dart';
@@ -12,6 +13,14 @@ import 'package:student_card_mobile/features/auth/presentation/cubit/auth_cubit.
 
 abstract final class AuthModule {
   static void register(GetIt getIt, {required String freshInstanceName}) {
+    if (!getIt.isRegistered<AuthLocalDataSource>()) {
+      getIt.registerLazySingleton<AuthLocalDataSource>(
+        () => AuthLocalDataSource(
+          secureStorage: getIt<SecureSessionStorage>(),
+          cacheStorage: getIt<AppCacheStorage>(),
+        ),
+      );
+    }
     if (!getIt.isRegistered<AuthRemoteDataSource>()) {
       getIt.registerLazySingleton<AuthRemoteDataSource>(
         () => AuthRemoteDataSource(
@@ -25,6 +34,7 @@ abstract final class AuthModule {
       getIt.registerLazySingleton<AuthRepository>(
         () => AuthRepositoryImpl(
           remoteDataSource: getIt<AuthRemoteDataSource>(),
+          localDataSource: getIt<AuthLocalDataSource>(),
         ),
       );
     }
@@ -33,8 +43,6 @@ abstract final class AuthModule {
         () => AuthCubit(
           repository: getIt<AuthRepository>(),
           sessionStore: getIt<SessionStore>(),
-          secureStorage: getIt<SecureSessionStorage>(),
-          cacheStorage: getIt<AppCacheStorage>(),
         ),
       );
     }

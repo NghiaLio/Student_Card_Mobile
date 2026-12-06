@@ -129,6 +129,18 @@ abstract final class AppRouter {
           ],
         ),
         GoRoute(
+          path: AppRoutes.cardCode,
+          pageBuilder: (context, state) => CustomTransitionPage<void>(
+            key: state.pageKey,
+            opaque: false,
+            barrierDismissible: true,
+            barrierColor: AppColors.onBackground.withValues(alpha: 0.5),
+            transitionsBuilder: (context, animation, secondary, child) =>
+                FadeTransition(opacity: animation, child: child),
+            child: const CardCodeDialog(),
+          ),
+        ),
+        GoRoute(
           path: AppRoutes.pinVerify,
           builder: (context, state) {
             final isPayment = state.extra == 'payment';

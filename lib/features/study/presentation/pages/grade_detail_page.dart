@@ -60,7 +60,7 @@ class _GradeDetailViewState extends State<_GradeDetailView> {
   ) async {
     final formKey = GlobalKey<FormState>();
     final controller = TextEditingController(text: component.scoreLabel);
-    final updatedScore = await showDialog<double>(
+    final updatedScore = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(component.name, style: AppTextStyles.titleLg),
@@ -70,12 +70,7 @@ class _GradeDetailViewState extends State<_GradeDetailView> {
             label: StudyStrings.componentScoreInputLabel,
             controller: controller,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            validator: (v) {
-              final n = double.tryParse((v ?? '').replaceAll(',', '.'));
-              return (n == null || n < 0 || n > 10)
-                  ? 'Nhập điểm từ 0.0 đến 10.0'
-                  : null;
-            },
+            validator: StudyCubit.validateScoreInput,
           ),
         ),
         actions: <Widget>[
@@ -86,10 +81,7 @@ class _GradeDetailViewState extends State<_GradeDetailView> {
           TextButton(
             onPressed: () {
               if (!(formKey.currentState?.validate() ?? false)) return;
-              final score = double.parse(
-                controller.text.trim().replaceAll(',', '.'),
-              );
-              Navigator.of(dialogContext).pop(score);
+              Navigator.of(dialogContext).pop(controller.text);
             },
             child: const Text(StudyStrings.componentScoreUpdate),
           ),
@@ -97,36 +89,14 @@ class _GradeDetailViewState extends State<_GradeDetailView> {
       ),
     );
     if (updatedScore == null || !mounted) return;
-    final nextComponents = <GradeComponentItem>[..._draftCourse.components];
-    nextComponents[index] = component.copyWith(score: updatedScore);
-
-    final totalWeight = nextComponents.fold<int>(
-      0,
-      (s, c) => s + c.weightPercent,
+    final updatedCourse = context.read<StudyCubit>().updateCourseComponentScore(
+      course: _draftCourse,
+      componentIndex: index,
+      score: updatedScore,
     );
-    final raw10 = totalWeight == 0
-        ? 0.0
-        : nextComponents.fold<double>(
-                0,
-                (s, c) => s + c.score * c.weightPercent,
-              ) /
-              totalWeight;
-    final new10 = double.parse(raw10.toStringAsFixed(1));
-    final rules = <GpaRuleItem>[...context.read<StudyCubit>().state.gpaRules]
-      ..sort((a, b) => b.minScore.compareTo(a.minScore));
-    final matched = rules.firstWhere(
-      (r) => new10 >= r.minScore,
-      orElse: () => rules.last,
-    );
+    if (updatedCourse == null) return;
 
-    setState(() {
-      _draftCourse = _draftCourse.copyWith(
-        components: nextComponents,
-        score10: new10,
-        score4: matched.scale4,
-        letter: matched.letter,
-      );
-    });
+    setState(() => _draftCourse = updatedCourse);
   }
 
   Future<void> _onDelete() async {

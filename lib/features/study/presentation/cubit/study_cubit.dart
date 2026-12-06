@@ -3,17 +3,13 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 
 import 'package:student_card_mobile/core/config/api_config.dart';
-import 'package:student_card_mobile/core/storage/app_cache_storage.dart';
-import 'package:student_card_mobile/core/storage/in_memory_app_cache_storage.dart';
 import 'package:student_card_mobile/features/study/data/repositories/study_repository_impl.dart';
-import 'package:student_card_mobile/features/study/data/study_cache_mapper.dart';
-import 'package:student_card_mobile/features/study/data/study_grading_config_data.dart';
-import 'package:student_card_mobile/features/study/data/study_seed_data.dart';
 import 'package:student_card_mobile/features/study/domain/repositories/study_repository.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/gpa_rule_item.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/grade_component_item.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/grade_course_item.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/schedule_item.dart';
+import 'package:student_card_mobile/features/study/presentation/cubit/study_input_validator.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/study_state.dart';
 
 export 'package:student_card_mobile/features/study/presentation/cubit/gpa_rule_item.dart';
@@ -21,32 +17,33 @@ export 'package:student_card_mobile/features/study/presentation/cubit/grade_comp
 export 'package:student_card_mobile/features/study/presentation/cubit/grade_course_item.dart';
 export 'package:student_card_mobile/features/study/presentation/cubit/schedule_item.dart';
 export 'package:student_card_mobile/features/study/presentation/cubit/semester_gpa_point.dart';
+export 'package:student_card_mobile/features/study/presentation/cubit/study_cubit_input_actions.dart';
 export 'package:student_card_mobile/features/study/presentation/cubit/study_state.dart';
 
 class StudyCubit extends Cubit<StudyState> {
-  StudyCubit({
-    StudyRepository? repository,
-    AppCacheStorage? cacheStorage,
-  }) : _repository = repository ?? const StudyRepositoryImpl(),
-       _cacheStorage = cacheStorage ?? InMemoryAppCacheStorage(),
-       super(StudyState.initial());
+  StudyCubit({StudyRepository? repository})
+    : _repository = repository ?? StudyRepositoryImpl(),
+      super(StudyState.initial());
 
   final StudyRepository _repository;
-  final AppCacheStorage _cacheStorage;
+
+  static String? validateScoreInput(String? v) =>
+      StudyInputValidator.validateScoreInput(v);
+  static String? validateCreditsInput(String? v) =>
+      StudyInputValidator.validateCreditsInput(v);
+  static String? validateGpaScoreInput(String? v) =>
+      StudyInputValidator.validateGpaScoreInput(v);
+  static String? validateGpaScaleInput(String? v) =>
+      StudyInputValidator.validateGpaScaleInput(v);
 
   Future<void> restoreFromCache() async {
-    final json = await _cacheStorage.readJson(StudyCacheMapper.cacheKey);
-    if (json == null || isClosed) return;
-    emit(StudyCacheMapper.applyFromJson(state, json));
+    final snapshot = await _repository.readCachedSnapshot();
+    if (snapshot == null || isClosed) return;
+    emit(state.copyFromSnapshot(snapshot));
   }
 
   void _persist() {
-    unawaited(
-      _cacheStorage.writeJson(
-        StudyCacheMapper.cacheKey,
-        StudyCacheMapper.toJson(state),
-      ),
-    );
+    unawaited(_repository.saveCachedSnapshot(state.toSnapshot()));
   }
 
   void clearError() {
@@ -132,15 +129,22 @@ class StudyCubit extends Cubit<StudyState> {
     _persist();
   }
 
+  int importAiRows(
+    Set<int> selectedRows, {
+    required bool replaceExistingClasses,
+  }) {
+    final imported = _repository.buildAiImportSchedules(selectedRows);
+    importSchedules(imported, replaceExistingClasses: replaceExistingClasses);
+    return imported.length;
+  }
+
   void selectCourse(String id) {
     emit(state.copyWith(selectedCourseId: id));
   }
 
   void toggleCourseInGpa(String id, {required bool include}) {
     final updated = state.courses
-        .map(
-          (c) => c.id == id ? c.copyWith(includeInGpa: include) : c,
-        )
+        .map((c) => c.id == id ? c.copyWith(includeInGpa: include) : c)
         .toList();
     emit(state.copyWith(courses: updated));
     _persist();
@@ -256,9 +260,7 @@ class StudyCubit extends Cubit<StudyState> {
   }) {
     var nextRules = state.gpaRules;
     if (scalePreset != null && scalePreset != state.scalePreset) {
-      nextRules = scalePreset == StudyGradingConfigData.scalePresetOptions[1]
-          ? StudySeedData.moetRules
-          : StudySeedData.defaultRules;
+      nextRules = _repository.rulesForPreset(scalePreset);
     }
     emit(
       state.copyWith(

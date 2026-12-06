@@ -2,27 +2,41 @@ import 'package:student_card_mobile/core/config/api_config.dart';
 import 'package:student_card_mobile/core/error/api_exception.dart';
 import 'package:student_card_mobile/core/result/api_result.dart';
 import 'package:student_card_mobile/features/card/data/card_dto.dart';
+import 'package:student_card_mobile/features/card/data/datasources/local/card_local_datasource.dart';
 import 'package:student_card_mobile/features/card/data/datasources/remote/card_remote_datasource.dart';
+import 'package:student_card_mobile/features/card/domain/entities/card_entity.dart';
 import 'package:student_card_mobile/features/card/domain/entities/pin_verify_outcome.dart';
 import 'package:student_card_mobile/features/card/domain/repositories/card_repository.dart';
 
 class CardRepositoryImpl implements CardRepository {
-  const CardRepositoryImpl({CardRemoteDataSource? remoteDataSource})
-    : _remote = remoteDataSource;
+  CardRepositoryImpl({
+    CardRemoteDataSource? remoteDataSource,
+    CardLocalDataSource? localDataSource,
+  }) : _remote = remoteDataSource,
+       _local = localDataSource ?? CardLocalDataSource();
 
   final CardRemoteDataSource? _remote;
+  final CardLocalDataSource _local;
 
   @override
-  Future<ApiResult<CardDto>> readCard() async {
+  Future<CardEntity?> readCachedCard() => _local.readCachedCard();
+
+  @override
+  Future<void> saveCachedCard(CardEntity card) => _local.saveCachedCard(card);
+
+  @override
+  Future<ApiResult<CardEntity>> readCard() async {
     if (!ApiConfig.useMockApi && _remote != null) {
       try {
         final dto = await _remote.readCard();
-        return ApiResult<CardDto>.success(dto);
+        final entity = _toEntity(dto);
+        await _local.saveCachedCard(entity);
+        return ApiResult<CardEntity>.success(entity);
       } on ApiException catch (e) {
-        return ApiResult<CardDto>.failure(e.message, code: e.code);
+        return ApiResult<CardEntity>.failure(e.message, code: e.code);
       }
     }
-    return const ApiResult<CardDto>.failure('Mock mode', code: 'MOCK_MODE');
+    return const ApiResult<CardEntity>.failure('Mock mode', code: 'MOCK_MODE');
   }
 
   @override
@@ -136,4 +150,22 @@ class CardRepositoryImpl implements CardRepository {
     }
     return const ApiResult<void>.success(null);
   }
+
+  CardEntity _toEntity(CardDto dto) => CardEntity(
+    cardId: dto.cardId,
+    studentName: dto.studentName,
+    studentId: dto.studentId,
+    email: dto.email,
+    className: dto.className,
+    major: dto.major,
+    cohort: dto.cohort,
+    serial: dto.serial,
+    photoBase64: dto.photoBase64,
+    hasPhoto: dto.hasPhoto,
+    photoSizeKb: dto.photoSizeKb,
+    remainingPinAttempts: dto.remainingPinAttempts,
+    txCounter: dto.txCounter,
+    mustChangePin: dto.mustChangePin,
+    pinLockMinutes: dto.pinLockMinutes,
+  );
 }

@@ -8,6 +8,7 @@ class StoredSessionData {
     required this.loginIdentifier,
     required this.mustChangePin,
     required this.rememberDevice,
+    this.studentName,
   });
 
   final String? studentId;
@@ -16,6 +17,7 @@ class StoredSessionData {
   final String? accessToken;
   final String? refreshToken;
   final String? loginIdentifier;
+  final String? studentName;
   final bool mustChangePin;
   final bool rememberDevice;
 

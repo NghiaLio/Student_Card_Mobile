@@ -1,11 +1,17 @@
 import 'package:student_card_mobile/core/result/api_result.dart';
-import 'package:student_card_mobile/features/card/data/card_dto.dart';
+import 'package:student_card_mobile/features/card/domain/entities/card_entity.dart';
 import 'package:student_card_mobile/features/card/domain/entities/pin_verify_outcome.dart';
 
 /// Contract for smart card chip operations, PIN management, and card profile/photo.
 abstract class CardRepository {
+  /// Restores the last cached card snapshot from local storage.
+  Future<CardEntity?> readCachedCard();
+
+  /// Persists [card] snapshot into local cache.
+  Future<void> saveCachedCard(CardEntity card);
+
   /// Reads card profile, photo_base64, PIN tries, and transaction counter.
-  Future<ApiResult<CardDto>> readCard();
+  Future<ApiResult<CardEntity>> readCard();
 
   /// Generates a dynamic 60-second payment QR payload and barcode payload.
   Future<ApiResult<Map<String, dynamic>>> generatePaymentQr();

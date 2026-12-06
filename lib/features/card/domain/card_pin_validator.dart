@@ -35,7 +35,7 @@ abstract final class CardPinValidator {
     required String pin,
     required String expectedPin,
   }) {
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+    if (!isValidEmail(email)) {
       return 'Email sinh viên không đúng định dạng.';
     }
     if (className.isEmpty || major.isEmpty) {
@@ -46,4 +46,7 @@ abstract final class CardPinValidator {
     }
     return null;
   }
+
+  static bool isValidEmail(String email) =>
+      RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
 }

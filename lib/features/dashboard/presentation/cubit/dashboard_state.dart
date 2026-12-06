@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:equatable/equatable.dart';
 
 import 'package:student_card_mobile/core/utils/formatters.dart';
@@ -11,7 +13,7 @@ class DashboardState extends Equatable {
     this.email = 'a@school.edu.vn',
     this.hasPhoto = true,
     this.photoPath,
-    this.photoBase64,
+    this.photoBytes,
     this.balance = 475000,
     this.hideBalance = false,
     this.txCounterLabel = DashboardStrings.chipCounterValue,
@@ -31,7 +33,7 @@ class DashboardState extends Equatable {
   final String email;
   final bool hasPhoto;
   final String? photoPath;
-  final String? photoBase64;
+  final Uint8List? photoBytes;
   final int balance;
   final bool hideBalance;
   final String txCounterLabel;
@@ -58,7 +60,7 @@ class DashboardState extends Equatable {
     email,
     hasPhoto,
     photoPath,
-    photoBase64,
+    photoBytes,
     balance,
     hideBalance,
     txCounterLabel,

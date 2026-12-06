@@ -4,6 +4,7 @@ import 'package:student_card_mobile/core/network/api_client.dart';
 import 'package:student_card_mobile/core/network/api_endpoints.dart';
 import 'package:student_card_mobile/core/network/session_store.dart';
 import 'package:student_card_mobile/core/storage/app_cache_storage.dart';
+import 'package:student_card_mobile/features/wallet/data/datasources/local/wallet_local_datasource.dart';
 import 'package:student_card_mobile/features/wallet/data/datasources/remote/wallet_remote_datasource.dart';
 import 'package:student_card_mobile/features/wallet/data/repositories/wallet_repository_impl.dart';
 import 'package:student_card_mobile/features/wallet/domain/repositories/wallet_repository.dart';
@@ -11,6 +12,11 @@ import 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_cu
 
 abstract final class WalletModule {
   static void register(GetIt getIt, {required String freshInstanceName}) {
+    if (!getIt.isRegistered<WalletLocalDataSource>()) {
+      getIt.registerLazySingleton<WalletLocalDataSource>(
+        () => WalletLocalDataSource(cacheStorage: getIt<AppCacheStorage>()),
+      );
+    }
     if (!getIt.isRegistered<WalletRemoteDataSource>()) {
       getIt.registerLazySingleton<WalletRemoteDataSource>(
         () => WalletRemoteDataSource(
@@ -24,6 +30,7 @@ abstract final class WalletModule {
       getIt.registerLazySingleton<WalletRepository>(
         () => WalletRepositoryImpl(
           remoteDataSource: getIt<WalletRemoteDataSource>(),
+          localDataSource: getIt<WalletLocalDataSource>(),
         ),
       );
     }
@@ -31,7 +38,6 @@ abstract final class WalletModule {
       getIt.registerLazySingleton<WalletCubit>(
         () => WalletCubit(
           repository: getIt<WalletRepository>(),
-          cacheStorage: getIt<AppCacheStorage>(),
           sessionStore: getIt<SessionStore>(),
         ),
       );

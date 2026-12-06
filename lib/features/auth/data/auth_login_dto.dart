@@ -46,7 +46,10 @@ class AuthLoginResponseDto {
         student['student_code'] ?? json['student_code'],
       ),
       studentName: JsonValueParser.asNullableString(
-        user['full_name'] ?? user['student_name'],
+        user['full_name'] ??
+            user['student_name'] ??
+            student['full_name'] ??
+            student['student_name'],
       ),
       email: JsonValueParser.asNullableString(user['email']),
       className: JsonValueParser.asNullableString(student['class_name']),

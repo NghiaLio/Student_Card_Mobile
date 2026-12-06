@@ -4,9 +4,15 @@ import 'package:student_card_mobile/core/config/api_config.dart';
 import 'package:student_card_mobile/core/error/api_exception.dart';
 import 'package:student_card_mobile/core/network/api_endpoints.dart';
 import 'package:student_card_mobile/core/network/session_store.dart';
+import 'package:student_card_mobile/core/storage/in_memory_app_cache_storage.dart';
+import 'package:student_card_mobile/core/storage/in_memory_secure_session_storage.dart';
 import 'package:student_card_mobile/features/auth/data/auth_login_dto.dart';
+import 'package:student_card_mobile/features/auth/data/datasources/local/auth_local_datasource.dart';
+import 'package:student_card_mobile/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:student_card_mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:student_card_mobile/features/card/data/card_dto.dart';
+import 'package:student_card_mobile/features/card/data/datasources/local/card_local_datasource.dart';
+import 'package:student_card_mobile/features/card/data/repositories/card_repository_impl.dart';
 import 'package:student_card_mobile/features/card/presentation/cubit/card_cubit.dart';
 
 void main() {
@@ -64,11 +70,26 @@ void main() {
     expect(dto.studentCode, 'SV20260001');
     expect(dto.studentName, 'Nguyễn Văn A');
     expect(dto.mustChangePin, isTrue);
+
+    final nestedStudentName = AuthLoginResponseDto.fromJson(
+      <String, dynamic>{
+        'student': <String, dynamic>{'full_name': 'Trần Thị B'},
+      },
+    );
+    expect(nestedStudentName.studentName, 'Trần Thị B');
   });
 
   test('AuthCubit persists session IDs into SessionStore and clears on logout', () async {
     final session = SessionStore();
-    final auth = AuthCubit(sessionStore: session);
+    final auth = AuthCubit(
+      repository: AuthRepositoryImpl(
+        localDataSource: AuthLocalDataSource(
+          secureStorage: InMemorySecureSessionStorage(),
+          cacheStorage: InMemoryAppCacheStorage(),
+        ),
+      ),
+      sessionStore: session,
+    );
     addTearDown(auth.close);
 
     final ok = await auth.login(
@@ -122,7 +143,14 @@ void main() {
     expect(dto.hasPhoto, isTrue);
     expect(dto.mustChangePin, isTrue);
 
-    final cardCubit = CardCubit();
+    final cardCubit = CardCubit(
+      repository: CardRepositoryImpl(
+        localDataSource: CardLocalDataSource(
+          cacheStorage: InMemoryAppCacheStorage(),
+        ),
+      ),
+      sessionStore: SessionStore(),
+    );
     addTearDown(cardCubit.close);
 
     // 3 wrong attempts -> batch 1 lock (5 min, 6 left)

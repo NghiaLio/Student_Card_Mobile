@@ -102,6 +102,8 @@ class WalletState extends Equatable {
   final String? lastFailureReason;
   final String? errorMessage;
 
+  int balanceAfterTopUp(int amount) => balance + amount;
+
   WalletState copyWith({
     int? balance,
     bool? hideBalance,

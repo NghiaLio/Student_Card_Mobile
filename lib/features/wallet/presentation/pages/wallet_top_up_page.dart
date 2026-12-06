@@ -9,6 +9,7 @@ import 'package:student_card_mobile/core/utils/formatters.dart';
 import 'package:student_card_mobile/di/bloc_scope.dart';
 import 'package:student_card_mobile/features/wallet/analytics/wallet_keys.dart';
 import 'package:student_card_mobile/features/wallet/data/wallet_top_up_data.dart';
+import 'package:student_card_mobile/features/wallet/domain/top_up_method.dart';
 import 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_cubit.dart';
 import 'package:student_card_mobile/features/wallet/presentation/widgets/top_up_amount_card.dart';
 import 'package:student_card_mobile/features/wallet/presentation/widgets/top_up_funding_source_card.dart';
@@ -36,14 +37,11 @@ class _WalletTopUpView extends StatefulWidget {
 }
 
 class _WalletTopUpViewState extends State<_WalletTopUpView> {
-  static const int _minAmount = 10000;
-  static const int _maxAmount = 5000000;
-
   late final TextEditingController _amountController = TextEditingController(
     text: WalletStrings.topUpAmountInitial,
   );
   int _selectedPresetIndex = WalletTopUpData.initialPresetIndex;
-  int _selectedMethodIndex = WalletTopUpData.initialMethodIndex;
+  TopUpMethod _selectedMethod = TopUpMethod.vietQr;
 
   @override
   void dispose() {
@@ -53,16 +51,8 @@ class _WalletTopUpViewState extends State<_WalletTopUpView> {
 
   int get _parsedAmount => AppFormatters.parseVnd(_amountController.text);
 
-  String? get _validationError {
-    final amount = _parsedAmount;
-    if (amount < _minAmount) {
-      return 'Số tiền nạp tối thiểu 10.000 đ';
-    }
-    if (amount > _maxAmount) {
-      return 'Số tiền nạp tối đa 5.000.000 đ / lần';
-    }
-    return null;
-  }
+  String? get _validationError =>
+      WalletCubit.validateTopUpAmount(_parsedAmount);
 
   void _onAmountChanged(String value) {
     final amount = AppFormatters.parseVnd(value);
@@ -92,24 +82,19 @@ class _WalletTopUpViewState extends State<_WalletTopUpView> {
     FocusScope.of(context).unfocus();
     final amount = _parsedAmount;
     if (_validationError != null) return;
-    final methodKey = switch (_selectedMethodIndex) {
-      0 => 'vietqr',
-      1 => 'ewallet',
-      _ => 'counter',
-    };
     final walletCubit = context.read<WalletCubit>();
     final created = await walletCubit.createTopUp(
       amount: amount,
-      method: methodKey,
+      method: _selectedMethod.apiKey,
     );
     if (!mounted) return;
 
-    if (_selectedMethodIndex == 0) {
+    if (_selectedMethod.requiresQr) {
       await context.push(AppRoutes.walletVietQr, extra: created ?? amount);
       return;
     }
 
-    final methodLabel = _selectedMethodIndex == 1
+    final methodLabel = _selectedMethod == TopUpMethod.eWallet
         ? 'MoMo / ZaloPay'
         : 'Quầy tài chính';
     final confirmed = await showAppConfirmDialog(
@@ -137,8 +122,9 @@ class _WalletTopUpViewState extends State<_WalletTopUpView> {
 
   @override
   Widget build(BuildContext context) {
-    final currentBalance = context.watch<WalletCubit>().state.balance;
-    final balanceAfter = currentBalance + _parsedAmount;
+    final walletState = context.watch<WalletCubit>().state;
+    final currentBalance = walletState.balance;
+    final balanceAfter = walletState.balanceAfterTopUp(_parsedAmount);
     final validationError = _validationError;
 
     return Scaffold(
@@ -172,9 +158,15 @@ class _WalletTopUpViewState extends State<_WalletTopUpView> {
                     ),
                     const SizedBox(height: AppDimensions.spacingLg),
                     TopUpFundingSourceCard(
-                      selectedMethodIndex: _selectedMethodIndex,
-                      onMethodSelected: (index) =>
-                          setState(() => _selectedMethodIndex = index),
+                      selectedMethodIndex: _selectedMethod.index,
+                      onMethodSelected: (index) {
+                        if (index < 0 || index >= TopUpMethod.values.length) {
+                          return;
+                        }
+                        setState(
+                          () => _selectedMethod = TopUpMethod.values[index],
+                        );
+                      },
                     ),
                     const SizedBox(height: AppDimensions.spacingLg),
                     TopUpSummaryCard(balanceAfter: balanceAfter),
