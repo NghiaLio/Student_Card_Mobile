@@ -1,6 +1,11 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 
+import 'package:student_card_mobile/core/storage/app_cache_storage.dart';
+import 'package:student_card_mobile/core/storage/in_memory_app_cache_storage.dart';
 import 'package:student_card_mobile/core/utils/formatters.dart';
+import 'package:student_card_mobile/features/wallet/data/wallet_cache_mapper.dart';
 import 'package:student_card_mobile/features/wallet/presentation/cubit/payment_receipt.dart';
 import 'package:student_card_mobile/features/wallet/presentation/cubit/pending_payment.dart';
 import 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_state.dart';
@@ -13,10 +18,30 @@ export 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_st
 export 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_tx_item.dart';
 
 class WalletCubit extends Cubit<WalletState> {
-  WalletCubit() : super(WalletState.initial());
+  WalletCubit({AppCacheStorage? cacheStorage})
+    : _cacheStorage = cacheStorage ?? InMemoryAppCacheStorage(),
+      super(WalletState.initial());
+
+  final AppCacheStorage _cacheStorage;
+
+  Future<void> restoreFromCache() async {
+    final json = await _cacheStorage.readJson(WalletCacheMapper.cacheKey);
+    if (json == null || isClosed) return;
+    emit(WalletCacheMapper.applyFromJson(state, json));
+  }
+
+  void _persist() {
+    unawaited(
+      _cacheStorage.writeJson(
+        WalletCacheMapper.cacheKey,
+        WalletCacheMapper.toJson(state),
+      ),
+    );
+  }
 
   void toggleHideBalance() {
     emit(state.copyWith(hideBalance: !state.hideBalance));
+    _persist();
   }
 
   Future<void> refresh({bool skipDelay = false}) async {
@@ -58,6 +83,7 @@ class WalletCubit extends Cubit<WalletState> {
         walletTransactions: <WalletTxItem>[tx, ...state.walletTransactions],
       ),
     );
+    _persist();
   }
 
   void preparePaymentFromCode(String rawCode) {
@@ -161,6 +187,7 @@ class WalletCubit extends Cubit<WalletState> {
         clearFailure: true,
       ),
     );
+    _persist();
     return true;
   }
 }

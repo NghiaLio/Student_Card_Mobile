@@ -1,4 +1,6 @@
-class SessionStore {
+import 'package:flutter/foundation.dart';
+
+class SessionStore extends ChangeNotifier {
   String? studentId;
   String? cardId;
   String? walletId;
@@ -23,6 +25,13 @@ class SessionStore {
     this.accessToken = accessToken;
     this.refreshToken = refreshToken;
     this.mustChangePin = mustChangePin;
+    notifyListeners();
+  }
+
+  void setMustChangePin({required bool value}) {
+    if (mustChangePin == value) return;
+    mustChangePin = value;
+    notifyListeners();
   }
 
   void clear() {
@@ -32,5 +41,6 @@ class SessionStore {
     accessToken = null;
     refreshToken = null;
     mustChangePin = false;
+    notifyListeners();
   }
 }

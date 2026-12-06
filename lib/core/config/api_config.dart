@@ -1,8 +1,14 @@
+import 'package:student_card_mobile/core/utils/runtime_env.dart';
+
 abstract final class ApiConfig {
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8000/api/v1',
+    defaultValue: 'http://10.0.2.2:9090',
   );
+
+  static const bool _forceMock = bool.fromEnvironment('USE_MOCK_API');
+
+  static bool get useMockApi => _forceMock || isFlutterTestEnv;
 
   static const Duration connectTimeout = Duration(seconds: 15);
   static const Duration receiveTimeout = Duration(seconds: 20);

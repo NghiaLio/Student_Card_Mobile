@@ -3,17 +3,81 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 
 import 'package:student_card_mobile/core/network/session_store.dart';
+import 'package:student_card_mobile/core/storage/app_cache_storage.dart';
+import 'package:student_card_mobile/core/storage/in_memory_app_cache_storage.dart';
+import 'package:student_card_mobile/core/storage/in_memory_secure_session_storage.dart';
+import 'package:student_card_mobile/core/storage/secure_session_storage.dart';
+import 'package:student_card_mobile/core/storage/stored_session_data.dart';
 import 'package:student_card_mobile/features/auth/data/auth_login_dto.dart';
 import 'package:student_card_mobile/features/auth/presentation/cubit/auth_state.dart';
 
 export 'package:student_card_mobile/features/auth/presentation/cubit/auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
-  AuthCubit({SessionStore? sessionStore})
-    : _sessionStore = sessionStore ?? SessionStore(),
-      super(const AuthState());
+  AuthCubit({
+    SessionStore? sessionStore,
+    SecureSessionStorage? secureStorage,
+    AppCacheStorage? cacheStorage,
+  }) : _sessionStore = sessionStore ?? SessionStore(),
+       _secureStorage = secureStorage ?? InMemorySecureSessionStorage(),
+       _cacheStorage = cacheStorage ?? InMemoryAppCacheStorage(),
+       super(const AuthState()) {
+    _sessionStore.addListener(_onSessionStoreChanged);
+  }
 
   final SessionStore _sessionStore;
+  final SecureSessionStorage _secureStorage;
+  final AppCacheStorage _cacheStorage;
+
+  void _onSessionStoreChanged() {
+    if (isClosed) return;
+    if (state.mustChangePin != _sessionStore.mustChangePin) {
+      unawaited(_secureStorage.writeMustChangePin(value: _sessionStore.mustChangePin));
+      emit(state.copyWith(mustChangePin: _sessionStore.mustChangePin));
+    }
+  }
+
+  @override
+  Future<void> close() {
+    _sessionStore.removeListener(_onSessionStoreChanged);
+    return super.close();
+  }
+
+  Future<void> restoreSession() async {
+    final stored = await _secureStorage.readSession();
+    if (isClosed) return;
+    if (!stored.hasValidSession) {
+      emit(
+        state.copyWith(
+          studentId: stored.loginIdentifier ?? state.studentId,
+          rememberDevice: stored.rememberDevice,
+        ),
+      );
+      return;
+    }
+    _sessionStore.saveFromLogin(
+      studentId: stored.studentId!,
+      cardId: stored.cardId ?? '',
+      walletId: stored.walletId ?? '',
+      accessToken: stored.accessToken,
+      refreshToken: stored.refreshToken,
+      mustChangePin: stored.mustChangePin,
+    );
+    emit(
+      state.copyWith(
+        studentId: stored.loginIdentifier ?? state.studentId,
+        resolvedStudentId: stored.studentId,
+        cardId: stored.cardId,
+        walletId: stored.walletId,
+        accessToken: stored.accessToken,
+        refreshToken: stored.refreshToken,
+        mustChangePin: stored.mustChangePin,
+        rememberDevice: stored.rememberDevice,
+        isAuthenticated: true,
+        clearError: true,
+      ),
+    );
+  }
 
   void toggleRememberDevice({bool? value}) {
     emit(state.copyWith(rememberDevice: value ?? !state.rememberDevice));
@@ -74,12 +138,15 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   void clearMustChangePin() {
-    _sessionStore.mustChangePin = false;
+    _sessionStore.setMustChangePin(value: false);
+    unawaited(_secureStorage.writeMustChangePin(value: false));
     emit(state.copyWith(mustChangePin: false));
   }
 
   void logout() {
     _sessionStore.clear();
+    unawaited(_secureStorage.clearSession());
+    unawaited(_cacheStorage.clearAll());
     emit(
       state.copyWith(
         isAuthenticated: false,
@@ -94,6 +161,7 @@ class AuthCubit extends Cubit<AuthState> {
     AuthLoginResponseDto dto, {
     String? loginIdentifier,
   }) {
+    final effectiveLoginId = loginIdentifier ?? state.studentId;
     _sessionStore.saveFromLogin(
       studentId: dto.studentId,
       cardId: dto.cardId,
@@ -102,9 +170,27 @@ class AuthCubit extends Cubit<AuthState> {
       refreshToken: dto.refreshToken,
       mustChangePin: dto.mustChangePin,
     );
+    if (state.rememberDevice) {
+      unawaited(
+        _secureStorage.writeSession(
+          StoredSessionData(
+            studentId: dto.studentId,
+            cardId: dto.cardId,
+            walletId: dto.walletId,
+            accessToken: dto.accessToken,
+            refreshToken: dto.refreshToken,
+            loginIdentifier: effectiveLoginId,
+            mustChangePin: dto.mustChangePin,
+            rememberDevice: true,
+          ),
+        ),
+      );
+    } else {
+      unawaited(_secureStorage.clearSession());
+    }
     emit(
       state.copyWith(
-        studentId: loginIdentifier ?? state.studentId,
+        studentId: effectiveLoginId,
         resolvedStudentId: dto.studentId,
         cardId: dto.cardId,
         walletId: dto.walletId,

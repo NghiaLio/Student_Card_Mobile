@@ -65,6 +65,7 @@ abstract final class CardStrings {
   static const String pinDemoPrefix = 'PIN hiện tại (demo): ';
   static const String pinShowTooltip = 'Hiện mã PIN';
   static const String pinHideTooltip = 'Ẩn mã PIN';
+  static const String pinClearTooltip = 'Xóa toàn bộ';
   static const String pinErrorTitle = 'Mã PIN không đúng, còn 8 lần thử';
   static const String pinErrorBody =
       'Sai 3 lần (đợt 1) tạm khóa 5 phút; sai tiếp 3 lần (đợt 2, còn 3 lần thử) tạm khóa 15 phút; sai 9 lần thẻ sẽ khóa cứng.';

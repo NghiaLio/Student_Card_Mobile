@@ -39,4 +39,10 @@ abstract final class AppStrings {
   static const String loginNfcBody =
       'Đặt thẻ sinh viên vào mặt sau điện thoại hoặc xác nhận vân tay để đăng nhập nhanh.';
   static const String loginNfcAction = 'Xác thực ngay (Demo)';
+
+  static const String mustChangePinDialogTitle = 'Yêu cầu đổi mã PIN lần đầu';
+  static const String mustChangePinDialogBody =
+      'Tài khoản/thẻ của bạn đang sử dụng mã PIN mặc định (9A0D). '
+      'Vui lòng đổi mã PIN 6 số ngay để tiếp tục sử dụng các tính năng khác.';
+  static const String mustChangePinDialogConfirm = 'Đổi mã PIN ngay';
 }

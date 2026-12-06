@@ -1,5 +1,10 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 
+import 'package:student_card_mobile/core/storage/app_cache_storage.dart';
+import 'package:student_card_mobile/core/storage/in_memory_app_cache_storage.dart';
+import 'package:student_card_mobile/features/study/data/study_cache_mapper.dart';
 import 'package:student_card_mobile/features/study/data/study_grading_config_data.dart';
 import 'package:student_card_mobile/features/study/data/study_seed_data.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/gpa_rule_item.dart';
@@ -16,7 +21,26 @@ export 'package:student_card_mobile/features/study/presentation/cubit/semester_g
 export 'package:student_card_mobile/features/study/presentation/cubit/study_state.dart';
 
 class StudyCubit extends Cubit<StudyState> {
-  StudyCubit() : super(StudyState.initial());
+  StudyCubit({AppCacheStorage? cacheStorage})
+    : _cacheStorage = cacheStorage ?? InMemoryAppCacheStorage(),
+      super(StudyState.initial());
+
+  final AppCacheStorage _cacheStorage;
+
+  Future<void> restoreFromCache() async {
+    final json = await _cacheStorage.readJson(StudyCacheMapper.cacheKey);
+    if (json == null || isClosed) return;
+    emit(StudyCacheMapper.applyFromJson(state, json));
+  }
+
+  void _persist() {
+    unawaited(
+      _cacheStorage.writeJson(
+        StudyCacheMapper.cacheKey,
+        StudyCacheMapper.toJson(state),
+      ),
+    );
+  }
 
   Future<void> refresh({bool skipDelay = false}) async {
     emit(state.copyWith(isRefreshing: true));
@@ -31,6 +55,7 @@ class StudyCubit extends Cubit<StudyState> {
     final items = <ScheduleItem>[...state.schedules, item]
       ..sort((a, b) => a.date.compareTo(b.date));
     emit(state.copyWith(schedules: items));
+    _persist();
   }
 
   void updateSchedule(ScheduleItem updated) {
@@ -39,11 +64,13 @@ class StudyCubit extends Cubit<StudyState> {
         .toList()
       ..sort((a, b) => a.date.compareTo(b.date));
     emit(state.copyWith(schedules: items));
+    _persist();
   }
 
   void deleteSchedule(String id) {
     final items = state.schedules.where((item) => item.id != id).toList();
     emit(state.copyWith(schedules: items));
+    _persist();
   }
 
   void importSchedules(
@@ -56,6 +83,7 @@ class StudyCubit extends Cubit<StudyState> {
     final combined = <ScheduleItem>[...base, ...imported]
       ..sort((a, b) => a.date.compareTo(b.date));
     emit(state.copyWith(schedules: combined));
+    _persist();
   }
 
   void selectCourse(String id) {
@@ -69,6 +97,7 @@ class StudyCubit extends Cubit<StudyState> {
         )
         .toList();
     emit(state.copyWith(courses: updated));
+    _persist();
   }
 
   void addCourse({
@@ -107,6 +136,7 @@ class StudyCubit extends Cubit<StudyState> {
       ],
     );
     emit(state.copyWith(courses: <GradeCourseItem>[...state.courses, course]));
+    _persist();
   }
 
   void updateCourseDetail({
@@ -138,6 +168,7 @@ class StudyCubit extends Cubit<StudyState> {
         )
         .toList();
     emit(state.copyWith(courses: updated));
+    _persist();
   }
 
   void deleteCourse(String id) {
@@ -148,6 +179,7 @@ class StudyCubit extends Cubit<StudyState> {
         selectedCourseId: updated.isNotEmpty ? updated.first.id : '',
       ),
     );
+    _persist();
   }
 
   void updateGpaConfig({
@@ -175,18 +207,21 @@ class StudyCubit extends Cubit<StudyState> {
         gpaRules: nextRules,
       ),
     );
+    _persist();
   }
 
   void addGpaRule(GpaRuleItem rule) {
     final next = <GpaRuleItem>[...state.gpaRules, rule]
       ..sort((a, b) => b.minScore.compareTo(a.minScore));
     emit(state.copyWith(gpaRules: next));
+    _persist();
   }
 
   void removeGpaRule(int index) {
     if (state.gpaRules.length <= 1) return;
     final next = <GpaRuleItem>[...state.gpaRules]..removeAt(index);
     emit(state.copyWith(gpaRules: next));
+    _persist();
   }
 
   GpaRuleItem _resolveRule(double score10) {

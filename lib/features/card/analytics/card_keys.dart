@@ -12,6 +12,8 @@ abstract final class CardKeys {
   static const String pinCancelVerifyButton = 'ca.button.pin_cancel';
   static const String pinKeypadDigit = 'ca.keypad.digit';
   static const String pinKeypadBackspace = 'ca.keypad.backspace';
+  static const String pinKeypadClear = 'ca.keypad.clear';
+  static const String pinVerifyToggleObscure = 'ca.button.pin_toggle_obscure';
   static const String pinChangeScreen = 'ca.screen.pin_change';
   static const String pinChangeCurrentInput = 'ca.input.pin_current';
   static const String pinChangeNewInput = 'ca.input.pin_new';

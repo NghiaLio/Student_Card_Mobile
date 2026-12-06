@@ -121,7 +121,31 @@ void main() {
     expect(find.text(CardStrings.pinChangeNewLabel), findsOneWidget);
     expect(find.text(CardStrings.pinChangeConfirmLabel), findsOneWidget);
     expect(find.text(CardStrings.pinChangeSubmit), findsOneWidget);
-    expect(find.byType(AppPinInput), findsNWidgets(3));
+    expect(find.byType(AppTextField), findsNWidgets(3));
+  });
+
+  testWidgets('PinVerifyPage eye button reveals entered PIN digits', (
+    tester,
+  ) async {
+    await pumpPinPage(tester, AppRoutes.pinVerify);
+    await tester.tap(
+      find.byKey(const ValueKey<String>('${CardKeys.pinKeypadDigit}2')),
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('${CardKeys.pinKeypadDigit}4')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<PinDots>(find.byType(PinDots)).obscure, isTrue);
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>(CardKeys.pinVerifyToggleObscure)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<PinDots>(find.byType(PinDots)).obscure, isFalse);
+    expect(find.text('2'), findsNWidgets(2));
+    expect(find.text('4'), findsNWidgets(2));
   });
 
   testWidgets('Router reaches PIN screens from card actions', (

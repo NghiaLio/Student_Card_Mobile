@@ -62,8 +62,12 @@ abstract final class AppDimensions {
   static const double pinDotSize = 14;
   static const double pinDotBorderWidth = 2;
   static const double pinDotSpacing = 12;
-  static const double pinKeypadHeight = 56;
-  static const double pinKeypadMaxWidth = 288;
+  static const double pinRevealBoxWidth = 34;
+  static const double pinRevealBoxHeight = 42;
+  static const double pinRevealSpacing = 8;
+  static const double pinKeypadHeight = 54;
+  static const double pinKeypadMaxWidth = 312;
+  static const double pinKeypadAspectRatio = 1.75;
   static const double pinBoxWidth = 44;
   static const double focusBorderWidth = 1.5;
   static const double loaderStrokeWidth = 2;

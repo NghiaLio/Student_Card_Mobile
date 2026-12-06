@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:student_card_mobile/core/storage/app_cache_storage.dart';
 import 'package:student_card_mobile/core/theme/app_theme.dart';
 import 'package:student_card_mobile/di/service_locator.dart';
 import 'package:student_card_mobile/features/auth/presentation/cubit/auth_cubit.dart';
@@ -12,8 +13,16 @@ import 'package:student_card_mobile/features/study/presentation/cubit/study_cubi
 import 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_cubit.dart';
 import 'package:student_card_mobile/routes/app_router.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   setupServiceLocator();
+  await sl<AppCacheStorage>().init();
+  await sl<AuthCubit>().restoreSession();
+  await Future.wait(<Future<void>>[
+    sl<CardCubit>().restoreFromCache(),
+    sl<WalletCubit>().restoreFromCache(),
+    sl<StudyCubit>().restoreFromCache(),
+  ]);
   runApp(const SmartStudentCardApp());
 }
 

@@ -1,12 +1,52 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 
+import 'package:student_card_mobile/core/network/session_store.dart';
+import 'package:student_card_mobile/core/storage/app_cache_storage.dart';
+import 'package:student_card_mobile/core/storage/in_memory_app_cache_storage.dart';
 import 'package:student_card_mobile/features/card/data/card_dto.dart';
 import 'package:student_card_mobile/features/card/presentation/cubit/card_state.dart';
 
 export 'package:student_card_mobile/features/card/presentation/cubit/card_state.dart';
 
 class CardCubit extends Cubit<CardState> {
-  CardCubit() : super(const CardState());
+  CardCubit({
+    AppCacheStorage? cacheStorage,
+    SessionStore? sessionStore,
+  }) : _cacheStorage = cacheStorage ?? InMemoryAppCacheStorage(),
+       _sessionStore = sessionStore ?? SessionStore(),
+       super(const CardState());
+
+  final AppCacheStorage _cacheStorage;
+  final SessionStore _sessionStore;
+
+  Future<void> restoreFromCache() async {
+    final json = await _cacheStorage.readJson(CardDto.cacheKey);
+    if (json == null || isClosed) return;
+    applyFromDto(CardDto.fromJson(json));
+  }
+
+  void _persist() {
+    final dto = CardDto(
+      cardId: state.cardId,
+      studentName: state.studentName,
+      studentId: state.studentId,
+      email: state.email,
+      className: state.className,
+      major: state.major,
+      cohort: state.cohort,
+      serial: state.serial,
+      photoBase64: state.photoBase64,
+      hasPhoto: state.hasPhoto,
+      photoSizeKb: state.photoSizeKb,
+      remainingPinAttempts: state.remainingPinAttempts,
+      txCounter: state.txCounter,
+      mustChangePin: state.mustChangePin,
+      pinLockMinutes: state.pinLockMinutes,
+    );
+    unawaited(_cacheStorage.writeJson(CardDto.cacheKey, dto.toJson()));
+  }
 
   void applyFromDto(CardDto dto) {
     emit(
@@ -30,9 +70,12 @@ class CardCubit extends Cubit<CardState> {
         clearPinLock: dto.pinLockMinutes == null,
       ),
     );
+    _sessionStore.setMustChangePin(value: dto.mustChangePin);
+    _persist();
   }
 
   void markMustChangePin({bool value = true, String? errorCode}) {
+    _sessionStore.setMustChangePin(value: value);
     emit(
       state.copyWith(
         mustChangePin: value,
@@ -40,6 +83,7 @@ class CardCubit extends Cubit<CardState> {
         clearPinErrorCode: errorCode == null,
       ),
     );
+    _persist();
   }
 
   void handlePinErrorCode(
@@ -48,6 +92,7 @@ class CardCubit extends Cubit<CardState> {
     int? lockMinutes,
   }) {
     if (errorCode == '9A0D' || errorCode == 'MUST_CHANGE_PIN') {
+      _sessionStore.setMustChangePin(value: true);
       emit(
         state.copyWith(
           mustChangePin: true,
@@ -125,6 +170,7 @@ class CardCubit extends Cubit<CardState> {
     if (newPin != confirmPin) {
       return 'Xác nhận mã PIN mới không khớp.';
     }
+    _sessionStore.setMustChangePin(value: false);
     emit(
       state.copyWith(
         currentPin: newPin,
@@ -134,6 +180,7 @@ class CardCubit extends Cubit<CardState> {
         clearPinErrorCode: true,
       ),
     );
+    _persist();
     return null;
   }
 
@@ -162,6 +209,7 @@ class CardCubit extends Cubit<CardState> {
         major: trimmedMajor,
       ),
     );
+    _persist();
     return null;
   }
 
@@ -182,6 +230,7 @@ class CardCubit extends Cubit<CardState> {
         hasPhoto: true,
       ),
     );
+    _persist();
     return null;
   }
 
@@ -197,12 +246,14 @@ class CardCubit extends Cubit<CardState> {
         hasPhoto: false,
       ),
     );
+    _persist();
     return null;
   }
 
   int incrementTxCounter() {
     final next = state.txCounter + 1;
     emit(state.copyWith(txCounter: next));
+    _persist();
     return next;
   }
 }

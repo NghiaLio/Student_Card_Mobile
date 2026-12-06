@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:student_card_mobile/core/network/session_store.dart';
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
 import 'package:student_card_mobile/core/utils/formatters.dart';
 import 'package:student_card_mobile/di/service_locator.dart';
+import 'package:student_card_mobile/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:student_card_mobile/features/auth/presentation/pages/login_page.dart';
 import 'package:student_card_mobile/features/card/presentation/cubit/card_cubit.dart';
 import 'package:student_card_mobile/features/card/presentation/pages/card_page.dart';
@@ -30,13 +32,36 @@ import 'package:student_card_mobile/features/wallet/presentation/pages/wallet_pa
 import 'package:student_card_mobile/features/wallet/presentation/pages/wallet_top_up_page.dart';
 import 'package:student_card_mobile/features/wallet/presentation/pages/wallet_vietqr_page.dart';
 import 'package:student_card_mobile/routes/app_routes.dart';
+import 'package:student_card_mobile/routes/main_shell_scaffold.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
 
 abstract final class AppRouter {
   static GoRouter create() {
     setupServiceLocator();
+    final authState = sl<AuthCubit>().state;
+    final initialRoute = authState.isAuthenticated
+        ? (authState.mustChangePin ? AppRoutes.pinChange : AppRoutes.dashboard)
+        : AppRoutes.login;
     return GoRouter(
-      initialLocation: AppRoutes.login,
+      initialLocation: initialRoute,
+      refreshListenable: sl<SessionStore>(),
+      redirect: (context, state) {
+        final auth = sl<AuthCubit>().state;
+        final card = sl<CardCubit>().state;
+        final mustChange =
+            auth.isAuthenticated &&
+            (auth.mustChangePin ||
+                card.mustChangePin ||
+                sl<SessionStore>().mustChangePin);
+        if (!mustChange) return null;
+        final loc = state.matchedLocation;
+        if (loc == AppRoutes.pinChange ||
+            loc == AppRoutes.login ||
+            loc == AppRoutes.dashboard) {
+          return null;
+        }
+        return AppRoutes.pinChange;
+      },
       errorBuilder: (context, state) => Scaffold(
         backgroundColor: AppColors.background,
         body: Center(
@@ -79,7 +104,7 @@ abstract final class AppRouter {
         ),
         StatefulShellRoute.indexedStack(
           builder: (context, state, navigationShell) {
-            return _MainShellScaffold(navigationShell: navigationShell);
+            return MainShellScaffold(navigationShell: navigationShell);
           },
           branches: <StatefulShellBranch>[
             StatefulShellBranch(
@@ -207,41 +232,6 @@ abstract final class AppRouter {
           builder: (context, state) => const PaymentFailurePage(),
         ),
       ],
-    );
-  }
-}
-
-class _MainShellScaffold extends StatelessWidget {
-  const _MainShellScaffold({required this.navigationShell});
-
-  final StatefulNavigationShell navigationShell;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: navigationShell,
-      bottomNavigationBar: AppBottomNav(
-        currentIndex: navigationShell.currentIndex,
-        items: const <AppBottomNavItem>[
-          AppBottomNavItem(label: AppStrings.navHome, icon: Icons.home),
-          AppBottomNavItem(label: AppStrings.navCard, icon: Icons.credit_card),
-          AppBottomNavItem(
-            label: AppStrings.navStudy,
-            icon: Icons.calendar_today,
-          ),
-          AppBottomNavItem(
-            label: AppStrings.navWallet,
-            icon: Icons.account_balance_wallet,
-          ),
-        ],
-        onDestinationSelected: (index) {
-          navigationShell.goBranch(
-            index,
-            initialLocation: index == navigationShell.currentIndex,
-          );
-        },
-      ),
     );
   }
 }

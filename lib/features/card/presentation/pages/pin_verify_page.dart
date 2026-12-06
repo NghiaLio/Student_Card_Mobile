@@ -36,26 +36,6 @@ class PinVerifyPage extends StatelessWidget {
       ),
     );
   }
-
-  String _resolveErrorTitle({
-    required int attempts,
-    required int? lockMinutes,
-    required bool mustChangePin,
-  }) {
-    if (mustChangePin) {
-      return CardStrings.pinMustChange9A0DTitle;
-    }
-    if (attempts <= 0) {
-      return 'Thẻ đã bị khóa cứng do nhập sai PIN 9 lần';
-    }
-    if (lockMinutes == 15 || attempts == 3) {
-      return 'Tạm khóa PIN 15 phút (đợt 2) · Còn 3 lần thử cuối';
-    }
-    if (lockMinutes == 5 || attempts == 6) {
-      return 'Tạm khóa PIN 5 phút (đợt 1) · Còn 6 lần thử';
-    }
-    return 'Mã PIN không đúng, còn $attempts lần thử';
-  }
 }
 
 class _PinVerifyView extends StatefulWidget {
@@ -80,6 +60,7 @@ class _PinVerifyViewState extends State<_PinVerifyView>
 
   String _pin = '';
   bool _showError = false;
+  bool _obscurePin = true;
 
   @override
   void dispose() {
@@ -196,15 +177,36 @@ class _PinVerifyViewState extends State<_PinVerifyView>
                       );
                     },
                     child: Center(
-                      child: PinDots(
-                        length: CardStrings.pinDigitCount,
-                        filledCount: _pin.length,
-                        semanticLabel: CardStrings.pinDotsSemanticLabel
-                            .replaceAll('{filled}', '${_pin.length}')
-                            .replaceAll(
-                              '{total}',
-                              '${CardStrings.pinDigitCount}',
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          PinDots(
+                            length: CardStrings.pinDigitCount,
+                            filledCount: _pin.length,
+                            value: _pin,
+                            obscure: _obscurePin,
+                            semanticLabel: CardStrings.pinDotsSemanticLabel
+                                .replaceAll('{filled}', '${_pin.length}')
+                                .replaceAll(
+                                  '{total}',
+                                  '${CardStrings.pinDigitCount}',
+                                ),
+                          ),
+                          const SizedBox(width: AppDimensions.spacingSm),
+                          AppIconButton(
+                            key: const ValueKey<String>(
+                              CardKeys.pinVerifyToggleObscure,
                             ),
+                            icon: _obscurePin
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                            tooltip: _obscurePin
+                                ? CardStrings.pinShowTooltip
+                                : CardStrings.pinHideTooltip,
+                            onPressed: () =>
+                                setState(() => _obscurePin = !_obscurePin),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -217,7 +219,7 @@ class _PinVerifyViewState extends State<_PinVerifyView>
                     ),
                   ),
                   if (mustChangePin) ...<Widget>[
-                    AppNoticeBanner(
+                    const AppNoticeBanner(
                       icon: Icons.lock_reset,
                       title: CardStrings.pinMustChange9A0DTitle,
                       message: CardStrings.pinMustChange9A0DBody,
@@ -262,6 +264,10 @@ class _PinVerifyViewState extends State<_PinVerifyView>
                   child: PinKeypad(
                     onDigit: _onDigit,
                     onBackspace: _onBackspace,
+                    onClear: () => setState(() {
+                      _pin = '';
+                      _showError = false;
+                    }),
                   ),
                 ),
               ),

@@ -1,6 +1,8 @@
 import 'package:student_card_mobile/core/utils/json_value_parser.dart';
 
 class CardDto {
+  static const String cacheKey = 'cache_card_snapshot';
+
   const CardDto({
     required this.cardId,
     required this.studentName,
@@ -20,27 +22,52 @@ class CardDto {
   });
 
   factory CardDto.fromJson(Map<String, dynamic> json) {
+    final profile = json['profile'] is Map
+        ? Map<String, dynamic>.from(json['profile'] as Map)
+        : json;
     final photoB64 = JsonValueParser.asNullableString(json['photo_base64']);
+    final retrySec = JsonValueParser.asInt(json['retry_after_sec']);
+    final lockMins =
+        JsonValueParser.asInt(json['pin_locked_minutes']) ??
+        (retrySec != null && retrySec > 0 ? (retrySec / 60).ceil() : null);
+
     return CardDto(
-      cardId: JsonValueParser.asString(json['card_id']),
-      studentName: JsonValueParser.asString(json['student_name']),
-      studentId: JsonValueParser.asString(json['student_id']),
-      email: JsonValueParser.asString(json['email']),
-      className: JsonValueParser.asString(json['class_name']),
-      major: JsonValueParser.asString(json['major']),
-      cohort: JsonValueParser.asString(json['cohort']),
-      serial: JsonValueParser.asString(json['serial']),
+      cardId: JsonValueParser.asString(json['card_id'] ?? json['id']),
+      studentName: JsonValueParser.asString(
+        profile['full_name'] ?? profile['student_name'] ?? json['student_name'],
+      ),
+      studentId: JsonValueParser.asString(
+        profile['student_code'] ??
+            profile['student_id'] ??
+            json['student_id'],
+      ),
+      email: JsonValueParser.asString(profile['email']),
+      className: JsonValueParser.asString(profile['class_name']),
+      major: JsonValueParser.asString(profile['major']),
+      cohort: JsonValueParser.asString(
+        profile['academic_year'] ?? profile['cohort'],
+      ),
+      serial: JsonValueParser.asString(json['serial'] ?? json['card_serial']),
       photoBase64: photoB64,
       hasPhoto:
           (json['has_photo'] as bool?) ??
           (photoB64 != null && photoB64.isNotEmpty),
       photoSizeKb: JsonValueParser.asDouble(json['photo_size_kb']) ?? 0,
       remainingPinAttempts:
-          JsonValueParser.asInt(json['remaining_pin_attempts']) ?? 9,
-      txCounter: JsonValueParser.asInt(json['tx_counter']) ?? 0,
+          JsonValueParser.asInt(
+            json['pin_tries_remaining'] ??
+                json['attempts_left'] ??
+                json['remaining_pin_attempts'],
+          ) ??
+          9,
+      txCounter:
+          JsonValueParser.asInt(
+            json['transaction_counter'] ?? json['tx_counter'],
+          ) ??
+          0,
       mustChangePin:
           (json['must_change_pin'] ?? json['must_change_default_pin']) == true,
-      pinLockMinutes: JsonValueParser.asInt(json['pin_locked_minutes']),
+      pinLockMinutes: lockMins,
     );
   }
 
@@ -72,8 +99,8 @@ class CardDto {
     'photo_base64': photoBase64,
     'has_photo': hasPhoto,
     'photo_size_kb': photoSizeKb,
-    'remaining_pin_attempts': remainingPinAttempts,
-    'tx_counter': txCounter,
+    'pin_tries_remaining': remainingPinAttempts,
+    'transaction_counter': txCounter,
     'must_change_pin': mustChangePin,
     'pin_locked_minutes': pinLockMinutes,
   };

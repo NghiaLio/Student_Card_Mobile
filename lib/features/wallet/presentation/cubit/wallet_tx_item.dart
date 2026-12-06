@@ -15,20 +15,6 @@ class WalletTxItem extends Equatable {
     this.status = 'COMPLETED',
   });
 
-  factory WalletTxItem.fromJson(Map<String, dynamic> json) {
-    return WalletTxItem(
-      id: (json['id'] ?? '').toString(),
-      title: (json['title'] ?? json['merchant_name'] ?? '').toString(),
-      meta: (json['meta'] ?? json['created_at'] ?? '').toString(),
-      amount: (json['amount'] as num?)?.toInt() ?? 0,
-      isCredit: json['is_credit'] == true,
-      isCardPayment: json['is_card_payment'] == true,
-      orderId: json['order_id']?.toString(),
-      txNumber: (json['tx_number'] as num?)?.toInt(),
-      status: (json['status'] ?? 'COMPLETED').toString(),
-    );
-  }
-
   final String id;
   final String title;
   final String meta;

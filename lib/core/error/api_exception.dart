@@ -1,44 +1,70 @@
+import 'package:student_card_mobile/core/utils/json_value_parser.dart';
+
 class ApiException implements Exception {
   const ApiException({
     required this.code,
     required this.message,
     this.statusCode,
-    this.remainingPinAttempts,
-    this.lockMinutes,
-    this.lockedUntil,
+    this.attemptsLeft,
+    this.blocked = false,
+    this.tempLocked = false,
+    this.pinLockedUntil,
+    this.retryAfterSec,
+    this.statusWord,
+    this.mustChangePin = false,
   });
 
   factory ApiException.fromJson(
     Map<String, dynamic> json, {
     int? statusCode,
   }) {
-    final rawCode =
-        (json['error_code'] ?? json['code'] ?? 'UNKNOWN_ERROR').toString();
-    final rawMessage =
-        (json['message'] ?? json['detail'] ?? 'Đã xảy ra lỗi kết nối.')
-            .toString();
-    final attempts = json['remaining_pin_attempts'];
-    final lockMins = json['lock_minutes'];
-    final lockedUntil = json['locked_until']?.toString();
+    final statusWord = JsonValueParser.asNullableString(json['status_word']);
+    final rawCode = JsonValueParser.asString(
+      statusWord ?? json['error_code'] ?? json['code'],
+      defaultValue: 'UNKNOWN_ERROR',
+    );
+    final rawMessage = JsonValueParser.asString(
+      json['error'] ?? json['message'] ?? json['detail'],
+      defaultValue: 'Đã xảy ra lỗi kết nối.',
+    );
 
     return ApiException(
       code: rawCode,
       message: rawMessage,
       statusCode: statusCode,
-      remainingPinAttempts: attempts is num ? attempts.toInt() : null,
-      lockMinutes: lockMins is num ? lockMins.toInt() : null,
-      lockedUntil: lockedUntil,
+      attemptsLeft: JsonValueParser.asInt(
+        json['attempts_left'] ?? json['remaining_pin_attempts'],
+      ),
+      blocked: json['blocked'] == true,
+      tempLocked: json['temp_locked'] == true,
+      pinLockedUntil: JsonValueParser.asNullableString(json['pin_locked_until']),
+      retryAfterSec: JsonValueParser.asInt(json['retry_after_sec']),
+      statusWord: statusWord,
+      mustChangePin:
+          json['must_change_pin'] == true ||
+          statusWord == '9A0D' ||
+          rawCode == '9A0D' ||
+          rawCode == 'MUST_CHANGE_PIN',
     );
   }
 
   final String code;
   final String message;
   final int? statusCode;
-  final int? remainingPinAttempts;
-  final int? lockMinutes;
-  final String? lockedUntil;
+  final int? attemptsLeft;
+  final bool blocked;
+  final bool tempLocked;
+  final String? pinLockedUntil;
+  final int? retryAfterSec;
+  final String? statusWord;
+  final bool mustChangePin;
 
-  bool get isMustChangePin => code == '9A0D' || code == 'MUST_CHANGE_PIN';
+  int? get lockMinutes => retryAfterSec != null && retryAfterSec! > 0
+      ? (retryAfterSec! / 60).ceil()
+      : null;
+
+  bool get isMustChangePin =>
+      mustChangePin || statusWord == '9A0D' || code == '9A0D';
 
   @override
   String toString() => 'ApiException($code, status: $statusCode): $message';

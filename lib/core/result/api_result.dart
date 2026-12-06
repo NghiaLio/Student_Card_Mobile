@@ -1,16 +1,19 @@
-sealed class ApiResult<T> {
-  const ApiResult();
-}
+class ApiResult<T> {
+  const ApiResult.success(T this.data)
+    : errorMessage = null,
+      errorCode = null,
+      isSuccess = true;
 
-final class ApiSuccess<T> extends ApiResult<T> {
-  const ApiSuccess(this.data);
+  const ApiResult.failure(
+    String message, {
+    String? code,
+  }) : data = null,
+       errorMessage = message,
+       errorCode = code,
+       isSuccess = false;
 
-  final T data;
-}
-
-final class ApiFailure<T> extends ApiResult<T> {
-  const ApiFailure(this.message, {this.code});
-
-  final String message;
-  final String? code;
+  final T? data;
+  final String? errorMessage;
+  final String? errorCode;
+  final bool isSuccess;
 }

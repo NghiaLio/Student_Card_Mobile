@@ -10,41 +10,53 @@ class ApiEndpoints {
   String get _walletId => _session.walletId ?? '';
 
   // Auth
-  String get login => '/auth/login';
-  String get refresh => '/auth/refresh';
-  String get nfcBiometric => '/auth/nfc-biometric';
-  String get forgotPassword => '/auth/forgot-password';
-  String get logout => '/auth/logout';
+  String get login => '/api/auth/login';
+  String get refresh => '/api/auth/refresh';
+  String get nfcBiometric => '/api/auth/nfc-biometric';
+  String get forgotPassword => '/api/auth/forgot-password';
+  String get logout => '/api/auth/logout';
 
-  // Dashboard & Study (scoped by studentId)
-  String get dashboardSummary => '/students/$_studentId/dashboard';
-  String get schedules => '/students/$_studentId/schedules';
-  String scheduleById(String id) => '/students/$_studentId/schedules/$id';
-  String get aiImportParse => '/students/$_studentId/ai-import/parse';
-  String get aiImportCommit => '/students/$_studentId/ai-import/commit';
-  String get grades => '/students/$_studentId/grades';
-  String get gradeCourses => '/students/$_studentId/grades/courses';
-  String gradeCourseById(String courseId) =>
-      '/students/$_studentId/grades/courses/$courseId';
-  String get gpaConfig => '/students/$_studentId/gpa-config';
+  // Home / Dashboard / Campus Links
+  String get dashboardSummary => '/api/students/$_studentId/dashboard';
+  String get campusLinks => '/api/campus-links';
 
-  // Card (scoped by cardId)
-  String get cardDetail => '/cards/$_cardId';
-  String get cardPaymentQr => '/cards/$_cardId/payment-qr';
-  String get cardPinVerify => '/cards/$_cardId/pin/verify';
-  String get cardPinChange => '/cards/$_cardId/pin';
-  String get cardProfile => '/cards/$_cardId/profile';
-  String get cardPhoto => '/cards/$_cardId/photo';
+  // Card
+  String get cardLifecycleList => '/api/card-lifecycle';
+  String get cardRead => '/api/cards/$_cardId/read';
+  String get cardOnCardStatus => '/api/card-lifecycle/$_cardId/on-card-status';
+  String get cardPaymentQr => '/api/cards/$_cardId/payment-qr';
+  String get cardPinVerify => '/api/cards/$_cardId/verify-pin';
+  String get cardDetails => '/api/cards/$_cardId/details';
+  String get cardPinChange => '/api/cards/$_cardId/change-pin';
+  String get cardProfile => '/api/cards/$_cardId/profile';
+  String get cardPhoto => '/api/cards/$_cardId/photo';
 
-  // Wallet & Payment (scoped by walletId)
-  String get walletDetail => '/wallets/$_walletId';
-  String get walletTransactions => '/wallets/$_walletId/transactions';
-  String get walletCardPayments => '/wallets/$_walletId/card-payments';
-  String get walletTopUps => '/wallets/$_walletId/top-ups';
+  // Wallet & Payment
+  String get walletByStudent => '/api/wallets';
+  String get walletTopUpConfig => '/api/wallets/top-up-config';
+  String get walletTransactions => '/api/wallets/$_walletId/transactions';
+  String get walletCardPayments => '/api/payments/student/$_studentId';
+  String get walletTopUps => '/api/wallets/$_walletId/top-ups';
   String walletTopUpStatus(String txCode) =>
-      '/wallets/$_walletId/top-ups/$txCode/status';
+      '/api/wallets/top-ups/$txCode/status';
+  String walletTopUpConfirm(String txCode) =>
+      '/api/wallets/top-ups/$txCode/confirm';
   String walletTopUpRegenerate(String txCode) =>
-      '/wallets/$_walletId/top-ups/$txCode/regenerate';
-  String get paymentResolve => '/payments/resolve';
-  String get paymentExecute => '/payments/execute';
+      '/api/wallets/top-ups/$txCode/regenerate';
+  String get paymentResolve => '/api/payments/resolve';
+  String get paymentExecute => '/api/payments/execute';
+
+  // Study
+  String get schedules => '/api/students/$_studentId/schedules';
+  String scheduleById(String id) => '/api/students/$_studentId/schedules/$id';
+  String get exams => '/api/students/$_studentId/exams';
+  String examById(String id) => '/api/students/$_studentId/exams/$id';
+  String studyImport(String target) => '/api/students/$_studentId/$target/import';
+  String studyImportCommit(String target) =>
+      '/api/students/$_studentId/$target/import/commit';
+  String get grades => '/api/students/$_studentId/grades';
+  String gradeById(String gradeId) => '/api/students/$_studentId/grades/$gradeId';
+  String get gpaSummary => '/api/students/$_studentId/gpa';
+  String get gpaTrend => '/api/students/$_studentId/gpa/trend';
+  String get gradingConfig => '/api/students/$_studentId/grading-config';
 }

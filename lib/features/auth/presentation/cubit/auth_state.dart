@@ -51,9 +51,7 @@ class AuthState extends Equatable {
       walletId: clearSession ? null : (walletId ?? this.walletId),
       accessToken: clearSession ? null : (accessToken ?? this.accessToken),
       refreshToken: clearSession ? null : (refreshToken ?? this.refreshToken),
-      mustChangePin: clearSession
-          ? false
-          : (mustChangePin ?? this.mustChangePin),
+      mustChangePin: !clearSession && (mustChangePin ?? this.mustChangePin),
       rememberDevice: rememberDevice ?? this.rememberDevice,
       isLoading: isLoading ?? this.isLoading,
       isAuthenticated: isAuthenticated ?? this.isAuthenticated,
