@@ -66,6 +66,20 @@ class _MainShellScaffoldState extends State<MainShellScaffold> {
     );
   }
 
+  void _refreshTab(int index) {
+    if (ApiConfig.useMockApi) return;
+    switch (index) {
+      case 0:
+        unawaited(sl<DashboardCubit>().refresh());
+      case 1:
+        unawaited(sl<CardCubit>().loadCard());
+      case 2:
+        unawaited(sl<StudyCubit>().refresh());
+      case 3:
+        unawaited(sl<WalletCubit>().refresh());
+    }
+  }
+
   void _showErrorSnackBar(String? message, VoidCallback clear) {
     if (!mounted || message == null || message.trim().isEmpty) return;
     showAppSnackBar(context, message, isError: true);
@@ -154,6 +168,7 @@ class _MainShellScaffoldState extends State<MainShellScaffold> {
                       if (index >= 0 && index < _tabRoutes.length) {
                         _routeLog.i('SWITCH TAB → ${_tabRoutes[index]}');
                       }
+                      _refreshTab(index);
                       widget.navigationShell.goBranch(
                         index,
                         initialLocation:

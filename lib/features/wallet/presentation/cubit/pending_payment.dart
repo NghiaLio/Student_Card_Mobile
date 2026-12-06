@@ -10,7 +10,7 @@ class PendingPayment extends Equatable {
 
   factory PendingPayment.fromJson(Map<String, dynamic> json) {
     return PendingPayment(
-      posCode: (json['pos_code'] ?? '').toString(),
+      posCode: (json['pos_code'] ?? json['merchant_code'] ?? '').toString(),
       merchantName: (json['merchant_name'] ?? '').toString(),
       amount: (json['amount'] as num?)?.toInt() ?? 0,
       orderId: (json['order_id'] ?? '').toString(),

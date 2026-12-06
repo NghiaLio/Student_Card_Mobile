@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
+import 'package:student_card_mobile/di/bloc_scope.dart';
 import 'package:student_card_mobile/features/card/analytics/card_keys.dart';
+import 'package:student_card_mobile/features/card/presentation/cubit/card_cubit.dart';
 import 'package:student_card_mobile/features/card/presentation/widgets/card_code_dialog.dart';
 import 'package:student_card_mobile/features/card/presentation/widgets/card_header.dart';
 import 'package:student_card_mobile/features/card/presentation/widgets/card_management_card.dart';
@@ -20,17 +23,22 @@ class CardPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Column(
-        children: <Widget>[
-          const CardHeader(),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppDimensions.pageMargin,
-                vertical: AppDimensions.spacingLg,
-              ),
+    return BlocScope<CardCubit>(
+      child: Builder(
+        builder: (context) => Scaffold(
+          backgroundColor: AppColors.background,
+          body: Column(
+            children: <Widget>[
+              const CardHeader(),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: () => context.read<CardCubit>().loadCard(),
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppDimensions.pageMargin,
+                      vertical: AppDimensions.spacingLg,
+                    ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
@@ -80,6 +88,7 @@ class CardPage extends StatelessWidget {
                 ],
               ),
             ),
+            ),
           ),
         ],
       ),
@@ -118,6 +127,8 @@ class CardPage extends StatelessWidget {
               },
             )
           : null,
+        ),
+      ),
     );
   }
 

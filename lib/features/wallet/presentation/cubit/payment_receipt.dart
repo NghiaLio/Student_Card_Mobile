@@ -11,16 +11,37 @@ class PaymentReceipt extends Equatable {
   });
 
   factory PaymentReceipt.fromJson(Map<String, dynamic> json) {
-    final posCode = (json['pos_code'] ?? '').toString();
-    final merchantName = (json['merchant_name'] ?? '').toString();
-    final line = (json['merchant_line'] ?? '$posCode · $merchantName').toString();
+    final payment = json['payment'] is Map
+        ? Map<String, dynamic>.from(json['payment'] as Map)
+        : json;
+    final posCode =
+        (payment['merchant_code'] ??
+                payment['pos_code'] ??
+                json['pos_code'] ??
+                '')
+            .toString();
+    final merchantName =
+        (payment['merchant_name'] ?? json['merchant_name'] ?? '').toString();
+    final fallbackLine = merchantName.isEmpty
+        ? posCode
+        : (posCode.isEmpty ? merchantName : '$posCode · $merchantName');
+    final line = (json['merchant_line'] ?? fallbackLine).toString();
     return PaymentReceipt(
-      orderId: (json['order_id'] ?? '').toString(),
+      orderId: (payment['id'] ?? payment['order_id'] ?? json['order_id'] ?? '')
+          .toString(),
       merchantLine: line,
-      amount: (json['amount'] as num?)?.toInt() ?? 0,
-      balanceAfter: (json['balance_after'] as num?)?.toInt() ?? 0,
-      txCounter: (json['tx_counter'] as num?)?.toInt() ?? 0,
-      timeLabel: (json['time_label'] ?? json['paid_at'] ?? '').toString(),
+      amount: ((payment['amount'] ?? json['amount']) as num?)?.toInt() ?? 0,
+      balanceAfter:
+          ((json['wallet_balance'] ?? json['balance_after']) as num?)
+              ?.toInt() ??
+          0,
+      txCounter: ((json['counter'] ?? json['tx_counter']) as num?)?.toInt() ?? 0,
+      timeLabel:
+          (payment['completed_at'] ??
+                  json['time_label'] ??
+                  json['paid_at'] ??
+                  '')
+              .toString(),
     );
   }
 

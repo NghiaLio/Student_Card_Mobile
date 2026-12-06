@@ -12,8 +12,8 @@ class GpaRuleItem extends Equatable {
     return GpaRuleItem(
       minScore: (json['min_score'] as num?)?.toDouble() ?? 0,
       letter: (json['letter'] ?? '').toString(),
-      scale4: (json['scale_4'] as num?)?.toDouble() ?? 0,
-      pass: json['pass'] == true,
+      scale4: ((json['gpa_point'] ?? json['scale_4']) as num?)?.toDouble() ?? 0,
+      pass: (json['is_passing'] ?? json['pass']) == true,
     );
   }
 

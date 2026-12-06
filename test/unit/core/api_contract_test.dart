@@ -14,6 +14,12 @@ import 'package:student_card_mobile/features/card/data/card_dto.dart';
 import 'package:student_card_mobile/features/card/data/datasources/local/card_local_datasource.dart';
 import 'package:student_card_mobile/features/card/data/repositories/card_repository_impl.dart';
 import 'package:student_card_mobile/features/card/presentation/cubit/card_cubit.dart';
+import 'package:student_card_mobile/features/study/data/study_gpa_trend_dto.dart';
+import 'package:student_card_mobile/features/study/presentation/cubit/gpa_rule_item.dart';
+import 'package:student_card_mobile/features/study/presentation/cubit/grade_course_item.dart';
+import 'package:student_card_mobile/features/study/presentation/cubit/schedule_item.dart';
+import 'package:student_card_mobile/features/wallet/data/wallet_tx_dto.dart';
+import 'package:student_card_mobile/features/wallet/presentation/cubit/payment_receipt.dart';
 
 void main() {
   test('ApiConfig base URL has no /api/v1 suffix', () {
@@ -180,5 +186,88 @@ void main() {
     expect(err, isNull);
     expect(cardCubit.state.mustChangePin, isFalse);
     expect(cardCubit.state.remainingPinAttempts, 9);
+  });
+
+  test('GradeCourseItem.fromJson parses backend snake_case fields', () {
+    final item = GradeCourseItem.fromJson(const <String, dynamic>{
+      'id': '758c4c64-5b92-427b-a751-727c51be21fb',
+      'course_code': 'ENG101',
+      'course_name': 'Tiếng Anh chuyên ngành',
+      'credits': 2,
+      'score': 8.5,
+      'gpa': 3.7,
+      'letter_grade': 'A',
+      'exclude_from_gpa': false,
+      'source': 'MANUAL',
+    });
+    expect(item.code, 'ENG101');
+    expect(item.name, 'Tiếng Anh chuyên ngành');
+    expect(item.credits, 2);
+    expect(item.score10, 8.5);
+    expect(item.score4, 3.7);
+    expect(item.letter, 'A');
+    expect(item.includeInGpa, isTrue);
+    expect(item.source, 'MANUAL');
+  });
+
+  test('PaymentReceipt, WalletTxDto, ScheduleItem, GpaRuleItem, SemesterGpaPoint parse backend JSON', () {
+    final receipt = PaymentReceipt.fromJson(const <String, dynamic>{
+      'payment': <String, dynamic>{
+        'id': 'pay-1',
+        'amount': 25000,
+        'merchant_code': 'CANTEEN-01',
+        'completed_at': '2026-12-06T14:20:00Z',
+      },
+      'counter': 6,
+      'wallet_balance': 450000,
+    });
+    expect(receipt.orderId, 'pay-1');
+    expect(receipt.merchantLine, 'CANTEEN-01');
+    expect(receipt.amount, 25000);
+    expect(receipt.balanceAfter, 450000);
+    expect(receipt.txCounter, 6);
+
+    final tx = WalletTxDto.fromJson(const <String, dynamic>{
+      'id': 'tx-1',
+      'description': 'Nạp tiền VietQR',
+      'amount': 200000,
+      'type': 'TOP_UP',
+      'created_at': '2026-12-06T14:00:00Z',
+    });
+    expect(tx.isCredit, isTrue);
+    expect(tx.title, 'Nạp tiền VietQR');
+    expect(tx.amount, 200000);
+
+    final exam = ScheduleItem.fromJson(const <String, dynamic>{
+      'id': 'ex-1',
+      'course_code': 'IT4120',
+      'course_name': 'Cơ sở dữ liệu phân tán',
+      'exam_type': 'FINAL',
+      'exam_date': '2026-12-12',
+      'start_time': '07:30',
+      'duration_min': 90,
+      'room': 'Phòng A201',
+      'seat_number': '18',
+    });
+    expect(exam.isExam, isTrue);
+    expect(exam.subjectName, 'Cơ sở dữ liệu phân tán');
+    expect(exam.endTime, '09:00');
+    expect(exam.extraInfo, 'SBD 18 · FINAL');
+
+    final rule = GpaRuleItem.fromJson(const <String, dynamic>{
+      'min_score': 9.0,
+      'letter': 'A+',
+      'gpa_point': 4.0,
+      'is_passing': true,
+    });
+    expect(rule.scale4, 4.0);
+    expect(rule.pass, isTrue);
+
+    final point = SemesterGpaPointDto.fromJson(const <String, dynamic>{
+      'label': 'HK1-25',
+      'gpa4': 3.61,
+    });
+    expect(point.label, 'HK1-25');
+    expect(point.gpa, 3.61);
   });
 }

@@ -19,22 +19,55 @@ class ScheduleItem extends Equatable {
   });
 
   factory ScheduleItem.fromJson(Map<String, dynamic> json) {
+    final startTime = (json['start_time'] ?? '').toString();
+    final rawEndTime = (json['end_time'] ?? '').toString();
+    final durationMin = (json['duration_min'] as num?)?.toInt();
+    final endTime = rawEndTime.isNotEmpty
+        ? rawEndTime
+        : _deriveEndTime(startTime, durationMin);
+    final rawDate =
+        (json['exam_date'] ?? json['date'] ?? json['start_date'] ?? '')
+            .toString();
+    final seat = (json['seat_number'] ?? '').toString().trim();
+    final examType = (json['exam_type'] ?? '').toString().trim();
+    final extra =
+        (json['extra_info'] ??
+                json['lecturer'] ??
+                (seat.isNotEmpty
+                    ? (examType.isEmpty ? 'SBD $seat' : 'SBD $seat · $examType')
+                    : json['note']) ??
+                '')
+            .toString();
     return ScheduleItem(
       id: (json['id'] ?? '').toString(),
-      date: DateTime.tryParse((json['date'] ?? '').toString()) ?? DateTime.now(),
-      startTime: (json['start_time'] ?? '').toString(),
-      endTime: (json['end_time'] ?? '').toString(),
-      subjectName: (json['subject_name'] ?? '').toString(),
+      date: DateTime.tryParse(rawDate) ?? DateTime.now(),
+      startTime: startTime,
+      endTime: endTime,
+      subjectName: (json['course_name'] ?? json['subject_name'] ?? '')
+          .toString(),
       courseCode: (json['course_code'] ?? '').toString(),
-      classGroup: (json['class_group'] ?? '').toString(),
+      classGroup: (json['class_group'] ?? json['semester'] ?? '').toString(),
       room: (json['room'] ?? '').toString(),
-      extraInfo: (json['extra_info'] ?? '').toString(),
-      isExam: json['is_exam'] == true,
+      extraInfo: extra,
+      isExam: json['is_exam'] == true || json['exam_date'] != null,
       credits: (json['credits'] as num?)?.toInt() ?? 3,
-      repeatWeekly: json['repeat_weekly'] == true,
+      repeatWeekly: json['repeat_weekly'] == true || json['day_of_week'] != null,
       highlight: json['highlight'] == true,
       periodBadge: json['period_badge']?.toString(),
     );
+  }
+
+  static String _deriveEndTime(String startTime, int? durationMin) {
+    if (durationMin == null || durationMin <= 0) return '';
+    final parts = startTime.split(':');
+    if (parts.length != 2) return '';
+    final h = int.tryParse(parts[0]);
+    final m = int.tryParse(parts[1]);
+    if (h == null || m == null) return '';
+    final total = h * 60 + m + durationMin;
+    final endH = ((total ~/ 60) % 24).toString().padLeft(2, '0');
+    final endM = (total % 60).toString().padLeft(2, '0');
+    return '$endH:$endM';
   }
 
   final String id;

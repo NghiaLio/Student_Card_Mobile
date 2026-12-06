@@ -29,15 +29,20 @@ class GradeCourseItem extends Equatable {
               )
               .toList()
         : const <GradeComponentItem>[];
+    final rawScore10 = json['score'] ?? json['score_10'];
+    final rawScore4 = json['gpa'] ?? json['score_4'];
+    final includeInGpa = json.containsKey('exclude_from_gpa')
+        ? json['exclude_from_gpa'] != true
+        : json['include_in_gpa'] != false;
     return GradeCourseItem(
       id: (json['id'] ?? '').toString(),
-      code: (json['code'] ?? '').toString(),
-      name: (json['name'] ?? '').toString(),
+      code: (json['course_code'] ?? json['code'] ?? '').toString(),
+      name: (json['course_name'] ?? json['name'] ?? '').toString(),
       credits: (json['credits'] as num?)?.toInt() ?? 0,
-      score10: (json['score_10'] as num?)?.toDouble() ?? 0,
-      score4: (json['score_4'] as num?)?.toDouble() ?? 0,
-      letter: (json['letter'] ?? '').toString(),
-      includeInGpa: json['include_in_gpa'] != false,
+      score10: (rawScore10 as num?)?.toDouble() ?? 0,
+      score4: (rawScore4 as num?)?.toDouble() ?? 0,
+      letter: (json['letter_grade'] ?? json['letter'] ?? '').toString(),
+      includeInGpa: includeInGpa,
       components: components,
       source: (json['source'] ?? StudyGradeDetailData.sourceValue).toString(),
     );

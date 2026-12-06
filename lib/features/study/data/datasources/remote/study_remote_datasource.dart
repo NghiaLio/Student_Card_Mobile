@@ -40,19 +40,30 @@ class StudyRemoteDataSource {
     ScheduleItem item, {
     required bool isEdit,
   }) async {
-    final payload = <String, dynamic>{
-      'date': item.date.toIso8601String().split('T').first,
-      'start_time': item.startTime,
-      'end_time': item.endTime,
-      'subject_name': item.subjectName,
-      'course_code': item.courseCode,
-      'class_group': item.classGroup,
-      'room': item.room,
-      'extra_info': item.extraInfo,
-      'is_exam': item.isExam,
-      'credits': item.credits,
-      'repeat_weekly': item.repeatWeekly,
-    };
+    final dateIso = item.date.toIso8601String().split('T').first;
+    final payload = item.isExam
+        ? <String, dynamic>{
+            'course_code': item.courseCode,
+            'course_name': item.subjectName,
+            'exam_date': dateIso,
+            'start_time': item.startTime,
+            'duration_min': _durationMinutes(item.startTime, item.endTime),
+            'room': item.room,
+            'seat_number': item.extraInfo,
+            'note': item.extraInfo,
+          }
+        : <String, dynamic>{
+            'course_code': item.courseCode,
+            'course_name': item.subjectName,
+            'day_of_week': item.date.weekday,
+            'start_time': item.startTime,
+            'end_time': item.endTime,
+            'room': item.room,
+            'lecturer': item.extraInfo,
+            'start_date': dateIso,
+            'end_date': dateIso,
+            'note': item.extraInfo,
+          };
     final path = isEdit
         ? (item.isExam
               ? _endpoints.examById(item.id)
@@ -62,6 +73,21 @@ class StudyRemoteDataSource {
         ? await _apiClient.putMap(path, data: payload)
         : await _apiClient.postMap(path, data: payload);
     return res.isEmpty ? item : ScheduleItem.fromJson(res);
+  }
+
+  static int _durationMinutes(String startTime, String endTime) {
+    int? toMin(String hhmm) {
+      final p = hhmm.split(':');
+      if (p.length != 2) return null;
+      final h = int.tryParse(p[0]);
+      final m = int.tryParse(p[1]);
+      return (h == null || m == null) ? null : h * 60 + m;
+    }
+
+    final s = toMin(startTime);
+    final e = toMin(endTime);
+    if (s == null || e == null || e <= s) return 90;
+    return e - s;
   }
 
   Future<void> deleteSchedule(String id, {required bool isExam}) async {
@@ -81,10 +107,10 @@ class StudyRemoteDataSource {
     final res = await _apiClient.postMap(
       _endpoints.grades,
       data: <String, dynamic>{
-        'code': course.code,
-        'name': course.name,
+        'course_code': course.code,
+        'course_name': course.name,
         'credits': course.credits,
-        'score_10': course.score10,
+        'score': course.score10,
         'exclude_from_gpa': !course.includeInGpa,
       },
     );
@@ -96,7 +122,7 @@ class StudyRemoteDataSource {
       _endpoints.gradeById(course.id),
       data: <String, dynamic>{
         'exclude_from_gpa': !course.includeInGpa,
-        'score_10': course.score10,
+        'score': course.score10,
         'components': course.components
             .map(
               (c) => <String, dynamic>{
@@ -127,19 +153,19 @@ class StudyRemoteDataSource {
     await _apiClient.putMap(
       _endpoints.gradingConfig,
       data: <String, dynamic>{
-        'scale_preset': scalePreset,
-        'scale': scale,
-        'weight_mode': weight,
+        'preset_name': scalePreset,
+        'gpa_scale': scale,
+        'weighting_mode': weight,
+        'failed_policy': includeFailed ? 'INCLUDE_FAILED' : 'EXCLUDE_FAILED',
         'retake_policy': retake,
-        'rounding': rounding,
-        'include_failed': includeFailed,
-        'rules': rules
+        'rounding_decimals': int.tryParse(rounding.replaceAll(RegExp('[^0-9]'), '')) ?? 2,
+        'scale_rules': rules
             .map(
               (r) => <String, dynamic>{
                 'min_score': r.minScore,
                 'letter': r.letter,
-                'scale_4': r.scale4,
-                'pass': r.pass,
+                'gpa_point': r.scale4,
+                'is_passing': r.pass,
               },
             )
             .toList(),

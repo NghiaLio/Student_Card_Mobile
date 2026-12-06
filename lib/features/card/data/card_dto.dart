@@ -52,7 +52,9 @@ class CardDto {
       hasPhoto:
           (json['has_photo'] as bool?) ??
           (photoB64 != null && photoB64.isNotEmpty),
-      photoSizeKb: JsonValueParser.asDouble(json['photo_size_kb']) ?? 0,
+      photoSizeKb:
+          JsonValueParser.asDouble(json['photo_size_kb']) ??
+          ((JsonValueParser.asDouble(json['photo_bytes']) ?? 0) / 1024),
       remainingPinAttempts:
           JsonValueParser.asInt(
             json['pin_tries_remaining'] ??
