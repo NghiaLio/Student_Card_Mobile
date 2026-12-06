@@ -117,9 +117,19 @@ class _GradesView extends StatelessWidget {
                   Semantics(
                     container: true,
                     label: StudyStrings.gradesSemanticTitle,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
+                    child: state.courses.isEmpty
+                        ? AppCard(
+                            child: Text(
+                              StudyStrings.gradesEmpty,
+                              textAlign: TextAlign.center,
+                              style: AppTextStyles.bodySm.copyWith(
+                                color: AppColors.onSurfaceVariant,
+                              ),
+                            ),
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
                         for (final (int index, course)
                             in state.courses.indexed) ...<Widget>[
                           if (index > 0)

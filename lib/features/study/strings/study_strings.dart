@@ -135,6 +135,8 @@ abstract final class StudyStrings {
   static const String scheduleEmptyExam = 'Chưa có lịch thi nào trong học kỳ.';
   static const String gpaTrendTitle = 'Xu hướng GPA theo học kỳ';
   static const String gpaTrendUnit = 'Hệ 4.0';
+  static const String gpaTrendEmpty = 'Chưa có dữ liệu xu hướng GPA.';
+  static const String gradesEmpty = 'Chưa có môn học nào trong bảng điểm.';
   static const String gpaTrendSem1 = 'HK1-24';
   static const String gpaTrendSem2 = 'HK2-24';
   static const String gpaTrendSem3 = 'HK1-25';

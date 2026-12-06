@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import 'package:student_card_mobile/core/config/api_config.dart';
 import 'package:student_card_mobile/features/card/strings/card_strings.dart';
 
 class CardState extends Equatable {
@@ -21,8 +22,34 @@ class CardState extends Equatable {
     this.pinLockMinutes,
     this.mustChangePin = false,
     this.lastPinErrorCode,
+    this.errorMessage,
     this.txCounter = 5,
   });
+
+  const CardState.empty()
+    : cardId = '',
+      studentName = '',
+      studentId = '',
+      email = '',
+      className = '',
+      major = '',
+      cohort = '',
+      serial = '',
+      photoPath = null,
+      photoBase64 = null,
+      photoSizeKb = 0,
+      hasPhoto = false,
+      currentPin = '',
+      remainingPinAttempts = 9,
+      pinLockMinutes = null,
+      mustChangePin = false,
+      lastPinErrorCode = null,
+      errorMessage = null,
+      txCounter = 0;
+
+  factory CardState.initial() => ApiConfig.useMockApi
+      ? const CardState()
+      : const CardState.empty();
 
   static const Set<String> weakPins = <String>{
     '000000',
@@ -56,6 +83,7 @@ class CardState extends Equatable {
   final int? pinLockMinutes;
   final bool mustChangePin;
   final String? lastPinErrorCode;
+  final String? errorMessage;
   final int txCounter;
 
   String get cardMajorLine => 'CNTT · $className';
@@ -86,6 +114,8 @@ class CardState extends Equatable {
     bool? mustChangePin,
     String? lastPinErrorCode,
     bool clearPinErrorCode = false,
+    String? errorMessage,
+    bool clearError = false,
     int? txCounter,
   }) {
     return CardState(
@@ -110,6 +140,7 @@ class CardState extends Equatable {
       lastPinErrorCode: clearPinErrorCode
           ? null
           : (lastPinErrorCode ?? this.lastPinErrorCode),
+      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       txCounter: txCounter ?? this.txCounter,
     );
   }
@@ -133,6 +164,7 @@ class CardState extends Equatable {
     pinLockMinutes,
     mustChangePin,
     lastPinErrorCode,
+    errorMessage,
     txCounter,
   ];
 }

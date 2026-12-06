@@ -7,30 +7,12 @@ import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
 import 'package:student_card_mobile/core/utils/formatters.dart';
 import 'package:student_card_mobile/di/service_locator.dart';
-import 'package:student_card_mobile/features/auth/presentation/cubit/auth_cubit.dart';
-import 'package:student_card_mobile/features/auth/presentation/pages/login_page.dart';
-import 'package:student_card_mobile/features/card/presentation/cubit/card_cubit.dart';
-import 'package:student_card_mobile/features/card/presentation/pages/card_page.dart';
-import 'package:student_card_mobile/features/card/presentation/pages/card_photo_page.dart';
-import 'package:student_card_mobile/features/card/presentation/pages/card_profile_page.dart';
-import 'package:student_card_mobile/features/card/presentation/pages/pin_change_page.dart';
-import 'package:student_card_mobile/features/card/presentation/pages/pin_verify_page.dart';
-import 'package:student_card_mobile/features/dashboard/presentation/pages/dashboard_page.dart';
-import 'package:student_card_mobile/features/study/presentation/cubit/study_cubit.dart';
-import 'package:student_card_mobile/features/study/presentation/pages/ai_import_page.dart';
-import 'package:student_card_mobile/features/study/presentation/pages/gpa_config_page.dart';
-import 'package:student_card_mobile/features/study/presentation/pages/grade_detail_page.dart';
-import 'package:student_card_mobile/features/study/presentation/pages/grades_page.dart';
-import 'package:student_card_mobile/features/study/presentation/pages/schedule_form_page.dart';
-import 'package:student_card_mobile/features/study/presentation/pages/study_page.dart';
-import 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_cubit.dart';
-import 'package:student_card_mobile/features/wallet/presentation/pages/payment_confirm_page.dart';
-import 'package:student_card_mobile/features/wallet/presentation/pages/payment_failure_page.dart';
-import 'package:student_card_mobile/features/wallet/presentation/pages/payment_success_page.dart';
-import 'package:student_card_mobile/features/wallet/presentation/pages/qr_scan_page.dart';
-import 'package:student_card_mobile/features/wallet/presentation/pages/wallet_page.dart';
-import 'package:student_card_mobile/features/wallet/presentation/pages/wallet_top_up_page.dart';
-import 'package:student_card_mobile/features/wallet/presentation/pages/wallet_vietqr_page.dart';
+import 'package:student_card_mobile/features/auth/auth_feature.dart';
+import 'package:student_card_mobile/features/card/card_feature.dart';
+import 'package:student_card_mobile/features/dashboard/dashboard_feature.dart';
+import 'package:student_card_mobile/features/study/study_feature.dart';
+import 'package:student_card_mobile/features/wallet/wallet_feature.dart';
+import 'package:student_card_mobile/routes/app_route_observer.dart';
 import 'package:student_card_mobile/routes/app_routes.dart';
 import 'package:student_card_mobile/routes/main_shell_scaffold.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
@@ -45,6 +27,7 @@ abstract final class AppRouter {
     return GoRouter(
       initialLocation: initialRoute,
       refreshListenable: sl<SessionStore>(),
+      observers: <NavigatorObserver>[AppRouteObserver()],
       redirect: (context, state) {
         final auth = sl<AuthCubit>().state;
         final card = sl<CardCubit>().state;
@@ -159,10 +142,15 @@ abstract final class AppRouter {
                 'Xác nhận giao dịch ${AppFormatters.formatVnd(payment.amount)} tại ${payment.posCode}';
             return PinVerifyPage(
               transactionSummary: summary,
-              onVerified: () {
+              onVerifiedWithPin: (pin) async {
                 final txNum = cardCubit.incrementTxCounter();
-                final ok = walletCubit.executePayment(chipTxCounter: txNum);
-                context.go(ok ? AppRoutes.paySuccess : AppRoutes.payFailure);
+                final ok = await walletCubit.executePayment(
+                  pin: pin,
+                  chipTxCounter: txNum,
+                );
+                if (context.mounted) {
+                  context.go(ok ? AppRoutes.paySuccess : AppRoutes.payFailure);
+                }
               },
             );
           },
@@ -212,7 +200,11 @@ abstract final class AppRouter {
         GoRoute(
           path: AppRoutes.walletVietQr,
           builder: (context, state) => WalletVietQrPage(
-            amount: state.extra is int ? state.extra! as int : null,
+            amount: state.extra is int
+                ? state.extra! as int
+                : (state.extra is Map
+                      ? ((state.extra! as Map)['amount'] as num?)?.toInt()
+                      : null),
           ),
         ),
         GoRoute(

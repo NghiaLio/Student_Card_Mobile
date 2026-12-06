@@ -62,16 +62,28 @@ abstract final class LoginAuthSheets {
                 AppButton(
                   label: AppStrings.loginForgotSubmit,
                   expanded: true,
-                  onPressed: () {
+                  onPressed: () async {
                     if (!(resetFormKey.currentState?.validate() ?? false)) {
                       return;
                     }
+                    final authCubit = context.read<AuthCubit>();
                     Navigator.of(sheetContext).pop();
-                    showAppSnackBar(
-                      context,
-                      'Đã gửi hướng dẫn khôi phục tới ${resetCtrl.text.trim()}',
-                      isSuccess: true,
-                    );
+                    try {
+                      final message = await authCubit.requestPasswordReset(
+                        resetCtrl.text.trim(),
+                      );
+                      if (context.mounted) {
+                        showAppSnackBar(context, message, isSuccess: true);
+                      }
+                    } on Object catch (e) {
+                      if (context.mounted) {
+                        showAppSnackBar(
+                          context,
+                          e.toString(),
+                          isError: true,
+                        );
+                      }
+                    }
                   },
                 ),
               ],

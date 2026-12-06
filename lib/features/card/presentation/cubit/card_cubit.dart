@@ -2,22 +2,30 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 
+import 'package:student_card_mobile/core/config/api_config.dart';
 import 'package:student_card_mobile/core/network/session_store.dart';
 import 'package:student_card_mobile/core/storage/app_cache_storage.dart';
 import 'package:student_card_mobile/core/storage/in_memory_app_cache_storage.dart';
+import 'package:student_card_mobile/features/card/data/card_cache_mapper.dart';
 import 'package:student_card_mobile/features/card/data/card_dto.dart';
+import 'package:student_card_mobile/features/card/data/repositories/card_repository_impl.dart';
+import 'package:student_card_mobile/features/card/domain/card_pin_validator.dart';
+import 'package:student_card_mobile/features/card/domain/repositories/card_repository.dart';
 import 'package:student_card_mobile/features/card/presentation/cubit/card_state.dart';
 
 export 'package:student_card_mobile/features/card/presentation/cubit/card_state.dart';
 
 class CardCubit extends Cubit<CardState> {
   CardCubit({
+    CardRepository? repository,
     AppCacheStorage? cacheStorage,
     SessionStore? sessionStore,
-  }) : _cacheStorage = cacheStorage ?? InMemoryAppCacheStorage(),
+  }) : _repository = repository ?? const CardRepositoryImpl(),
+       _cacheStorage = cacheStorage ?? InMemoryAppCacheStorage(),
        _sessionStore = sessionStore ?? SessionStore(),
-       super(const CardState());
+       super(CardState.initial());
 
+  final CardRepository _repository;
   final AppCacheStorage _cacheStorage;
   final SessionStore _sessionStore;
 
@@ -27,49 +35,40 @@ class CardCubit extends Cubit<CardState> {
     applyFromDto(CardDto.fromJson(json));
   }
 
+  Future<void> loadCard() async {
+    if (ApiConfig.useMockApi) return;
+    final result = await _repository.readCard();
+    if (isClosed) return;
+    if (!result.isSuccess || result.data == null) {
+      emit(state.copyWith(errorMessage: result.errorMessage));
+      return;
+    }
+    applyFromDto(result.data!);
+  }
+
+  void clearError() {
+    if (state.errorMessage != null) {
+      emit(state.copyWith(clearError: true));
+    }
+  }
+
+  Future<Map<String, dynamic>?> fetchPaymentQr() async {
+    if (ApiConfig.useMockApi) return null;
+    final result = await _repository.generatePaymentQr();
+    return result.isSuccess ? result.data : null;
+  }
+
   void _persist() {
-    final dto = CardDto(
-      cardId: state.cardId,
-      studentName: state.studentName,
-      studentId: state.studentId,
-      email: state.email,
-      className: state.className,
-      major: state.major,
-      cohort: state.cohort,
-      serial: state.serial,
-      photoBase64: state.photoBase64,
-      hasPhoto: state.hasPhoto,
-      photoSizeKb: state.photoSizeKb,
-      remainingPinAttempts: state.remainingPinAttempts,
-      txCounter: state.txCounter,
-      mustChangePin: state.mustChangePin,
-      pinLockMinutes: state.pinLockMinutes,
+    unawaited(
+      _cacheStorage.writeJson(
+        CardDto.cacheKey,
+        CardCacheMapper.toJson(state),
+      ),
     );
-    unawaited(_cacheStorage.writeJson(CardDto.cacheKey, dto.toJson()));
   }
 
   void applyFromDto(CardDto dto) {
-    emit(
-      state.copyWith(
-        cardId: dto.cardId.isNotEmpty ? dto.cardId : state.cardId,
-        studentName:
-            dto.studentName.isNotEmpty ? dto.studentName : state.studentName,
-        studentId: dto.studentId.isNotEmpty ? dto.studentId : state.studentId,
-        email: dto.email.isNotEmpty ? dto.email : state.email,
-        className: dto.className.isNotEmpty ? dto.className : state.className,
-        major: dto.major.isNotEmpty ? dto.major : state.major,
-        cohort: dto.cohort.isNotEmpty ? dto.cohort : state.cohort,
-        serial: dto.serial.isNotEmpty ? dto.serial : state.serial,
-        photoBase64: dto.photoBase64,
-        hasPhoto: dto.hasPhoto,
-        photoSizeKb: dto.photoSizeKb,
-        remainingPinAttempts: dto.remainingPinAttempts,
-        txCounter: dto.txCounter,
-        mustChangePin: dto.mustChangePin,
-        pinLockMinutes: dto.pinLockMinutes,
-        clearPinLock: dto.pinLockMinutes == null,
-      ),
-    );
+    emit(CardCacheMapper.applyDto(state, dto));
     _sessionStore.setMustChangePin(value: dto.mustChangePin);
     _persist();
   }
@@ -99,6 +98,7 @@ class CardCubit extends Cubit<CardState> {
           lastPinErrorCode: '9A0D',
         ),
       );
+      _persist();
       return;
     }
     final nextAttempts = remainingAttempts ?? state.remainingPinAttempts;
@@ -113,13 +113,40 @@ class CardCubit extends Cubit<CardState> {
         lastPinErrorCode: errorCode,
       ),
     );
+    _persist();
   }
 
-  bool verifyPin(String pin) {
+  Future<bool> verifyPin(String pin) async {
     if (state.mustChangePin) {
       emit(state.copyWith(lastPinErrorCode: '9A0D'));
       return false;
     }
+    if (!ApiConfig.useMockApi) {
+      final outcome = await _repository.verifyPin(pin);
+      if (isClosed) return false;
+      if (outcome.verified) {
+        emit(
+          state.copyWith(
+            remainingPinAttempts: 9,
+            clearPinLock: true,
+            clearPinErrorCode: true,
+          ),
+        );
+        _persist();
+        return true;
+      }
+      if (outcome.mustChangePin) {
+        markMustChangePin(errorCode: outcome.errorCode ?? '9A0D');
+        return false;
+      }
+      handlePinErrorCode(
+        outcome.errorCode ?? 'INVALID_PIN',
+        remainingAttempts: outcome.remainingAttempts,
+        lockMinutes: outcome.lockMinutes,
+      );
+      return false;
+    }
+
     if (state.remainingPinAttempts <= 0) {
       return false;
     }
@@ -148,28 +175,30 @@ class CardCubit extends Cubit<CardState> {
     return false;
   }
 
-  String? changePin({
+  Future<String?> changePin({
     required String currentPin,
     required String newPin,
     required String confirmPin,
-  }) {
-    if (currentPin.length != 6 ||
-        newPin.length != 6 ||
-        confirmPin.length != 6) {
-      return 'Vui lòng nhập đầy đủ 6 chữ số cho cả 3 ô PIN.';
+  }) async {
+    final validationError = CardPinValidator.validateChangePin(
+      currentPin: currentPin,
+      newPin: newPin,
+      confirmPin: confirmPin,
+      expectedPin: state.currentPin,
+    );
+    if (validationError != null) return validationError;
+
+    if (!ApiConfig.useMockApi) {
+      final result = await _repository.changePin(
+        oldPin: currentPin,
+        newPin: newPin,
+      );
+      if (isClosed) return null;
+      if (!result.isSuccess) {
+        return result.errorMessage ?? 'Không thể đổi mã PIN.';
+      }
     }
-    if (currentPin != state.currentPin) {
-      return 'Mã PIN hiện tại không đúng (PIN mặc định: ${state.currentPin}).';
-    }
-    if (newPin == currentPin) {
-      return 'Mã PIN mới không được trùng với mã PIN hiện tại.';
-    }
-    if (CardState.weakPins.contains(newPin)) {
-      return 'Không được dùng mã PIN yếu (000000, 111111, 123456, 654321...).';
-    }
-    if (newPin != confirmPin) {
-      return 'Xác nhận mã PIN mới không khớp.';
-    }
+
     _sessionStore.setMustChangePin(value: false);
     emit(
       state.copyWith(
@@ -184,23 +213,34 @@ class CardCubit extends Cubit<CardState> {
     return null;
   }
 
-  String? updateProfile({
+  Future<String?> updateProfile({
     required String email,
     required String className,
     required String major,
     required String pin,
-  }) {
+  }) async {
     final trimmedEmail = email.trim();
     final trimmedClass = className.trim();
     final trimmedMajor = major.trim();
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(trimmedEmail)) {
-      return 'Email sinh viên không đúng định dạng.';
-    }
-    if (trimmedClass.isEmpty || trimmedMajor.isEmpty) {
-      return 'Vui lòng điền đầy đủ lớp sinh hoạt và chuyên ngành.';
-    }
-    if (pin != state.currentPin) {
-      return 'Mã PIN xác thực không đúng (PIN demo: ${state.currentPin}).';
+    final validationError = CardPinValidator.validateProfile(
+      email: trimmedEmail,
+      className: trimmedClass,
+      major: trimmedMajor,
+      pin: pin,
+      expectedPin: state.currentPin,
+    );
+    if (validationError != null) return validationError;
+    if (!ApiConfig.useMockApi) {
+      final result = await _repository.updateProfile(
+        pin: pin,
+        email: trimmedEmail,
+        className: trimmedClass,
+        major: trimmedMajor,
+      );
+      if (isClosed) return null;
+      if (!result.isSuccess) {
+        return result.errorMessage ?? 'Không thể cập nhật hồ sơ thẻ.';
+      }
     }
     emit(
       state.copyWith(
@@ -213,20 +253,35 @@ class CardCubit extends Cubit<CardState> {
     return null;
   }
 
-  String? updatePhoto({
+  Future<String?> updatePhoto({
     required String pin,
     String? photoBase64,
     String? photoPath,
     double? sizeKb,
-  }) {
-    if (pin != state.currentPin) {
+  }) async {
+    if (ApiConfig.useMockApi && pin != state.currentPin) {
       return 'Mã PIN xác thực không đúng (PIN demo: ${state.currentPin}).';
+    }
+    var resolvedSizeKb = sizeKb ?? state.photoSizeKb;
+    if (!ApiConfig.useMockApi) {
+      final payload = photoBase64 ?? state.photoBase64 ?? '';
+      final result = await _repository.updatePhoto(
+        pin: pin,
+        photoBase64: payload,
+      );
+      if (isClosed) return null;
+      if (!result.isSuccess) {
+        return result.errorMessage ?? 'Không thể cập nhật ảnh thẻ.';
+      }
+      if ((result.data ?? 0) > 0) {
+        resolvedSizeKb = result.data! / 1024;
+      }
     }
     emit(
       state.copyWith(
         photoBase64: photoBase64 ?? state.photoBase64,
         photoPath: photoPath ?? state.photoPath,
-        photoSizeKb: sizeKb ?? state.photoSizeKb,
+        photoSizeKb: resolvedSizeKb,
         hasPhoto: true,
       ),
     );
@@ -234,9 +289,16 @@ class CardCubit extends Cubit<CardState> {
     return null;
   }
 
-  String? deletePhoto({required String pin}) {
-    if (pin != state.currentPin) {
+  Future<String?> deletePhoto({required String pin}) async {
+    if (ApiConfig.useMockApi && pin != state.currentPin) {
       return 'Mã PIN xác thực không đúng (PIN demo: ${state.currentPin}).';
+    }
+    if (!ApiConfig.useMockApi) {
+      final result = await _repository.deletePhoto(pin: pin);
+      if (isClosed) return null;
+      if (!result.isSuccess) {
+        return result.errorMessage ?? 'Không thể xóa ảnh thẻ.';
+      }
     }
     emit(
       state.copyWith(

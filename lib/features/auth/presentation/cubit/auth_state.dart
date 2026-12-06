@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'package:student_card_mobile/core/config/api_config.dart';
+
 class AuthState extends Equatable {
   const AuthState({
     this.studentId = 'sv20260001@school.edu.vn',
@@ -14,6 +16,10 @@ class AuthState extends Equatable {
     this.isAuthenticated = false,
     this.errorMessage,
   });
+
+  factory AuthState.initial() => ApiConfig.useMockApi
+      ? const AuthState()
+      : const AuthState(studentId: '');
 
   final String studentId;
   final String? resolvedStudentId;

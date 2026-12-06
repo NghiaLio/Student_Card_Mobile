@@ -2,11 +2,14 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 
+import 'package:student_card_mobile/core/config/api_config.dart';
 import 'package:student_card_mobile/core/storage/app_cache_storage.dart';
 import 'package:student_card_mobile/core/storage/in_memory_app_cache_storage.dart';
+import 'package:student_card_mobile/features/study/data/repositories/study_repository_impl.dart';
 import 'package:student_card_mobile/features/study/data/study_cache_mapper.dart';
 import 'package:student_card_mobile/features/study/data/study_grading_config_data.dart';
 import 'package:student_card_mobile/features/study/data/study_seed_data.dart';
+import 'package:student_card_mobile/features/study/domain/repositories/study_repository.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/gpa_rule_item.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/grade_component_item.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/grade_course_item.dart';
@@ -21,10 +24,14 @@ export 'package:student_card_mobile/features/study/presentation/cubit/semester_g
 export 'package:student_card_mobile/features/study/presentation/cubit/study_state.dart';
 
 class StudyCubit extends Cubit<StudyState> {
-  StudyCubit({AppCacheStorage? cacheStorage})
-    : _cacheStorage = cacheStorage ?? InMemoryAppCacheStorage(),
-      super(StudyState.initial());
+  StudyCubit({
+    StudyRepository? repository,
+    AppCacheStorage? cacheStorage,
+  }) : _repository = repository ?? const StudyRepositoryImpl(),
+       _cacheStorage = cacheStorage ?? InMemoryAppCacheStorage(),
+       super(StudyState.initial());
 
+  final StudyRepository _repository;
   final AppCacheStorage _cacheStorage;
 
   Future<void> restoreFromCache() async {
@@ -42,8 +49,37 @@ class StudyCubit extends Cubit<StudyState> {
     );
   }
 
+  void clearError() {
+    if (state.errorMessage != null) {
+      emit(state.copyWith(clearError: true));
+    }
+  }
+
   Future<void> refresh({bool skipDelay = false}) async {
-    emit(state.copyWith(isRefreshing: true));
+    emit(state.copyWith(isRefreshing: true, clearError: true));
+    if (!ApiConfig.useMockApi) {
+      final schResult = await _repository.getSchedulesAndExams();
+      final gradeResult = await _repository.getGrades();
+      if (isClosed) return;
+      final err =
+          (!schResult.isSuccess ? schResult.errorMessage : null) ??
+          (!gradeResult.isSuccess ? gradeResult.errorMessage : null);
+      emit(
+        state.copyWith(
+          isRefreshing: false,
+          schedules: schResult.isSuccess && schResult.data != null
+              ? schResult.data
+              : state.schedules,
+          courses: gradeResult.isSuccess && gradeResult.data != null
+              ? gradeResult.data
+              : state.courses,
+          errorMessage: err,
+        ),
+      );
+      _persist();
+      return;
+    }
+
     if (!skipDelay) {
       await Future<void>.delayed(const Duration(milliseconds: 300));
     }
@@ -56,6 +92,9 @@ class StudyCubit extends Cubit<StudyState> {
       ..sort((a, b) => a.date.compareTo(b.date));
     emit(state.copyWith(schedules: items));
     _persist();
+    if (!ApiConfig.useMockApi) {
+      unawaited(_repository.saveSchedule(item, isEdit: false));
+    }
   }
 
   void updateSchedule(ScheduleItem updated) {
@@ -65,12 +104,19 @@ class StudyCubit extends Cubit<StudyState> {
       ..sort((a, b) => a.date.compareTo(b.date));
     emit(state.copyWith(schedules: items));
     _persist();
+    if (!ApiConfig.useMockApi) {
+      unawaited(_repository.saveSchedule(updated, isEdit: true));
+    }
   }
 
   void deleteSchedule(String id) {
+    final target = state.schedules.where((item) => item.id == id).firstOrNull;
     final items = state.schedules.where((item) => item.id != id).toList();
     emit(state.copyWith(schedules: items));
     _persist();
+    if (!ApiConfig.useMockApi && target != null) {
+      unawaited(_repository.deleteSchedule(id, isExam: target.isExam));
+    }
   }
 
   void importSchedules(
@@ -98,6 +144,12 @@ class StudyCubit extends Cubit<StudyState> {
         .toList();
     emit(state.copyWith(courses: updated));
     _persist();
+    if (!ApiConfig.useMockApi) {
+      final target = updated.where((c) => c.id == id).firstOrNull;
+      if (target != null) {
+        unawaited(_repository.updateCourse(target));
+      }
+    }
   }
 
   void addCourse({
@@ -137,6 +189,9 @@ class StudyCubit extends Cubit<StudyState> {
     );
     emit(state.copyWith(courses: <GradeCourseItem>[...state.courses, course]));
     _persist();
+    if (!ApiConfig.useMockApi) {
+      unawaited(_repository.addCourse(course));
+    }
   }
 
   void updateCourseDetail({
@@ -169,6 +224,12 @@ class StudyCubit extends Cubit<StudyState> {
         .toList();
     emit(state.copyWith(courses: updated));
     _persist();
+    if (!ApiConfig.useMockApi) {
+      final target = updated.where((c) => c.id == id).firstOrNull;
+      if (target != null) {
+        unawaited(_repository.updateCourse(target));
+      }
+    }
   }
 
   void deleteCourse(String id) {
@@ -180,6 +241,9 @@ class StudyCubit extends Cubit<StudyState> {
       ),
     );
     _persist();
+    if (!ApiConfig.useMockApi) {
+      unawaited(_repository.deleteCourse(id));
+    }
   }
 
   void updateGpaConfig({
@@ -208,6 +272,20 @@ class StudyCubit extends Cubit<StudyState> {
       ),
     );
     _persist();
+    if (!ApiConfig.useMockApi) {
+      final s = state;
+      unawaited(
+        _repository.saveGradingConfig(
+          scalePreset: s.scalePreset,
+          scale: s.scale,
+          weight: s.weight,
+          retake: s.retake,
+          rounding: s.rounding,
+          includeFailed: s.includeFailed,
+          rules: s.gpaRules,
+        ),
+      );
+    }
   }
 
   void addGpaRule(GpaRuleItem rule) {

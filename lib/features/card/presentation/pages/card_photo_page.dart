@@ -129,7 +129,8 @@ class _CardPhotoViewState extends State<_CardPhotoView> {
       destructive: true,
     );
     if (!confirmed || !mounted) return;
-    final error = context.read<CardCubit>().deletePhoto(pin: pin);
+    final error = await context.read<CardCubit>().deletePhoto(pin: pin);
+    if (!mounted) return;
     if (error != null) {
       setState(() => _pinError = error);
       return;
@@ -138,19 +139,20 @@ class _CardPhotoViewState extends State<_CardPhotoView> {
     context.pop();
   }
 
-  void _onUpdate() {
+  Future<void> _onUpdate() async {
     FocusScope.of(context).unfocus();
     final pin = _pinController.text.trim();
     if (pin.length != CardStrings.pinDigitCount) {
       setState(() => _pinError = 'Vui lòng nhập đầy đủ 6 chữ số PIN.');
       return;
     }
-    final error = context.read<CardCubit>().updatePhoto(
+    final error = await context.read<CardCubit>().updatePhoto(
       pin: pin,
       photoBase64: _draftPhotoBase64,
       photoPath: _draftPhotoPath,
       sizeKb: _draftSizeKb,
     );
+    if (!mounted) return;
     if (error != null) {
       setState(() => _pinError = error);
       return;

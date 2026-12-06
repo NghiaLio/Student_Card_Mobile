@@ -9,22 +9,27 @@ import 'package:student_card_mobile/core/storage/in_memory_secure_session_storag
 import 'package:student_card_mobile/core/storage/secure_session_storage.dart';
 import 'package:student_card_mobile/core/storage/stored_session_data.dart';
 import 'package:student_card_mobile/features/auth/data/auth_login_dto.dart';
+import 'package:student_card_mobile/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:student_card_mobile/features/auth/domain/repositories/auth_repository.dart';
 import 'package:student_card_mobile/features/auth/presentation/cubit/auth_state.dart';
 
 export 'package:student_card_mobile/features/auth/presentation/cubit/auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
   AuthCubit({
+    AuthRepository? repository,
     SessionStore? sessionStore,
     SecureSessionStorage? secureStorage,
     AppCacheStorage? cacheStorage,
-  }) : _sessionStore = sessionStore ?? SessionStore(),
+  }) : _repository = repository ?? const AuthRepositoryImpl(),
+       _sessionStore = sessionStore ?? SessionStore(),
        _secureStorage = secureStorage ?? InMemorySecureSessionStorage(),
        _cacheStorage = cacheStorage ?? InMemoryAppCacheStorage(),
-       super(const AuthState()) {
+       super(AuthState.initial()) {
     _sessionStore.addListener(_onSessionStoreChanged);
   }
 
+  final AuthRepository _repository;
   final SessionStore _sessionStore;
   final SecureSessionStorage _secureStorage;
   final AppCacheStorage _cacheStorage;
@@ -32,7 +37,9 @@ class AuthCubit extends Cubit<AuthState> {
   void _onSessionStoreChanged() {
     if (isClosed) return;
     if (state.mustChangePin != _sessionStore.mustChangePin) {
-      unawaited(_secureStorage.writeMustChangePin(value: _sessionStore.mustChangePin));
+      unawaited(
+        _secureStorage.writeMustChangePin(value: _sessionStore.mustChangePin),
+      );
       emit(state.copyWith(mustChangePin: _sessionStore.mustChangePin));
     }
   }
@@ -89,10 +96,6 @@ class AuthCubit extends Cubit<AuthState> {
     bool skipDelay = false,
   }) async {
     emit(state.copyWith(isLoading: true, clearError: true));
-    if (!skipDelay) {
-      await Future<void>.delayed(const Duration(milliseconds: 250));
-    }
-    if (isClosed) return false;
     final trimmedId = studentId.trim();
     if (trimmedId.isEmpty || password.length < 6) {
       emit(
@@ -103,34 +106,54 @@ class AuthCubit extends Cubit<AuthState> {
       );
       return false;
     }
-    final dto = AuthLoginResponseDto.fromJson(<String, dynamic>{
-      'access_token': 'demo_access_token',
-      'refresh_token': 'demo_refresh_token',
-      'student_id': _resolveStudentCode(trimmedId),
-      'card_id': 'card-sv20260001',
-      'wallet_id': 'wallet-sv20260001',
-      'must_change_pin': false,
-    });
-    _applySession(dto, loginIdentifier: trimmedId);
+
+    final result = await _repository.login(
+      identifier: trimmedId,
+      password: password,
+      skipDelay: skipDelay,
+    );
+    if (isClosed) return false;
+    if (!result.isSuccess || result.data == null) {
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: result.errorMessage ?? 'Đăng nhập thất bại.',
+        ),
+      );
+      return false;
+    }
+    _applySession(result.data!, loginIdentifier: trimmedId);
     return true;
   }
 
   Future<bool> loginWithBiometricOrNfc({bool skipDelay = false}) async {
     emit(state.copyWith(isLoading: true, clearError: true));
-    if (!skipDelay) {
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-    }
+    final stored = await _secureStorage.readSession();
+    final result = await _repository.loginWithBiometricOrNfc(
+      fallbackIdentifier: state.studentId,
+      refreshToken: stored.refreshToken ?? state.refreshToken,
+      skipDelay: skipDelay,
+    );
     if (isClosed) return false;
-    final dto = AuthLoginResponseDto.fromJson(<String, dynamic>{
-      'access_token': 'demo_access_token',
-      'refresh_token': 'demo_refresh_token',
-      'student_id': _resolveStudentCode(state.studentId),
-      'card_id': 'card-sv20260001',
-      'wallet_id': 'wallet-sv20260001',
-      'must_change_pin': false,
-    });
-    _applySession(dto, loginIdentifier: state.studentId);
+    if (!result.isSuccess || result.data == null) {
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: result.errorMessage ?? 'Xác thực sinh trắc học thất bại.',
+        ),
+      );
+      return false;
+    }
+    _applySession(result.data!, loginIdentifier: state.studentId);
     return true;
+  }
+
+  Future<String> requestPasswordReset(String email) async {
+    final result = await _repository.requestPasswordReset(email.trim());
+    if (!result.isSuccess) {
+      throw StateError(result.errorMessage ?? 'Không thể gửi yêu cầu.');
+    }
+    return result.data ?? '';
   }
 
   void applyLoginResponse(AuthLoginResponseDto dto, {String? loginIdentifier}) {
@@ -144,6 +167,8 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   void logout() {
+    final refreshToken = _sessionStore.refreshToken;
+    unawaited(_repository.logout(refreshToken));
     _sessionStore.clear();
     unawaited(_secureStorage.clearSession());
     unawaited(_cacheStorage.clearAll());
@@ -202,13 +227,5 @@ class AuthCubit extends Cubit<AuthState> {
         clearError: true,
       ),
     );
-  }
-
-  String _resolveStudentCode(String identifier) {
-    final lower = identifier.trim().toLowerCase();
-    if (lower.startsWith('sv') && lower.contains('@')) {
-      return lower.split('@').first.toUpperCase();
-    }
-    return identifier.trim().toUpperCase();
   }
 }

@@ -1,6 +1,11 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
+import 'package:logger/logger.dart';
+
 import 'package:student_card_mobile/core/config/api_config.dart';
 import 'package:student_card_mobile/core/error/api_exception.dart';
+import 'package:student_card_mobile/core/logging/app_logger.dart';
 import 'package:student_card_mobile/core/network/session_store.dart';
 import 'package:uuid/uuid.dart';
 
@@ -32,9 +37,38 @@ class ApiClient {
             options.headers['Authorization'] = 'Bearer $token';
           }
           options.headers.putIfAbsent('X-Request-Id', _uuid.v4);
+          options.extra['_startMs'] = DateTime.now().millisecondsSinceEpoch;
+          final reqBody = _formatPayload(options.data);
+          _log.d(
+            reqBody.isEmpty
+                ? '→ ${options.method} ${_shortPath(options.uri)}'
+                : '→ ${options.method} ${_shortPath(options.uri)}\n  req: $reqBody',
+          );
           handler.next(options);
         },
+        onResponse: (response, handler) {
+          final ms = _elapsedMs(response.requestOptions);
+          final resBody = _formatPayload(response.data);
+          _log.i(
+            resBody.isEmpty
+                ? '← ${response.statusCode} ${response.requestOptions.method} '
+                      '${_shortPath(response.requestOptions.uri)} (${ms}ms)'
+                : '← ${response.statusCode} ${response.requestOptions.method} '
+                      '${_shortPath(response.requestOptions.uri)} (${ms}ms)\n  res: $resBody',
+          );
+          handler.next(response);
+        },
         onError: (error, handler) async {
+          final ms = _elapsedMs(error.requestOptions);
+          final code = error.response?.statusCode ?? error.type.name;
+          final errBody = _formatPayload(error.response?.data);
+          _log.w(
+            errBody.isEmpty
+                ? '✖ $code ${error.requestOptions.method} '
+                      '${_shortPath(error.requestOptions.uri)} (${ms}ms)'
+                : '✖ $code ${error.requestOptions.method} '
+                      '${_shortPath(error.requestOptions.uri)} (${ms}ms)\n  res: $errBody',
+          );
           if (await _tryRefreshAndRetry(error, handler)) {
             return;
           }
@@ -47,7 +81,69 @@ class ApiClient {
   final SessionStore _session;
   final Dio _dio;
   final Uuid _uuid = const Uuid();
+  final Logger _log = AppLogger.tagged('API');
   bool _isRefreshing = false;
+
+  String _shortPath(Uri uri) =>
+      uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path;
+
+  int _elapsedMs(RequestOptions options) {
+    final start = options.extra['_startMs'];
+    if (start is int) {
+      return DateTime.now().millisecondsSinceEpoch - start;
+    }
+    return 0;
+  }
+
+  String _formatPayload(Object? data) {
+    if (data == null) return '';
+    if (data is FormData) {
+      return 'FormData(files: ${data.files.length}, fields: ${data.fields.length})';
+    }
+    try {
+      final sanitized = _sanitize(data);
+      final encoded = jsonEncode(sanitized);
+      if (encoded == '{}' || encoded == '[]' || encoded == '""') return '';
+      return encoded.length > 600
+          ? '${encoded.substring(0, 600)}...(${encoded.length} chars)'
+          : encoded;
+    } on Object {
+      return data.toString();
+    }
+  }
+
+  Object? _sanitize(Object? value) {
+    if (value is Map) {
+      return <String, Object?>{
+        for (final entry in value.entries)
+          entry.key.toString(): _sanitizeField(
+            entry.key.toString(),
+            entry.value,
+          ),
+      };
+    }
+    if (value is List) {
+      return value.map(_sanitize).toList();
+    }
+    if (value is String && value.length > 300) {
+      return '${value.substring(0, 120)}...(${value.length} chars)';
+    }
+    return value;
+  }
+
+  Object? _sanitizeField(String key, Object? value) {
+    final lower = key.toLowerCase();
+    if (lower == 'password' ||
+        lower == 'pin' ||
+        lower == 'old_pin' ||
+        lower == 'new_pin') {
+      return '***';
+    }
+    if (lower == 'photo_base64' && value is String && value.length > 40) {
+      return 'base64(${value.length} chars)';
+    }
+    return _sanitize(value);
+  }
 
   Future<bool> _tryRefreshAndRetry(
     DioException error,

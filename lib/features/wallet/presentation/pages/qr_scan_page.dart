@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -93,7 +95,7 @@ class _QrScanViewState extends State<_QrScanView> {
         );
         return;
       }
-      _onCodeDetected(raw);
+      await _onCodeDetected(raw);
     } on Object {
       if (mounted) {
         showAppSnackBar(
@@ -105,14 +107,14 @@ class _QrScanViewState extends State<_QrScanView> {
     }
   }
 
-  void _onCodeDetected(String code) {
+  Future<void> _onCodeDetected(String code) async {
     if (_handledScan) return;
     _handledScan = true;
-    HapticFeedback.mediumImpact();
-    context.read<WalletCubit>().preparePaymentFromCode(code);
-    context.push(AppRoutes.payConfirm).then((_) {
-      if (mounted) _handledScan = false;
-    });
+    unawaited(HapticFeedback.mediumImpact());
+    await context.read<WalletCubit>().preparePaymentFromCode(code);
+    if (!mounted) return;
+    await context.push(AppRoutes.payConfirm);
+    if (mounted) _handledScan = false;
   }
 
   void _onManualSubmit() {

@@ -77,6 +77,20 @@ class DashboardHeader extends StatelessWidget {
     );
   }
 
+  Future<void> _confirmLogout(BuildContext context) async {
+    final ok = await showAppConfirmDialog(
+      context: context,
+      title: DashboardStrings.logoutConfirmTitle,
+      message: DashboardStrings.logoutConfirmMessage,
+      confirmLabel: DashboardStrings.logoutAction,
+      destructive: true,
+    );
+    if (ok && context.mounted) {
+      context.read<DashboardCubit>().logout();
+      context.go(AppRoutes.login);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = context.watch<DashboardCubit>().state;
@@ -150,6 +164,13 @@ class DashboardHeader extends StatelessWidget {
                 tooltip: DashboardStrings.quickQrTooltip,
                 onPressed: () =>
                     context.read<DashboardCubit>().showCodeDialog(context),
+              ),
+              const SizedBox(width: AppDimensions.spacingSm),
+              AppIconButton(
+                key: const ValueKey<String>(DashboardKeys.logoutButton),
+                icon: Icons.logout,
+                tooltip: DashboardStrings.logoutAction,
+                onPressed: () => _confirmLogout(context),
               ),
             ],
           ),

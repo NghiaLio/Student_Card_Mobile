@@ -48,13 +48,14 @@ class _PinChangeViewState extends State<_PinChangeView> {
     super.dispose();
   }
 
-  void _onSubmit() {
+  Future<void> _onSubmit() async {
     FocusScope.of(context).unfocus();
-    final error = context.read<CardCubit>().changePin(
+    final error = await context.read<CardCubit>().changePin(
       currentPin: _currentController.text.trim(),
       newPin: _newController.text.trim(),
       confirmPin: _confirmController.text.trim(),
     );
+    if (!mounted) return;
     if (error != null) {
       setState(() => _errorMessage = error);
       return;

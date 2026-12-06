@@ -2,20 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
+import 'package:logger/logger.dart';
 
 import 'package:student_card_mobile/core/storage/app_cache_storage.dart';
 import 'package:student_card_mobile/core/theme/app_theme.dart';
 import 'package:student_card_mobile/di/service_locator.dart';
-import 'package:student_card_mobile/features/auth/presentation/cubit/auth_cubit.dart';
-import 'package:student_card_mobile/features/card/presentation/cubit/card_cubit.dart';
-import 'package:student_card_mobile/features/dashboard/presentation/cubit/dashboard_cubit.dart';
-import 'package:student_card_mobile/features/study/presentation/cubit/study_cubit.dart';
-import 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_cubit.dart';
+import 'package:student_card_mobile/features/auth/auth_feature.dart';
+import 'package:student_card_mobile/features/card/card_feature.dart';
+import 'package:student_card_mobile/features/dashboard/dashboard_feature.dart';
+import 'package:student_card_mobile/features/study/study_feature.dart';
+import 'package:student_card_mobile/features/wallet/wallet_feature.dart';
 import 'package:student_card_mobile/routes/app_router.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   setupServiceLocator();
+  sl<Logger>().i('Smart Student Card starting');
   await sl<AppCacheStorage>().init();
   await sl<AuthCubit>().restoreSession();
   await Future.wait(<Future<void>>[

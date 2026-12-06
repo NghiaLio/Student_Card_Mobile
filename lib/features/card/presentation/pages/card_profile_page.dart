@@ -60,18 +60,19 @@ class _CardProfileViewState extends State<_CardProfileView> {
     context.pop();
   }
 
-  void _onSave() {
+  Future<void> _onSave() async {
     FocusScope.of(context).unfocus();
     setState(() => _pinError = null);
     if (!(_formKey.currentState?.validate() ?? false)) {
       return;
     }
-    final error = context.read<CardCubit>().updateProfile(
+    final error = await context.read<CardCubit>().updateProfile(
       email: _emailController.text,
       className: _classController.text,
       major: _majorController.text,
       pin: _pinController.text.trim(),
     );
+    if (!mounted) return;
     if (error != null) {
       setState(() => _pinError = error);
       return;

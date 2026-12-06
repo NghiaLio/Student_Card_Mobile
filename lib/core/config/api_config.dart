@@ -3,7 +3,7 @@ import 'package:student_card_mobile/core/utils/runtime_env.dart';
 abstract final class ApiConfig {
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:9090',
+    defaultValue: 'https://transport-resolved-uniquely.ngrok-free.dev',
   );
 
   static const bool _forceMock = bool.fromEnvironment('USE_MOCK_API');

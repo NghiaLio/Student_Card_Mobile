@@ -1,7 +1,9 @@
 import 'package:equatable/equatable.dart';
 
+import 'package:student_card_mobile/core/config/api_config.dart';
 import 'package:student_card_mobile/features/study/data/study_seed_data.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/gpa_rule_item.dart';
+import 'package:student_card_mobile/features/study/presentation/cubit/grade_component_item.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/grade_course_item.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/schedule_item.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/semester_gpa_point.dart';
@@ -20,9 +22,26 @@ class StudyState extends Equatable {
     this.rounding = '2 chữ số (0.00)',
     this.includeFailed = true,
     this.isRefreshing = false,
+    this.priorCredits = _defaultPriorCredits,
+    this.priorPoints4 = _defaultPriorPoints4,
+    this.priorPoints10 = _defaultPriorPoints10,
+    this.customTrendPoints,
+    this.errorMessage,
   });
 
   factory StudyState.initial() {
+    if (!ApiConfig.useMockApi) {
+      return const StudyState(
+        schedules: <ScheduleItem>[],
+        courses: <GradeCourseItem>[],
+        gpaRules: StudySeedData.moetRules,
+        selectedCourseId: '',
+        priorCredits: 0,
+        priorPoints4: 0,
+        priorPoints10: 0,
+        customTrendPoints: <SemesterGpaPoint>[],
+      );
+    }
     return StudyState(
       schedules: StudySeedData.initialSchedules(),
       courses: StudySeedData.initialCourses,
@@ -30,9 +49,9 @@ class StudyState extends Equatable {
     );
   }
 
-  static const int _priorCredits = 90;
-  static const double _priorPoints4 = 330.18;
-  static const double _priorPoints10 = 764.52;
+  static const int _defaultPriorCredits = 90;
+  static const double _defaultPriorPoints4 = 330.18;
+  static const double _defaultPriorPoints10 = 764.52;
   static const int _totalProgramCredits = 132;
 
   final List<ScheduleItem> schedules;
@@ -46,6 +65,11 @@ class StudyState extends Equatable {
   final String rounding;
   final bool includeFailed;
   final bool isRefreshing;
+  final int priorCredits;
+  final double priorPoints4;
+  final double priorPoints10;
+  final List<SemesterGpaPoint>? customTrendPoints;
+  final String? errorMessage;
 
   List<ScheduleItem> get classSchedules =>
       schedules.where((item) => !item.isExam).toList();
@@ -68,7 +92,18 @@ class StudyState extends Equatable {
     for (final course in courses) {
       if (course.id == selectedCourseId) return course;
     }
-    return courses.first;
+    if (courses.isNotEmpty) return courses.first;
+    return const GradeCourseItem(
+      id: '',
+      code: '',
+      name: '',
+      credits: 0,
+      score10: 0,
+      score4: 0,
+      letter: '-',
+      includeInGpa: false,
+      components: <GradeComponentItem>[],
+    );
   }
 
   int get _decimalPlaces => rounding.startsWith('1') ? 1 : 2;
@@ -79,24 +114,27 @@ class StudyState extends Equatable {
 
   int get computedCredits {
     final semCr = _countedCourses.fold<int>(0, (sum, c) => sum + c.credits);
-    return _priorCredits + semCr;
+    return priorCredits + semCr;
   }
 
   double get computedGpa4 {
     final weighted = weight.contains('tín chỉ');
     final counted = _countedCourses;
-    if (counted.isEmpty) return _priorPoints4 / _priorCredits;
+    if (counted.isEmpty) {
+      return priorCredits == 0 ? 0 : priorPoints4 / priorCredits;
+    }
     if (!weighted) {
       final avgSem =
           counted.fold<double>(0, (s, c) => s + c.score4) / counted.length;
-      return ((_priorPoints4 / _priorCredits) * 3 + avgSem) / 4;
+      if (priorCredits == 0) return avgSem;
+      return ((priorPoints4 / priorCredits) * 3 + avgSem) / 4;
     }
     final semPts = counted.fold<double>(
       0,
       (sum, c) => sum + c.score4 * c.credits,
     );
     final totalCr = computedCredits;
-    return totalCr == 0 ? 0 : (_priorPoints4 + semPts) / totalCr;
+    return totalCr == 0 ? 0 : (priorPoints4 + semPts) / totalCr;
   }
 
   double get computedGpa10 {
@@ -106,7 +144,7 @@ class StudyState extends Equatable {
       (sum, c) => sum + c.score10 * c.credits,
     );
     final totalCr = computedCredits;
-    return totalCr == 0 ? 0 : (_priorPoints10 + semPts) / totalCr;
+    return totalCr == 0 ? 0 : (priorPoints10 + semPts) / totalCr;
   }
 
   double get computedSemesterGpa4 {
@@ -135,15 +173,18 @@ class StudyState extends Equatable {
   String get formattedSemesterGpa4 =>
       '${computedSemesterGpa4.toStringAsFixed(_decimalPlaces)} / $scale';
 
-  List<SemesterGpaPoint> get semesterTrendPoints => <SemesterGpaPoint>[
-    const SemesterGpaPoint(label: StudyStrings.gpaTrendSem1, gpa: 3.42),
-    const SemesterGpaPoint(label: StudyStrings.gpaTrendSem2, gpa: 3.55),
-    const SemesterGpaPoint(label: StudyStrings.gpaTrendSem3, gpa: 3.61),
-    SemesterGpaPoint(
-      label: StudyStrings.gpaTrendSem4,
-      gpa: double.parse(computedSemesterGpa4.toStringAsFixed(2)),
-    ),
-  ];
+  List<SemesterGpaPoint> get semesterTrendPoints {
+    if (customTrendPoints != null) return customTrendPoints!;
+    return <SemesterGpaPoint>[
+      const SemesterGpaPoint(label: StudyStrings.gpaTrendSem1, gpa: 3.42),
+      const SemesterGpaPoint(label: StudyStrings.gpaTrendSem2, gpa: 3.55),
+      const SemesterGpaPoint(label: StudyStrings.gpaTrendSem3, gpa: 3.61),
+      SemesterGpaPoint(
+        label: StudyStrings.gpaTrendSem4,
+        gpa: double.parse(computedSemesterGpa4.toStringAsFixed(2)),
+      ),
+    ];
+  }
 
   StudyState copyWith({
     List<ScheduleItem>? schedules,
@@ -157,6 +198,12 @@ class StudyState extends Equatable {
     String? rounding,
     bool? includeFailed,
     bool? isRefreshing,
+    int? priorCredits,
+    double? priorPoints4,
+    double? priorPoints10,
+    List<SemesterGpaPoint>? customTrendPoints,
+    String? errorMessage,
+    bool clearError = false,
   }) {
     return StudyState(
       schedules: schedules ?? this.schedules,
@@ -170,6 +217,11 @@ class StudyState extends Equatable {
       rounding: rounding ?? this.rounding,
       includeFailed: includeFailed ?? this.includeFailed,
       isRefreshing: isRefreshing ?? this.isRefreshing,
+      priorCredits: priorCredits ?? this.priorCredits,
+      priorPoints4: priorPoints4 ?? this.priorPoints4,
+      priorPoints10: priorPoints10 ?? this.priorPoints10,
+      customTrendPoints: customTrendPoints ?? this.customTrendPoints,
+      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
 
@@ -186,5 +238,10 @@ class StudyState extends Equatable {
     rounding,
     includeFailed,
     isRefreshing,
+    priorCredits,
+    priorPoints4,
+    priorPoints10,
+    customTrendPoints,
+    errorMessage,
   ];
 }

@@ -3,11 +3,17 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:logger/logger.dart';
 
+import 'package:student_card_mobile/core/config/api_config.dart';
+import 'package:student_card_mobile/core/logging/app_logger.dart';
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/di/service_locator.dart';
-import 'package:student_card_mobile/features/auth/presentation/cubit/auth_cubit.dart';
-import 'package:student_card_mobile/features/card/presentation/cubit/card_cubit.dart';
+import 'package:student_card_mobile/features/auth/auth_feature.dart';
+import 'package:student_card_mobile/features/card/card_feature.dart';
+import 'package:student_card_mobile/features/dashboard/dashboard_feature.dart';
+import 'package:student_card_mobile/features/study/study_feature.dart';
+import 'package:student_card_mobile/features/wallet/wallet_feature.dart';
 import 'package:student_card_mobile/routes/app_routes.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
 
@@ -21,11 +27,21 @@ class MainShellScaffold extends StatefulWidget {
 }
 
 class _MainShellScaffoldState extends State<MainShellScaffold> {
+  static final Logger _routeLog = AppLogger.tagged('ROUTE');
+  static const List<String> _tabRoutes = <String>[
+    AppRoutes.dashboard,
+    AppRoutes.card,
+    AppRoutes.study,
+    AppRoutes.wallet,
+  ];
   bool _isDialogOpen = false;
 
   @override
   void initState() {
     super.initState();
+    if (!ApiConfig.useMockApi) {
+      unawaited(sl<DashboardCubit>().refresh());
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) => _checkMustChangePin());
   }
 
@@ -50,10 +66,18 @@ class _MainShellScaffoldState extends State<MainShellScaffold> {
     );
   }
 
+  void _showErrorSnackBar(String? message, VoidCallback clear) {
+    if (!mounted || message == null || message.trim().isEmpty) return;
+    showAppSnackBar(context, message, isError: true);
+    clear();
+  }
+
   @override
   Widget build(BuildContext context) {
     final authCubit = sl<AuthCubit>();
     final cardCubit = sl<CardCubit>();
+    final walletCubit = sl<WalletCubit>();
+    final studyCubit = sl<StudyCubit>();
 
     return MultiBlocListener(
       listeners: <BlocListener<dynamic, dynamic>>[
@@ -66,6 +90,30 @@ class _MainShellScaffoldState extends State<MainShellScaffold> {
           bloc: cardCubit,
           listenWhen: (prev, curr) => !prev.mustChangePin && curr.mustChangePin,
           listener: (context, state) => _checkMustChangePin(),
+        ),
+        BlocListener<CardCubit, CardState>(
+          bloc: cardCubit,
+          listenWhen: (prev, curr) =>
+              curr.errorMessage != null &&
+              curr.errorMessage != prev.errorMessage,
+          listener: (context, state) =>
+              _showErrorSnackBar(state.errorMessage, cardCubit.clearError),
+        ),
+        BlocListener<WalletCubit, WalletState>(
+          bloc: walletCubit,
+          listenWhen: (prev, curr) =>
+              curr.errorMessage != null &&
+              curr.errorMessage != prev.errorMessage,
+          listener: (context, state) =>
+              _showErrorSnackBar(state.errorMessage, walletCubit.clearError),
+        ),
+        BlocListener<StudyCubit, StudyState>(
+          bloc: studyCubit,
+          listenWhen: (prev, curr) =>
+              curr.errorMessage != null &&
+              curr.errorMessage != prev.errorMessage,
+          listener: (context, state) =>
+              _showErrorSnackBar(state.errorMessage, studyCubit.clearError),
         ),
       ],
       child: BlocBuilder<CardCubit, CardState>(
@@ -103,6 +151,9 @@ class _MainShellScaffoldState extends State<MainShellScaffold> {
                     ],
                     onDestinationSelected: (index) {
                       if (mustChange) return;
+                      if (index >= 0 && index < _tabRoutes.length) {
+                        _routeLog.i('SWITCH TAB → ${_tabRoutes[index]}');
+                      }
                       widget.navigationShell.goBranch(
                         index,
                         initialLocation:

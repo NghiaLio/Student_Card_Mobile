@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import 'package:student_card_mobile/core/config/api_config.dart';
 import 'package:student_card_mobile/features/wallet/presentation/cubit/payment_receipt.dart';
 import 'package:student_card_mobile/features/wallet/presentation/cubit/pending_payment.dart';
 import 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_tx_item.dart';
@@ -18,9 +19,24 @@ class WalletState extends Equatable {
     this.nextTxCounter = 6,
     this.lastReceipt,
     this.lastFailureReason,
+    this.errorMessage,
   });
 
   factory WalletState.initial() {
+    if (!ApiConfig.useMockApi) {
+      return const WalletState(
+        balance: 0,
+        walletTransactions: <WalletTxItem>[],
+        cardPayments: <WalletTxItem>[],
+        pendingPayment: PendingPayment(
+          posCode: '',
+          merchantName: '',
+          amount: 0,
+          orderId: '',
+        ),
+        nextTxCounter: 1,
+      );
+    }
     return const WalletState(
       balance: 475000,
       walletTransactions: <WalletTxItem>[
@@ -84,6 +100,7 @@ class WalletState extends Equatable {
   final int nextTxCounter;
   final PaymentReceipt? lastReceipt;
   final String? lastFailureReason;
+  final String? errorMessage;
 
   WalletState copyWith({
     int? balance,
@@ -98,6 +115,8 @@ class WalletState extends Equatable {
     PaymentReceipt? lastReceipt,
     String? lastFailureReason,
     bool clearFailure = false,
+    String? errorMessage,
+    bool clearError = false,
   }) {
     return WalletState(
       balance: balance ?? this.balance,
@@ -113,6 +132,7 @@ class WalletState extends Equatable {
       lastFailureReason: clearFailure
           ? null
           : (lastFailureReason ?? this.lastFailureReason),
+      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
 
@@ -129,5 +149,6 @@ class WalletState extends Equatable {
     nextTxCounter,
     lastReceipt,
     lastFailureReason,
+    errorMessage,
   ];
 }

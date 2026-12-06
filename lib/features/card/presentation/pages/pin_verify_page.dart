@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:student_card_mobile/core/config/api_config.dart';
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
@@ -20,11 +22,13 @@ import 'package:student_card_mobile/shared/components/components.dart';
 class PinVerifyPage extends StatelessWidget {
   const PinVerifyPage({
     this.onVerified,
+    this.onVerifiedWithPin,
     this.transactionSummary,
     super.key,
   });
 
   final VoidCallback? onVerified;
+  final ValueChanged<String>? onVerifiedWithPin;
   final String? transactionSummary;
 
   @override
@@ -32,6 +36,7 @@ class PinVerifyPage extends StatelessWidget {
     return BlocScope<CardCubit>(
       child: _PinVerifyView(
         onVerified: onVerified,
+        onVerifiedWithPin: onVerifiedWithPin,
         transactionSummary: transactionSummary,
       ),
     );
@@ -41,10 +46,12 @@ class PinVerifyPage extends StatelessWidget {
 class _PinVerifyView extends StatefulWidget {
   const _PinVerifyView({
     required this.onVerified,
+    required this.onVerifiedWithPin,
     required this.transactionSummary,
   });
 
   final VoidCallback? onVerified;
+  final ValueChanged<String>? onVerifiedWithPin;
   final String? transactionSummary;
 
   @override
@@ -75,16 +82,18 @@ class _PinVerifyViewState extends State<_PinVerifyView>
       _showError = false;
     });
     if (_pin.length == CardStrings.pinDigitCount) {
-      _submitPin(_pin);
+      unawaited(_submitPin(_pin));
     }
   }
 
-  void _submitPin(String pin) {
+  Future<void> _submitPin(String pin) async {
     final cardCubit = context.read<CardCubit>();
-    final ok = cardCubit.verifyPin(pin);
+    final ok = await cardCubit.verifyPin(pin);
+    if (!mounted) return;
     if (!ok) {
-      HapticFeedback.heavyImpact();
-      _shakeController.forward(from: 0);
+      unawaited(HapticFeedback.heavyImpact());
+      await _shakeController.forward(from: 0);
+      if (!mounted) return;
       setState(() {
         _pin = '';
         _showError = true;
@@ -92,8 +101,10 @@ class _PinVerifyViewState extends State<_PinVerifyView>
       return;
     }
 
-    HapticFeedback.mediumImpact();
-    if (widget.onVerified != null) {
+    unawaited(HapticFeedback.mediumImpact());
+    if (widget.onVerifiedWithPin != null) {
+      widget.onVerifiedWithPin!(pin);
+    } else if (widget.onVerified != null) {
       widget.onVerified!();
     } else {
       setState(() {
@@ -210,14 +221,16 @@ class _PinVerifyViewState extends State<_PinVerifyView>
                       ),
                     ),
                   ),
-                  const SizedBox(height: AppDimensions.spacingMd),
-                  Text(
-                    '${CardStrings.pinDemoPrefix}${cardState.currentPin}',
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.labelSm.copyWith(
-                      color: AppColors.onSurfaceVariant,
+                  if (ApiConfig.useMockApi) ...<Widget>[
+                    const SizedBox(height: AppDimensions.spacingMd),
+                    Text(
+                      '${CardStrings.pinDemoPrefix}${cardState.currentPin}',
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.labelSm.copyWith(
+                        color: AppColors.onSurfaceVariant,
+                      ),
                     ),
-                  ),
+                  ],
                   if (mustChangePin) ...<Widget>[
                     const AppNoticeBanner(
                       icon: Icons.lock_reset,

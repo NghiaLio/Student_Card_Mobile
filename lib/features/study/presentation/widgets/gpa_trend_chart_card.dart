@@ -36,8 +36,22 @@ class GpaTrendChartCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppDimensions.spacingMd),
-          SizedBox(
-            height: AppDimensions.chartHeight,
+          if (points.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                vertical: AppDimensions.spacingLg,
+              ),
+              child: Text(
+                StudyStrings.gpaTrendEmpty,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodySm.copyWith(
+                  color: AppColors.onSurfaceVariant,
+                ),
+              ),
+            )
+          else
+            SizedBox(
+              height: AppDimensions.chartHeight,
             child: LineChart(
               LineChartData(
                 minY: 2.5,

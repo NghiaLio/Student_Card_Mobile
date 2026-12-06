@@ -97,11 +97,15 @@ class _WalletTopUpViewState extends State<_WalletTopUpView> {
       1 => 'ewallet',
       _ => 'counter',
     };
-    final walletCubit = context.read<WalletCubit>()
-      ..setTopUpDraft(amount: amount, method: methodKey);
+    final walletCubit = context.read<WalletCubit>();
+    final created = await walletCubit.createTopUp(
+      amount: amount,
+      method: methodKey,
+    );
+    if (!mounted) return;
 
     if (_selectedMethodIndex == 0) {
-      await context.push(AppRoutes.walletVietQr, extra: amount);
+      await context.push(AppRoutes.walletVietQr, extra: created ?? amount);
       return;
     }
 
@@ -116,7 +120,13 @@ class _WalletTopUpViewState extends State<_WalletTopUpView> {
       confirmLabel: WalletStrings.topUpConfirmAction,
     );
     if (!confirmed || !mounted) return;
-    walletCubit.completeTopUp(amount: amount, methodLabel: methodLabel);
+    final txCode = created?['tx_code']?.toString();
+    if (txCode != null && txCode.isNotEmpty) {
+      await walletCubit.confirmTopUpOnServer(txCode);
+      if (!mounted) return;
+    } else {
+      walletCubit.completeTopUp(amount: amount, methodLabel: methodLabel);
+    }
     showAppSnackBar(
       context,
       'Đã nạp ${AppFormatters.formatVnd(amount)} vào ví',

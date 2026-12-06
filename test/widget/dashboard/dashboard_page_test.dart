@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:student_card_mobile/core/theme/app_theme.dart';
+import 'package:student_card_mobile/features/auth/presentation/pages/login_page.dart';
+import 'package:student_card_mobile/features/dashboard/analytics/dashboard_keys.dart';
 import 'package:student_card_mobile/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:student_card_mobile/features/dashboard/strings/dashboard_strings.dart';
+import 'package:student_card_mobile/routes/app_routes.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
 
 void main() {
@@ -45,5 +49,37 @@ void main() {
     expect(find.text(DashboardStrings.navCard), findsOneWidget);
     expect(find.text(DashboardStrings.navStudy), findsOneWidget);
     expect(find.text(DashboardStrings.navWallet), findsOneWidget);
+  });
+
+  testWidgets('DashboardPage logout button confirms and returns to login', (
+    tester,
+  ) async {
+    final router = GoRouter(
+      initialLocation: AppRoutes.dashboard,
+      routes: <RouteBase>[
+        GoRoute(
+          path: AppRoutes.dashboard,
+          builder: (context, state) => const DashboardPage(),
+        ),
+        GoRoute(
+          path: AppRoutes.login,
+          builder: (context, state) => const LoginPage(),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey<String>(DashboardKeys.logoutButton)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(DashboardStrings.logoutConfirmTitle), findsOneWidget);
+    await tester.tap(find.text(DashboardStrings.logoutAction));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.loginTitle), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

@@ -10,8 +10,9 @@ import 'package:student_card_mobile/features/card/data/card_dto.dart';
 import 'package:student_card_mobile/features/card/presentation/cubit/card_cubit.dart';
 
 void main() {
-  test('ApiConfig uses port 9090 base URL without /api/v1 suffix', () {
-    expect(ApiConfig.baseUrl, 'http://10.0.2.2:9090');
+  test('ApiConfig base URL has no /api/v1 suffix', () {
+    expect(ApiConfig.baseUrl, matches(RegExp('^https?://')));
+    expect(ApiConfig.baseUrl, isNot(contains('/api/v1')));
   });
 
   test('ApiEndpoints builds URLs from SessionStore IDs instead of /me', () {
@@ -109,7 +110,7 @@ void main() {
     expect(pinErr.isMustChangePin, isTrue);
   });
 
-  test('CardDto & CardCubit handle photo_base64, 9A0D, and 15-min lock at batch 2', () {
+  test('CardDto & CardCubit handle photo_base64, 9A0D, and 15-min lock at batch 2', () async {
     final dto = CardDto.fromJson(<String, dynamic>{
       'card_id': 'card-uuid',
       'photo_base64': 'AAAA',
@@ -126,14 +127,14 @@ void main() {
 
     // 3 wrong attempts -> batch 1 lock (5 min, 6 left)
     for (var i = 0; i < 3; i++) {
-      expect(cardCubit.verifyPin('000000'), isFalse);
+      expect(await cardCubit.verifyPin('000000'), isFalse);
     }
     expect(cardCubit.state.remainingPinAttempts, 6);
     expect(cardCubit.state.pinLockMinutes, 5);
 
     // Next 3 wrong attempts -> batch 2 lock (15 min, 3 left)
     for (var i = 0; i < 3; i++) {
-      expect(cardCubit.verifyPin('000000'), isFalse);
+      expect(await cardCubit.verifyPin('000000'), isFalse);
     }
     expect(cardCubit.state.remainingPinAttempts, 3);
     expect(cardCubit.state.pinLockMinutes, 15);
@@ -141,9 +142,9 @@ void main() {
     // 9A0D forces mustChangePin, cleared after changePin
     cardCubit.handlePinErrorCode('9A0D');
     expect(cardCubit.state.mustChangePin, isTrue);
-    expect(cardCubit.verifyPin('246810'), isFalse);
+    expect(await cardCubit.verifyPin('246810'), isFalse);
 
-    final err = cardCubit.changePin(
+    final err = await cardCubit.changePin(
       currentPin: '246810',
       newPin: '357913',
       confirmPin: '357913',

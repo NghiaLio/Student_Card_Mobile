@@ -80,19 +80,19 @@ void main() {
 
   test('CardCubit caches profile & photo_base64 without storing PIN', () async {
     final cache = InMemoryAppCacheStorage();
-    final card1 = CardCubit(cacheStorage: cache)
-      ..updateProfile(
-        email: 'updated@school.edu.vn',
-        className: 'KTPM2026B',
-        major: 'Kỹ thuật phần mềm',
-        pin: '246810',
-      )
-      ..updatePhoto(
-        pin: '246810',
-        photoBase64: 'BASE64DATA',
-        sizeKb: 9.2,
-      )
-      ..incrementTxCounter();
+    final card1 = CardCubit(cacheStorage: cache);
+    await card1.updateProfile(
+      email: 'updated@school.edu.vn',
+      className: 'KTPM2026B',
+      major: 'Kỹ thuật phần mềm',
+      pin: '246810',
+    );
+    await card1.updatePhoto(
+      pin: '246810',
+      photoBase64: 'BASE64DATA',
+      sizeKb: 9.2,
+    );
+    card1.incrementTxCounter();
     await Future<void>.delayed(Duration.zero);
 
     final raw = await cache.readJson(CardDto.cacheKey);

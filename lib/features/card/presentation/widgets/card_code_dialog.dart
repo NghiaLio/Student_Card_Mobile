@@ -42,14 +42,19 @@ class _CardCodeDialogBodyState extends State<_CardCodeDialogBody> {
   int _modeIndex = 0;
   int _secondsLeft = _initialSeconds;
   int _tokenVersion = 1;
+  String? _serverQrPayload;
   Timer? _countdownTimer;
 
   @override
   void initState() {
     super.initState();
     _boostBrightness();
+    unawaited(_fetchQrFromServer());
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
+      if (_secondsLeft <= 1) {
+        unawaited(_fetchQrFromServer());
+      }
       setState(() {
         if (_secondsLeft <= 1) {
           _secondsLeft = _refreshIntervalSeconds;
@@ -59,6 +64,21 @@ class _CardCodeDialogBodyState extends State<_CardCodeDialogBody> {
         }
       });
     });
+  }
+
+  Future<void> _fetchQrFromServer() async {
+    final res = await context.read<CardCubit>().fetchPaymentQr();
+    if (!mounted || res == null) return;
+    final payload = res['qr_payload']?.toString();
+    final ttl = (res['ttl_seconds'] as num?)?.toInt();
+    if (payload != null && payload.isNotEmpty) {
+      setState(() {
+        _serverQrPayload = payload;
+        if (ttl != null && ttl > 0) {
+          _secondsLeft = ttl;
+        }
+      });
+    }
   }
 
   @override
@@ -88,6 +108,7 @@ class _CardCodeDialogBodyState extends State<_CardCodeDialogBody> {
 
   void _manualRefresh() {
     HapticFeedback.selectionClick();
+    unawaited(_fetchQrFromServer());
     setState(() {
       _secondsLeft = _refreshIntervalSeconds;
       _tokenVersion += 1;
@@ -97,9 +118,11 @@ class _CardCodeDialogBodyState extends State<_CardCodeDialogBody> {
   @override
   Widget build(BuildContext context) {
     final cardState = context.watch<CardCubit>().state;
-    final qrPayload = _tokenVersion == 1
-        ? CardStrings.qrPayload
-        : 'PAY-${cardState.studentId}-T$_tokenVersion';
+    final qrPayload =
+        _serverQrPayload ??
+        (_tokenVersion == 1
+            ? CardStrings.qrPayload
+            : 'PAY-${cardState.studentId}-T$_tokenVersion');
 
     return Dialog(
       key: const ValueKey<String>(CardKeys.codeDialog),

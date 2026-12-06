@@ -2,15 +2,20 @@ import 'dart:async';
 
 import 'package:bloc/bloc.dart';
 
+import 'package:student_card_mobile/core/config/api_config.dart';
+import 'package:student_card_mobile/core/network/session_store.dart';
 import 'package:student_card_mobile/core/storage/app_cache_storage.dart';
 import 'package:student_card_mobile/core/storage/in_memory_app_cache_storage.dart';
 import 'package:student_card_mobile/core/utils/formatters.dart';
+import 'package:student_card_mobile/features/wallet/data/repositories/wallet_repository_impl.dart';
 import 'package:student_card_mobile/features/wallet/data/wallet_cache_mapper.dart';
+import 'package:student_card_mobile/features/wallet/data/wallet_mock_resolver.dart';
+import 'package:student_card_mobile/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:student_card_mobile/features/wallet/presentation/cubit/payment_receipt.dart';
-import 'package:student_card_mobile/features/wallet/presentation/cubit/pending_payment.dart';
 import 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_state.dart';
 import 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_tx_item.dart';
 import 'package:student_card_mobile/features/wallet/strings/wallet_strings.dart';
+import 'package:uuid/uuid.dart';
 
 export 'package:student_card_mobile/features/wallet/presentation/cubit/payment_receipt.dart';
 export 'package:student_card_mobile/features/wallet/presentation/cubit/pending_payment.dart';
@@ -18,11 +23,19 @@ export 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_st
 export 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_tx_item.dart';
 
 class WalletCubit extends Cubit<WalletState> {
-  WalletCubit({AppCacheStorage? cacheStorage})
-    : _cacheStorage = cacheStorage ?? InMemoryAppCacheStorage(),
-      super(WalletState.initial());
+  WalletCubit({
+    WalletRepository? repository,
+    AppCacheStorage? cacheStorage,
+    SessionStore? sessionStore,
+  }) : _repository = repository ?? const WalletRepositoryImpl(),
+       _cacheStorage = cacheStorage ?? InMemoryAppCacheStorage(),
+       _sessionStore = sessionStore ?? SessionStore(),
+       super(WalletState.initial());
 
+  final WalletRepository _repository;
   final AppCacheStorage _cacheStorage;
+  final SessionStore _sessionStore;
+  final Uuid _uuid = const Uuid();
 
   Future<void> restoreFromCache() async {
     final json = await _cacheStorage.readJson(WalletCacheMapper.cacheKey);
@@ -44,8 +57,44 @@ class WalletCubit extends Cubit<WalletState> {
     _persist();
   }
 
+  void clearError() {
+    if (state.errorMessage != null) {
+      emit(state.copyWith(clearError: true));
+    }
+  }
+
   Future<void> refresh({bool skipDelay = false}) async {
-    emit(state.copyWith(isRefreshing: true));
+    emit(state.copyWith(isRefreshing: true, clearError: true));
+    if (!ApiConfig.useMockApi) {
+      final summaryFuture = _repository.getWalletSummary();
+      final txFuture = _repository.getWalletTransactions();
+      final cardPayFuture = _repository.getCardPayments();
+      final summary = await summaryFuture;
+      final txs = await txFuture;
+      final cardPays = await cardPayFuture;
+      if (isClosed) return;
+      final err =
+          (!summary.isSuccess ? summary.errorMessage : null) ??
+          (!txs.isSuccess ? txs.errorMessage : null) ??
+          (!cardPays.isSuccess ? cardPays.errorMessage : null);
+      final balance = (summary.data?['balance'] as num?)?.toInt();
+      emit(
+        state.copyWith(
+          isRefreshing: false,
+          balance: balance ?? state.balance,
+          walletTransactions: txs.isSuccess && txs.data != null
+              ? txs.data
+              : state.walletTransactions,
+          cardPayments: cardPays.isSuccess && cardPays.data != null
+              ? cardPays.data
+              : state.cardPayments,
+          errorMessage: err,
+        ),
+      );
+      _persist();
+      return;
+    }
+
     if (!skipDelay) {
       await Future<void>.delayed(const Duration(milliseconds: 350));
     }
@@ -60,6 +109,37 @@ class WalletCubit extends Cubit<WalletState> {
         pendingTopUpMethod: method,
       ),
     );
+  }
+
+  Future<Map<String, dynamic>?> createTopUp({
+    required int amount,
+    required String method,
+  }) async {
+    setTopUpDraft(amount: amount, method: method);
+    if (ApiConfig.useMockApi) return null;
+    final result = await _repository.createTopUp(
+      amount: amount,
+      method: method,
+      idempotencyKey: _uuid.v4(),
+    );
+    if (!result.isSuccess && !isClosed) {
+      emit(state.copyWith(errorMessage: result.errorMessage));
+    }
+    return result.isSuccess ? result.data : null;
+  }
+
+  Future<bool> confirmTopUpOnServer(String txCode) async {
+    if (ApiConfig.useMockApi) return true;
+    final result = await _repository.confirmTopUp(txCode);
+    if (isClosed || !result.isSuccess) return false;
+    await refresh(skipDelay: true);
+    return true;
+  }
+
+  Future<Map<String, dynamic>?> regenerateTopUpQr(String txCode) async {
+    if (ApiConfig.useMockApi) return null;
+    final result = await _repository.regenerateTopUpQr(txCode);
+    return result.isSuccess ? result.data : null;
   }
 
   void completeTopUp({required int amount, required String methodLabel}) {
@@ -86,50 +166,77 @@ class WalletCubit extends Cubit<WalletState> {
     _persist();
   }
 
-  void preparePaymentFromCode(String rawCode) {
-    final code = rawCode.trim().toUpperCase();
-    final (String pos, String merchant, int amount) = switch (code) {
-      String c when c.contains('LIBRARY') => (
-        'LIBRARY-POS',
-        'In & photo tài liệu',
-        12000,
-      ),
-      String c when c.contains('CAFE') || c.contains('COFFEE') => (
-        'CAFE-CAMPUS',
-        'Cà phê sân trường',
-        35000,
-      ),
-      String c when c.contains('PARKING') => (
-        'PARKING-A1',
-        'Vé gửi xe tháng',
-        60000,
-      ),
-      _ => (
-        code.isEmpty ? 'CANTEEN-01' : code,
-        'Thanh toán quầy POS',
-        25000,
-      ),
-    };
-    final now = DateTime.now();
-    final orderId =
-        'pos-${now.year}${now.month.toString().padLeft(2, '0')}'
-        '${now.day.toString().padLeft(2, '0')}-'
-        '${(now.millisecond + 1).toString().padLeft(4, '0')}';
+  Future<void> preparePaymentFromCode(String rawCode) async {
+    if (!ApiConfig.useMockApi) {
+      final result = await _repository.resolvePayment(rawCode);
+      if (isClosed) return;
+      if (result.isSuccess && result.data != null) {
+        emit(
+          state.copyWith(
+            pendingPayment: result.data,
+            clearFailure: true,
+          ),
+        );
+        return;
+      }
+      emit(
+        state.copyWith(
+          errorMessage:
+              result.errorMessage ?? 'Không thể tra cứu mã thanh toán.',
+          lastFailureReason:
+              result.errorMessage ?? 'Không thể tra cứu mã thanh toán.',
+        ),
+      );
+      return;
+    }
+
     emit(
       state.copyWith(
-        pendingPayment: PendingPayment(
-          posCode: pos,
-          merchantName: merchant,
-          amount: amount,
-          orderId: orderId,
-        ),
+        pendingPayment: WalletMockResolver.resolve(rawCode),
         clearFailure: true,
       ),
     );
   }
 
-  bool executePayment({int? chipTxCounter}) {
+  Future<bool> executePayment({
+    String pin = '246810',
+    int? chipTxCounter,
+  }) async {
     final payment = state.pendingPayment;
+    if (!ApiConfig.useMockApi) {
+      final result = await _repository.executePayment(
+        posCode: payment.posCode,
+        amount: payment.amount,
+        idempotencyKey: payment.orderId,
+        pin: pin,
+      );
+      if (isClosed) return false;
+      if (!result.isSuccess || result.data == null) {
+        if (result.errorCode == '9A0D' ||
+            result.errorCode == 'MUST_CHANGE_PIN') {
+          _sessionStore.setMustChangePin(value: true);
+        }
+        emit(
+          state.copyWith(
+            lastFailureReason:
+                result.errorMessage ?? WalletStrings.payFailureReasonBody,
+          ),
+        );
+        return false;
+      }
+      final receipt = result.data!;
+      emit(
+        state.copyWith(
+          balance: receipt.balanceAfter,
+          nextTxCounter: receipt.txCounter + 1,
+          lastReceipt: receipt,
+          clearFailure: true,
+        ),
+      );
+      await refresh(skipDelay: true);
+      return true;
+    }
+
     if (state.balance < payment.amount) {
       emit(
         state.copyWith(
