@@ -17,9 +17,7 @@ import 'package:student_card_mobile/routes/app_routes.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
 
 class CardPage extends StatelessWidget {
-  const CardPage({this.showBottomNav = true, super.key});
-
-  final bool showBottomNav;
+  const CardPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -39,28 +37,12 @@ class CardPage extends StatelessWidget {
                       horizontal: AppDimensions.pageMargin,
                       vertical: AppDimensions.spacingLg,
                     ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  const StudentPhysicalCard(),
-                  const SizedBox(height: AppDimensions.spacingMd),
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: AppButton(
-                          key: const ValueKey<String>(
-                            CardKeys.tapQrNfcButton,
-                          ),
-                          label: CardStrings.tapQrNfc,
-                          icon: Icons.qr_code_2,
-                          compact: true,
-                          expanded: true,
-                          onPressed: () => context.push(AppRoutes.pinVerify),
-                        ),
-                      ),
-                      const SizedBox(width: AppDimensions.spacingSm),
-                      Expanded(
-                        child: AppButton(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        const StudentPhysicalCard(),
+                        const SizedBox(height: AppDimensions.spacingMd),
+                        AppButton(
                           key: const ValueKey<String>(
                             CardKeys.showCodeButton,
                           ),
@@ -71,62 +53,25 @@ class CardPage extends StatelessWidget {
                           variant: AppButtonVariant.secondary,
                           onPressed: () => _openCodeDialog(context),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: AppDimensions.spacingXl),
+                        const Text(
+                          CardStrings.manageTitle,
+                          style: AppTextStyles.titleLg,
+                        ),
+                        const SizedBox(height: AppDimensions.spacingMd),
+                        CardManagementCard(
+                          onChangePin: () => context.push(AppRoutes.pinChange),
+                          onEditProfile: () =>
+                              context.push(AppRoutes.cardProfile),
+                          onEditPhoto: () => context.push(AppRoutes.cardPhoto),
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: AppDimensions.spacingXl),
-                  const Text(
-                    CardStrings.manageTitle,
-                    style: AppTextStyles.titleLg,
-                  ),
-                  const SizedBox(height: AppDimensions.spacingMd),
-                  CardManagementCard(
-                    onChangePin: () => context.push(AppRoutes.pinChange),
-                    onEditProfile: () => context.push(AppRoutes.cardProfile),
-                    onEditPhoto: () => context.push(AppRoutes.cardPhoto),
-                  ),
-                ],
+                ),
               ),
-            ),
-            ),
+            ],
           ),
-        ],
-      ),
-      bottomNavigationBar: showBottomNav
-          ? AppBottomNav(
-              currentIndex: 1,
-              items: const <AppBottomNavItem>[
-                AppBottomNavItem(
-                  label: CardStrings.navHome,
-                  icon: Icons.home,
-                ),
-                AppBottomNavItem(
-                  label: CardStrings.navCard,
-                  icon: Icons.credit_card,
-                ),
-                AppBottomNavItem(
-                  label: CardStrings.navStudy,
-                  icon: Icons.calendar_today,
-                ),
-                AppBottomNavItem(
-                  label: CardStrings.navWallet,
-                  icon: Icons.account_balance_wallet,
-                ),
-              ],
-              onDestinationSelected: (index) {
-                switch (index) {
-                  case 0:
-                    context.go(AppRoutes.dashboard);
-                  case 2:
-                    context.go(AppRoutes.study);
-                  case 3:
-                    context.go(AppRoutes.wallet);
-                  default:
-                    break;
-                }
-              },
-            )
-          : null,
         ),
       ),
     );

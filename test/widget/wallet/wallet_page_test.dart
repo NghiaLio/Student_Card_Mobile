@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:student_card_mobile/core/theme/app_theme.dart';
 import 'package:student_card_mobile/features/wallet/presentation/pages/wallet_page.dart';
 import 'package:student_card_mobile/features/wallet/strings/wallet_strings.dart';
-import 'package:student_card_mobile/shared/components/components.dart';
 
 void main() {
   Future<void> pumpWallet(WidgetTester tester) async {
@@ -36,12 +35,5 @@ void main() {
     expect(find.text(WalletStrings.pay1Title), findsOneWidget);
     expect(find.text(WalletStrings.pay1Amount), findsOneWidget);
     expect(find.text(WalletStrings.tx1Title), findsNothing);
-  });
-
-  testWidgets('WalletPage shows bottom navigation with wallet active', (
-    tester,
-  ) async {
-    await pumpWallet(tester);
-    expect(find.byType(AppBottomNav), findsOneWidget);
   });
 }

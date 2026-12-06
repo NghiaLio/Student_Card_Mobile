@@ -7,6 +7,7 @@ import 'package:student_card_mobile/core/config/api_config.dart';
 import 'package:student_card_mobile/core/error/api_exception.dart';
 import 'package:student_card_mobile/core/logging/app_logger.dart';
 import 'package:student_card_mobile/core/network/session_store.dart';
+import 'package:student_card_mobile/shared/strings/app_strings.dart';
 import 'package:uuid/uuid.dart';
 
 class ApiClient {
@@ -297,6 +298,14 @@ class ApiClient {
   }
 
   ApiException _mapDioError(DioException error) {
+    final status = error.response?.statusCode;
+    if (status == 500) {
+      return ApiException(
+        code: 'INTERNAL_SERVER_ERROR',
+        message: AppStrings.systemError,
+        statusCode: status,
+      );
+    }
     final data = error.response?.data;
     if (data is Map) {
       return ApiException.fromJson(

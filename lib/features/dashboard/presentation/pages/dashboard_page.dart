@@ -14,25 +14,20 @@ import 'package:student_card_mobile/features/dashboard/presentation/widgets/dash
 import 'package:student_card_mobile/features/dashboard/presentation/widgets/gpa_summary_card.dart';
 import 'package:student_card_mobile/features/dashboard/strings/dashboard_strings.dart';
 import 'package:student_card_mobile/routes/app_routes.dart';
-import 'package:student_card_mobile/shared/components/components.dart';
 
 class DashboardPage extends StatelessWidget {
-  const DashboardPage({this.showBottomNav = true, super.key});
-
-  final bool showBottomNav;
+  const DashboardPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocScope<DashboardCubit>(
-      child: _DashboardView(showBottomNav: showBottomNav),
+    return const BlocScope<DashboardCubit>(
+      child: _DashboardView(),
     );
   }
 }
 
 class _DashboardView extends StatelessWidget {
-  const _DashboardView({required this.showBottomNav});
-
-  final bool showBottomNav;
+  const _DashboardView();
 
   @override
   Widget build(BuildContext context) {
@@ -68,42 +63,6 @@ class _DashboardView extends StatelessWidget {
           ),
         ],
       ),
-      bottomNavigationBar: showBottomNav
-          ? AppBottomNav(
-              key: const ValueKey<String>(DashboardKeys.navBar),
-              currentIndex: 0,
-              items: const <AppBottomNavItem>[
-                AppBottomNavItem(
-                  label: DashboardStrings.navHome,
-                  icon: Icons.home,
-                ),
-                AppBottomNavItem(
-                  label: DashboardStrings.navCard,
-                  icon: Icons.credit_card,
-                ),
-                AppBottomNavItem(
-                  label: DashboardStrings.navStudy,
-                  icon: Icons.calendar_today,
-                ),
-                AppBottomNavItem(
-                  label: DashboardStrings.navWallet,
-                  icon: Icons.account_balance_wallet,
-                ),
-              ],
-              onDestinationSelected: (index) {
-                switch (index) {
-                  case 1:
-                    context.go(AppRoutes.card);
-                  case 2:
-                    context.go(AppRoutes.study);
-                  case 3:
-                    context.go(AppRoutes.wallet);
-                  default:
-                    break;
-                }
-              },
-            )
-          : null,
     );
   }
 }

@@ -63,20 +63,18 @@ abstract final class AddCourseSheet {
                   children: <Widget>[
                     Expanded(
                       child: AppTextField(
+                        type: AppTextFieldType.number,
                         label: StudyStrings.addCourseCreditsLabel,
                         controller: creditsCtrl,
-                        keyboardType: TextInputType.number,
                         validator: StudyCubit.validateCreditsInput,
                       ),
                     ),
                     const SizedBox(width: AppDimensions.spacingSm),
                     Expanded(
                       child: AppTextField(
+                        type: AppTextFieldType.decimal,
                         label: StudyStrings.addCourseScoreLabel,
                         controller: scoreCtrl,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
                         validator: StudyCubit.validateScoreInput,
                       ),
                     ),

@@ -94,8 +94,7 @@ abstract final class AppRouter {
               routes: <RouteBase>[
                 GoRoute(
                   path: AppRoutes.dashboard,
-                  builder: (context, state) =>
-                      const DashboardPage(showBottomNav: false),
+                  builder: (context, state) => const DashboardPage(),
                 ),
               ],
             ),
@@ -103,8 +102,7 @@ abstract final class AppRouter {
               routes: <RouteBase>[
                 GoRoute(
                   path: AppRoutes.card,
-                  builder: (context, state) =>
-                      const CardPage(showBottomNav: false),
+                  builder: (context, state) => const CardPage(),
                 ),
               ],
             ),
@@ -112,8 +110,7 @@ abstract final class AppRouter {
               routes: <RouteBase>[
                 GoRoute(
                   path: AppRoutes.study,
-                  builder: (context, state) =>
-                      const StudyPage(showBottomNav: false),
+                  builder: (context, state) => const StudyPage(),
                 ),
               ],
             ),
@@ -121,8 +118,7 @@ abstract final class AppRouter {
               routes: <RouteBase>[
                 GoRoute(
                   path: AppRoutes.wallet,
-                  builder: (context, state) =>
-                      const WalletPage(showBottomNav: false),
+                  builder: (context, state) => const WalletPage(),
                 ),
               ],
             ),

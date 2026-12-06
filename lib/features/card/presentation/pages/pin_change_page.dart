@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -37,7 +36,6 @@ class _PinChangeViewState extends State<_PinChangeView> {
   final TextEditingController _currentController = TextEditingController();
   final TextEditingController _newController = TextEditingController();
   final TextEditingController _confirmController = TextEditingController();
-  bool _obscurePins = true;
   String? _errorMessage;
 
   @override
@@ -79,9 +77,6 @@ class _PinChangeViewState extends State<_PinChangeView> {
     final pinTextStyle = AppTextStyles.monoMd.copyWith(
       letterSpacing: AppDimensions.trackingWide,
     );
-    final digitFormatters = <TextInputFormatter>[
-      FilteringTextInputFormatter.digitsOnly,
-    ];
 
     return PopScope(
       canPop: !mustChangePin,
@@ -94,18 +89,7 @@ class _PinChangeViewState extends State<_PinChangeView> {
               AppScreenHeader(
                 key: const ValueKey<String>(CardKeys.pinChangeScreen),
                 title: CardStrings.pinChangeTitle,
-                subtitle: CardStrings.pinChangeSubtitle,
                 onBack: mustChangePin ? null : () => context.pop(),
-                trailing: AppIconButton(
-                  icon: _obscurePins
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined,
-                  tooltip: _obscurePins
-                      ? CardStrings.pinShowTooltip
-                      : CardStrings.pinHideTooltip,
-                  onPressed: () =>
-                      setState(() => _obscurePins = !_obscurePins),
-                ),
               ),
               Expanded(
                 child: SingleChildScrollView(
@@ -137,14 +121,12 @@ class _PinChangeViewState extends State<_PinChangeView> {
                               key: const ValueKey<String>(
                                 CardKeys.pinChangeCurrentInput,
                               ),
+                              type: AppTextFieldType.pin,
                               label: CardStrings.pinChangeCurrentLabel,
-                              hintText: CardStrings.pinChangeHint,
+                              hintText: CardStrings.pinCurrentHint,
                               icon: Icons.lock_outline,
                               controller: _currentController,
-                              obscureText: _obscurePins,
-                              keyboardType: TextInputType.number,
                               maxLength: CardStrings.pinDigitCount,
-                              inputFormatters: digitFormatters,
                               style: pinTextStyle,
                               textInputAction: TextInputAction.next,
                               onChanged: (_) =>
@@ -155,14 +137,11 @@ class _PinChangeViewState extends State<_PinChangeView> {
                               key: const ValueKey<String>(
                                 CardKeys.pinChangeNewInput,
                               ),
+                              type: AppTextFieldType.pin,
                               label: CardStrings.pinChangeNewLabel,
-                              hintText: CardStrings.pinChangeHint,
-                              icon: Icons.pin_outlined,
+                              hintText: CardStrings.pinNewHint,
                               controller: _newController,
-                              obscureText: _obscurePins,
-                              keyboardType: TextInputType.number,
                               maxLength: CardStrings.pinDigitCount,
-                              inputFormatters: digitFormatters,
                               style: pinTextStyle,
                               textInputAction: TextInputAction.next,
                               onChanged: (_) =>
@@ -173,14 +152,12 @@ class _PinChangeViewState extends State<_PinChangeView> {
                               key: const ValueKey<String>(
                                 CardKeys.pinChangeConfirmInput,
                               ),
+                              type: AppTextFieldType.pin,
                               label: CardStrings.pinChangeConfirmLabel,
-                              hintText: CardStrings.pinChangeHint,
+                              hintText: CardStrings.pinConfirmHint,
                               icon: Icons.verified_user_outlined,
                               controller: _confirmController,
-                              obscureText: _obscurePins,
-                              keyboardType: TextInputType.number,
                               maxLength: CardStrings.pinDigitCount,
-                              inputFormatters: digitFormatters,
                               style: pinTextStyle,
                               onChanged: (_) =>
                                   setState(() => _errorMessage = null),

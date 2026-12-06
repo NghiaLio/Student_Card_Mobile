@@ -108,7 +108,7 @@ abstract final class AppTheme {
           horizontal: AppDimensions.spacingLg,
           vertical: AppDimensions.spacingMd,
         ),
-        hintStyle: AppTextStyles.bodyMd.copyWith(
+        hintStyle: AppTextStyles.bodySm.copyWith(
           color: AppColors.onSurfaceVariant,
         ),
         labelStyle: AppTextStyles.bodySm,

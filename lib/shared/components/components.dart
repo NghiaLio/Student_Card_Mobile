@@ -20,5 +20,6 @@ export 'package:student_card_mobile/shared/components/app_shimmer_box.dart';
 export 'package:student_card_mobile/shared/components/app_snack_bar.dart';
 export 'package:student_card_mobile/shared/components/app_tabs.dart';
 export 'package:student_card_mobile/shared/components/app_text_field.dart';
+export 'package:student_card_mobile/shared/components/app_text_field_type.dart';
 export 'package:student_card_mobile/shared/components/must_change_pin_dialog.dart';
 export 'package:student_card_mobile/shared/strings/app_strings.dart';

@@ -54,11 +54,9 @@ class _GpaConfigViewState extends State<_GpaConfigView> {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 AppTextField(
+                  type: AppTextFieldType.decimal,
                   label: StudyStrings.gpaRuleFromLabel,
                   controller: fromCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
                   validator: StudyCubit.validateGpaScoreInput,
                 ),
                 const SizedBox(height: AppDimensions.spacingSm),
@@ -71,11 +69,9 @@ class _GpaConfigViewState extends State<_GpaConfigView> {
                 ),
                 const SizedBox(height: AppDimensions.spacingSm),
                 AppTextField(
+                  type: AppTextFieldType.decimal,
                   label: StudyStrings.gpaRuleScale4Label,
                   controller: scale4Ctrl,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
                   validator: StudyCubit.validateGpaScaleInput,
                 ),
                 CheckboxListTile(

@@ -26,7 +26,6 @@ class _LoginFormState extends State<LoginForm> {
   final TextEditingController _passwordController = TextEditingController(
     text: ApiConfig.useMockApi ? '123456' : '',
   );
-  bool _obscurePassword = true;
 
   @override
   void initState() {
@@ -92,13 +91,15 @@ class _LoginFormState extends State<LoginForm> {
             const SizedBox(height: AppDimensions.spacingLg),
             AppTextField(
               key: const ValueKey<String>(AuthKeys.passwordField),
+              type: AppTextFieldType.password,
               label: AppStrings.loginPasswordLabel,
               controller: _passwordController,
               hintText: AppStrings.loginPasswordHint,
-              icon: Icons.lock_outline,
-              obscureText: _obscurePassword,
+              obscureToggleKey: const ValueKey<String>(
+                AuthKeys.togglePasswordButton,
+              ),
+              obscureToggleTooltip: AppStrings.loginTogglePassword,
               textInputAction: TextInputAction.done,
-              autofillHints: const <String>[AutofillHints.password],
               onSubmitted: (_) => _submit(),
               validator: (value) {
                 if ((value ?? '').length < 6) {
@@ -106,18 +107,6 @@ class _LoginFormState extends State<LoginForm> {
                 }
                 return null;
               },
-              suffix: IconButton(
-                key: const ValueKey<String>(AuthKeys.togglePasswordButton),
-                tooltip: AppStrings.loginTogglePassword,
-                onPressed: _togglePassword,
-                icon: Icon(
-                  _obscurePassword
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined,
-                  size: AppDimensions.iconSize,
-                  color: AppColors.onSurfaceVariant,
-                ),
-              ),
             ),
             const SizedBox(height: AppDimensions.spacingSm),
             Row(
@@ -216,9 +205,5 @@ class _LoginFormState extends State<LoginForm> {
         ),
       ),
     );
-  }
-
-  void _togglePassword() {
-    setState(() => _obscurePassword = !_obscurePassword);
   }
 }

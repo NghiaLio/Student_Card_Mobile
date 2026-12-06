@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:student_card_mobile/core/theme/app_theme.dart';
 import 'package:student_card_mobile/features/study/presentation/pages/study_page.dart';
 import 'package:student_card_mobile/features/study/strings/study_strings.dart';
-import 'package:student_card_mobile/shared/components/components.dart';
 
 void main() {
   Future<void> pumpStudy(WidgetTester tester) async {
@@ -63,10 +62,5 @@ void main() {
     await tester.tap(find.byTooltip(StudyStrings.nextMonthTooltip));
     await tester.pumpAndSettle();
     expect(find.text('Tháng 1, 2027'), findsOneWidget);
-  });
-
-  testWidgets('StudyPage shows bottom navigation', (tester) async {
-    await pumpStudy(tester);
-    expect(find.byType(AppBottomNav), findsOneWidget);
   });
 }

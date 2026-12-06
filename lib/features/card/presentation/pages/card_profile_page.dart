@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -251,7 +250,7 @@ class _ProfileFieldsCard extends StatelessWidget {
   }
 }
 
-class _PinConfirmCard extends StatefulWidget {
+class _PinConfirmCard extends StatelessWidget {
   const _PinConfirmCard({
     required this.pinController,
     required this.errorText,
@@ -261,13 +260,6 @@ class _PinConfirmCard extends StatefulWidget {
   final TextEditingController pinController;
   final String? errorText;
   final ValueChanged<String> onChanged;
-
-  @override
-  State<_PinConfirmCard> createState() => _PinConfirmCardState();
-}
-
-class _PinConfirmCardState extends State<_PinConfirmCard> {
-  bool _obscure = true;
 
   @override
   Widget build(BuildContext context) {
@@ -282,33 +274,14 @@ class _PinConfirmCardState extends State<_PinConfirmCard> {
           const SizedBox(height: AppDimensions.spacingMd),
           AppTextField(
             key: const ValueKey<String>(CardKeys.profilePinInput),
-            hintText: CardStrings.pinChangeHint,
+            type: AppTextFieldType.pin,
+            hintText: CardStrings.pinCurrentHint,
             semanticLabel: CardStrings.photoPinSemanticLabel,
-            controller: widget.pinController,
-            keyboardType: TextInputType.number,
-            obscureText: _obscure,
-            errorText: widget.errorText,
-            style: AppTextStyles.monoMd,
+            controller: pinController,
+            errorText: errorText,
             maxLength: CardStrings.pinDigitCount,
-            inputFormatters: <TextInputFormatter>[
-              FilteringTextInputFormatter.digitsOnly,
-            ],
-            onChanged: widget.onChanged,
-            suffix: IconButton(
-              onPressed: () => setState(() => _obscure = !_obscure),
-              icon: Icon(
-                _obscure
-                    ? Icons.visibility_outlined
-                    : Icons.visibility_off_outlined,
-                size: AppDimensions.iconSize,
-                color: AppColors.onSurfaceVariant,
-              ),
-            ),
-          ),
-          const SizedBox(height: AppDimensions.spacingSm),
-          const Text(
-            CardStrings.profilePinNote,
-            style: AppTextStyles.bodySm,
+            helperText: CardStrings.profilePinNote,
+            onChanged: onChanged,
           ),
         ],
       ),

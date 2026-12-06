@@ -44,7 +44,6 @@ class _CardPhotoViewState extends State<_CardPhotoView> {
   Uint8List? _draftPhotoBytes;
   double? _draftSizeKb;
   String? _pinError;
-  bool _obscurePin = true;
 
   @override
   void dispose() {
@@ -214,10 +213,7 @@ class _CardPhotoViewState extends State<_CardPhotoView> {
                     const SizedBox(height: AppDimensions.spacingXl),
                     CardPhotoPinCard(
                       controller: _pinController,
-                      obscure: _obscurePin,
                       errorText: _pinError,
-                      onToggleObscure: () =>
-                          setState(() => _obscurePin = !_obscurePin),
                       onChanged: (_) => setState(() => _pinError = null),
                     ),
                   ],

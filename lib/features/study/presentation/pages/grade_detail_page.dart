@@ -67,9 +67,9 @@ class _GradeDetailViewState extends State<_GradeDetailView> {
         content: Form(
           key: formKey,
           child: AppTextField(
+            type: AppTextFieldType.decimal,
             label: StudyStrings.componentScoreInputLabel,
             controller: controller,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
             validator: StudyCubit.validateScoreInput,
           ),
         ),

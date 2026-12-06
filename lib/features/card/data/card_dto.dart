@@ -30,17 +30,24 @@ class CardDto {
     final lockMins =
         JsonValueParser.asInt(json['pin_locked_minutes']) ??
         (retrySec != null && retrySec > 0 ? (retrySec / 60).ceil() : null);
+    final studentId = JsonValueParser.asString(
+      profile['student_code'] ??
+          profile['student_id'] ??
+          json['student_id'],
+    );
+    final studentCode = JsonValueParser.asString(profile['student_code']);
 
     return CardDto(
       cardId: JsonValueParser.asString(json['card_id'] ?? json['id']),
-      studentName: JsonValueParser.asString(
-        profile['full_name'] ?? profile['student_name'] ?? json['student_name'],
+      studentName: JsonValueParser.resolveName(
+        <Object?>[
+          profile['full_name'],
+          profile['student_name'],
+          json['student_name'],
+        ],
+        forbidden: <String>{studentId, studentCode},
       ),
-      studentId: JsonValueParser.asString(
-        profile['student_code'] ??
-            profile['student_id'] ??
-            json['student_id'],
-      ),
+      studentId: studentId,
       email: JsonValueParser.asString(profile['email']),
       className: JsonValueParser.asString(profile['class_name']),
       major: JsonValueParser.asString(profile['major']),

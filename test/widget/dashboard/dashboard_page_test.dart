@@ -42,15 +42,6 @@ void main() {
     expect(find.text(DashboardStrings.campusScholarshipTitle), findsOneWidget);
   });
 
-  testWidgets('DashboardPage renders bottom navigation', (tester) async {
-    await pumpDashboard(tester);
-    expect(find.byType(AppBottomNav), findsOneWidget);
-    expect(find.text(DashboardStrings.navHome), findsOneWidget);
-    expect(find.text(DashboardStrings.navCard), findsOneWidget);
-    expect(find.text(DashboardStrings.navStudy), findsOneWidget);
-    expect(find.text(DashboardStrings.navWallet), findsOneWidget);
-  });
-
   testWidgets('DashboardPage logout button confirms and returns to login', (
     tester,
   ) async {

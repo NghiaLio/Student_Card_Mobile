@@ -104,6 +104,43 @@ void main() {
     expect(find.text('sv01@school.edu.vn'), findsOneWidget);
   });
 
+  testWidgets('AppTextField password preset toggles obscure internally', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrap(
+        const AppTextField(
+          type: AppTextFieldType.password,
+          label: 'Mật khẩu',
+          isRequired: true,
+        ),
+      ),
+    );
+    expect(find.text(' *'), findsOneWidget);
+    expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.visibility_outlined));
+    await tester.pump();
+    expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
+  });
+
+  testWidgets('AppTextField clear button clears controller text', (
+    tester,
+  ) async {
+    final ctrl = TextEditingController(text: 'SV20260001');
+    addTearDown(ctrl.dispose);
+
+    await tester.pumpWidget(
+      wrap(AppTextField(controller: ctrl, showClearButton: true)),
+    );
+    expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pump();
+    expect(ctrl.text, isEmpty);
+    expect(find.byIcon(Icons.close_rounded), findsNothing);
+  });
+
   testWidgets('AppSegmentedTab switches selection', (tester) async {
     var index = 0;
     await tester.pumpWidget(

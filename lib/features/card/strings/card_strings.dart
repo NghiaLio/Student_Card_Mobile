@@ -75,14 +75,16 @@ abstract final class CardStrings {
       'Thẻ đang sử dụng mã PIN mặc định lần đầu. Vui lòng đổi mã PIN 6 số trước khi xác thực hoặc thanh toán.';
   static const String pinGoChangeAction = 'Đổi PIN ngay';
 
-  static const String pinChangeTitle = 'Đổi mã PIN 6 số';
+  static const String pinChangeTitle = 'Đổi mã PIN';
   static const String pinChangeSubtitle = 'Bắt buộc đổi PIN mặc định lần đầu';
   static const String pinChangeNotice =
       'Bạn cần đổi mã PIN mặc định lần đầu trước khi thực hiện thanh toán bằng thẻ.';
   static const String pinChangeCurrentLabel = 'Mã PIN hiện tại (6 số)';
   static const String pinChangeNewLabel = 'Mã PIN mới (6 số)';
   static const String pinChangeConfirmLabel = 'Xác nhận mã PIN mới';
-  static const String pinChangeHint = '••••••';
+  static const String pinCurrentHint = 'Mã pin hiện tại';
+  static const String pinNewHint = 'Mã pin mới';
+  static const String pinConfirmHint = 'Xác nhận mã pin mới';
   static const String pinChangeRules =
       'Quy tắc: Đúng 6 chữ số (0–9), không trùng PIN cũ và không dùng PIN yếu (000000, 111111, 123456, 654321).';
   static const String pinChangeSubmit = 'Lưu mã PIN mới';

@@ -24,13 +24,26 @@ class AuthLoginResponseDto {
     final student = json['student'] is Map
         ? Map<String, dynamic>.from(json['student'] as Map)
         : json;
+    final studentId = JsonValueParser.asString(
+      student['id'] ?? json['student_id'] ?? user['student_id'],
+    );
+    final studentCode = JsonValueParser.asNullableString(
+      student['student_code'] ?? json['student_code'],
+    );
+    final studentName = JsonValueParser.resolveName(
+      <Object?>[
+        user['full_name'],
+        user['student_name'],
+        student['full_name'],
+        student['student_name'],
+      ],
+      forbidden: <String>{studentId, studentCode ?? ''},
+    );
 
     return AuthLoginResponseDto(
       accessToken: JsonValueParser.asString(json['access_token']),
       refreshToken: JsonValueParser.asString(json['refresh_token']),
-      studentId: JsonValueParser.asString(
-        student['id'] ?? json['student_id'] ?? user['student_id'],
-      ),
+      studentId: studentId,
       cardId: JsonValueParser.asString(
         student['primary_card_id'] ?? json['card_id'] ?? user['card_id'],
       ),
@@ -42,15 +55,8 @@ class AuthLoginResponseDto {
               student['must_change_pin'] ??
               json['must_change_default_pin']) ==
           true,
-      studentCode: JsonValueParser.asNullableString(
-        student['student_code'] ?? json['student_code'],
-      ),
-      studentName: JsonValueParser.asNullableString(
-        user['full_name'] ??
-            user['student_name'] ??
-            student['full_name'] ??
-            student['student_name'],
-      ),
+      studentCode: studentCode,
+      studentName: studentName.isEmpty ? null : studentName,
       email: JsonValueParser.asNullableString(user['email']),
       className: JsonValueParser.asNullableString(student['class_name']),
       major: JsonValueParser.asNullableString(student['major']),

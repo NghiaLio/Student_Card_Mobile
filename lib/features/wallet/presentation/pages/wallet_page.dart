@@ -18,22 +18,18 @@ import 'package:student_card_mobile/routes/app_routes.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
 
 class WalletPage extends StatelessWidget {
-  const WalletPage({this.showBottomNav = true, super.key});
-
-  final bool showBottomNav;
+  const WalletPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocScope<WalletCubit>(
-      child: _WalletView(showBottomNav: showBottomNav),
+    return const BlocScope<WalletCubit>(
+      child: _WalletView(),
     );
   }
 }
 
 class _WalletView extends StatefulWidget {
-  const _WalletView({required this.showBottomNav});
-
-  final bool showBottomNav;
+  const _WalletView();
 
   @override
   State<_WalletView> createState() => _WalletViewState();
@@ -203,41 +199,6 @@ class _WalletViewState extends State<_WalletView> {
           ),
         ],
       ),
-      bottomNavigationBar: widget.showBottomNav
-          ? AppBottomNav(
-              currentIndex: 3,
-              items: const <AppBottomNavItem>[
-                AppBottomNavItem(
-                  label: WalletStrings.navHome,
-                  icon: Icons.home,
-                ),
-                AppBottomNavItem(
-                  label: WalletStrings.navCard,
-                  icon: Icons.credit_card,
-                ),
-                AppBottomNavItem(
-                  label: WalletStrings.navStudy,
-                  icon: Icons.calendar_today,
-                ),
-                AppBottomNavItem(
-                  label: WalletStrings.navWallet,
-                  icon: Icons.account_balance_wallet,
-                ),
-              ],
-              onDestinationSelected: (index) {
-                switch (index) {
-                  case 0:
-                    context.go(AppRoutes.dashboard);
-                  case 1:
-                    context.go(AppRoutes.card);
-                  case 2:
-                    context.go(AppRoutes.study);
-                  default:
-                    break;
-                }
-              },
-            )
-          : null,
     );
   }
 }

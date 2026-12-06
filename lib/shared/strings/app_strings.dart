@@ -45,4 +45,6 @@ abstract final class AppStrings {
       'Tài khoản/thẻ của bạn đang sử dụng mã PIN mặc định (9A0D). '
       'Vui lòng đổi mã PIN 6 số ngay để tiếp tục sử dụng các tính năng khác.';
   static const String mustChangePinDialogConfirm = 'Đổi mã PIN ngay';
+
+  static const String systemError = 'Lỗi hệ thống';
 }

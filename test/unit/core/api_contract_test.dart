@@ -1,7 +1,12 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:student_card_mobile/core/config/api_config.dart';
 import 'package:student_card_mobile/core/error/api_exception.dart';
+import 'package:student_card_mobile/core/network/api_client.dart';
 import 'package:student_card_mobile/core/network/api_endpoints.dart';
 import 'package:student_card_mobile/core/network/session_store.dart';
 import 'package:student_card_mobile/core/storage/in_memory_app_cache_storage.dart';
@@ -20,6 +25,7 @@ import 'package:student_card_mobile/features/study/presentation/cubit/grade_cour
 import 'package:student_card_mobile/features/study/presentation/cubit/schedule_item.dart';
 import 'package:student_card_mobile/features/wallet/data/wallet_tx_dto.dart';
 import 'package:student_card_mobile/features/wallet/presentation/cubit/payment_receipt.dart';
+import 'package:student_card_mobile/shared/strings/app_strings.dart';
 
 void main() {
   test('ApiConfig base URL has no /api/v1 suffix', () {
@@ -270,4 +276,77 @@ void main() {
     expect(point.label, 'HK1-25');
     expect(point.gpa, 3.61);
   });
+
+  test('CardDto rejects id-like values in student name fields', () {
+    final leaked = CardDto.fromJson(<String, dynamic>{
+      'card_id': 'card-1',
+      'student_id': 'st-uuid',
+      'profile': <String, dynamic>{
+        'student_code': 'SV20260001',
+        'student_name': 'SV20260001',
+      },
+    });
+    expect(leaked.studentName, isEmpty);
+    expect(leaked.studentId, 'SV20260001');
+
+    final good = CardDto.fromJson(<String, dynamic>{
+      'card_id': 'card-1',
+      'profile': <String, dynamic>{
+        'student_code': 'SV20260001',
+        'student_name': 'SV20260001',
+        'full_name': 'Nguyễn Văn A',
+      },
+    });
+    expect(good.studentName, 'Nguyễn Văn A');
+  });
+
+  test('AuthLoginResponseDto rejects id-like student name', () {
+    final dto = AuthLoginResponseDto.fromJson(<String, dynamic>{
+      'access_token': 'a',
+      'refresh_token': 'r',
+      'student': <String, dynamic>{
+        'id': 'st-uuid',
+        'student_code': 'SV20260001',
+        'student_name': 'st-uuid',
+      },
+    });
+    expect(dto.studentName, isNull);
+    expect(dto.studentCode, 'SV20260001');
+  });
+
+  test('ApiClient maps 500 responses to system error message', () async {
+    final dio = Dio(BaseOptions(baseUrl: 'http://localhost'))
+      ..httpClientAdapter = _ServerErrorAdapter();
+    final client = ApiClient(sessionStore: SessionStore(), dio: dio);
+    await expectLater(
+      client.getMap('/boom'),
+      throwsA(
+        isA<ApiException>().having(
+          (error) => error.message,
+          'message',
+          AppStrings.systemError,
+        ),
+      ),
+    );
+  });
+}
+
+class _ServerErrorAdapter implements HttpClientAdapter {
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    return ResponseBody.fromString(
+      jsonEncode(<String, dynamic>{'error': 'Internal Server Error'}),
+      500,
+      headers: <String, List<String>>{
+        Headers.contentTypeHeader: <String>[Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
 }

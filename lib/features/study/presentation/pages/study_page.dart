@@ -21,22 +21,18 @@ import 'package:student_card_mobile/routes/app_routes.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
 
 class StudyPage extends StatelessWidget {
-  const StudyPage({this.showBottomNav = true, super.key});
-
-  final bool showBottomNav;
+  const StudyPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocScope<StudyCubit>(
-      child: _StudyView(showBottomNav: showBottomNav),
+    return const BlocScope<StudyCubit>(
+      child: _StudyView(),
     );
   }
 }
 
 class _StudyView extends StatefulWidget {
-  const _StudyView({required this.showBottomNav});
-
-  final bool showBottomNav;
+  const _StudyView();
 
   @override
   State<_StudyView> createState() => _StudyViewState();
@@ -94,38 +90,6 @@ class _StudyViewState extends State<_StudyView> {
           ),
         ],
       ),
-      bottomNavigationBar: widget.showBottomNav
-          ? AppBottomNav(
-              currentIndex: 2,
-              items: const <AppBottomNavItem>[
-                AppBottomNavItem(label: StudyStrings.navHome, icon: Icons.home),
-                AppBottomNavItem(
-                  label: StudyStrings.navCard,
-                  icon: Icons.credit_card,
-                ),
-                AppBottomNavItem(
-                  label: StudyStrings.navStudy,
-                  icon: Icons.calendar_today,
-                ),
-                AppBottomNavItem(
-                  label: StudyStrings.navWallet,
-                  icon: Icons.account_balance_wallet,
-                ),
-              ],
-              onDestinationSelected: (index) {
-                switch (index) {
-                  case 0:
-                    context.go(AppRoutes.dashboard);
-                  case 1:
-                    context.go(AppRoutes.card);
-                  case 3:
-                    context.go(AppRoutes.wallet);
-                  default:
-                    break;
-                }
-              },
-            )
-          : null,
     );
   }
 

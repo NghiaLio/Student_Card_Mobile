@@ -7,7 +7,6 @@ import 'package:student_card_mobile/core/theme/app_theme.dart';
 import 'package:student_card_mobile/features/card/presentation/pages/card_page.dart';
 import 'package:student_card_mobile/features/card/presentation/widgets/card_code_dialog.dart';
 import 'package:student_card_mobile/features/card/strings/card_strings.dart';
-import 'package:student_card_mobile/shared/components/components.dart';
 
 void main() {
   Future<void> pumpCard(WidgetTester tester) async {
@@ -57,12 +56,5 @@ void main() {
     await tester.tap(find.text(CardStrings.close));
     await tester.pumpAndSettle();
     expect(find.byType(CardCodeDialog), findsNothing);
-  });
-
-  testWidgets('CardPage shows bottom navigation with card active', (
-    tester,
-  ) async {
-    await pumpCard(tester);
-    expect(find.byType(AppBottomNav), findsOneWidget);
   });
 }
