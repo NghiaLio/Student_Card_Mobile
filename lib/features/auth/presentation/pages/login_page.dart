@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:student_card_mobile/core/theme/app_colors.dart';
@@ -43,8 +44,17 @@ class LoginPage extends StatelessWidget {
                                 const LoginHeader(),
                                 const SizedBox(height: AppDimensions.spacingXl),
                                 LoginForm(
-                                  onSuccess: () =>
-                                      context.go(AppRoutes.dashboard),
+                                  onSuccess: () {
+                                    final mustChangePin = context
+                                        .read<AuthCubit>()
+                                        .state
+                                        .mustChangePin;
+                                    context.go(
+                                      mustChangePin
+                                          ? AppRoutes.pinChange
+                                          : AppRoutes.dashboard,
+                                    );
+                                  },
                                 ),
                                 const SizedBox(height: AppDimensions.spacingXl),
                                 const LoginFooter(),

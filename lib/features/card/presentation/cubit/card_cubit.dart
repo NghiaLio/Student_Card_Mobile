@@ -1,5 +1,6 @@
 import 'package:bloc/bloc.dart';
 
+import 'package:student_card_mobile/features/card/data/card_dto.dart';
 import 'package:student_card_mobile/features/card/presentation/cubit/card_state.dart';
 
 export 'package:student_card_mobile/features/card/presentation/cubit/card_state.dart';
@@ -7,16 +8,98 @@ export 'package:student_card_mobile/features/card/presentation/cubit/card_state.
 class CardCubit extends Cubit<CardState> {
   CardCubit() : super(const CardState());
 
+  void applyFromDto(CardDto dto) {
+    emit(
+      state.copyWith(
+        cardId: dto.cardId.isNotEmpty ? dto.cardId : state.cardId,
+        studentName:
+            dto.studentName.isNotEmpty ? dto.studentName : state.studentName,
+        studentId: dto.studentId.isNotEmpty ? dto.studentId : state.studentId,
+        email: dto.email.isNotEmpty ? dto.email : state.email,
+        className: dto.className.isNotEmpty ? dto.className : state.className,
+        major: dto.major.isNotEmpty ? dto.major : state.major,
+        cohort: dto.cohort.isNotEmpty ? dto.cohort : state.cohort,
+        serial: dto.serial.isNotEmpty ? dto.serial : state.serial,
+        photoBase64: dto.photoBase64,
+        hasPhoto: dto.hasPhoto,
+        photoSizeKb: dto.photoSizeKb,
+        remainingPinAttempts: dto.remainingPinAttempts,
+        txCounter: dto.txCounter,
+        mustChangePin: dto.mustChangePin,
+        pinLockMinutes: dto.pinLockMinutes,
+        clearPinLock: dto.pinLockMinutes == null,
+      ),
+    );
+  }
+
+  void markMustChangePin({bool value = true, String? errorCode}) {
+    emit(
+      state.copyWith(
+        mustChangePin: value,
+        lastPinErrorCode: errorCode,
+        clearPinErrorCode: errorCode == null,
+      ),
+    );
+  }
+
+  void handlePinErrorCode(
+    String errorCode, {
+    int? remainingAttempts,
+    int? lockMinutes,
+  }) {
+    if (errorCode == '9A0D' || errorCode == 'MUST_CHANGE_PIN') {
+      emit(
+        state.copyWith(
+          mustChangePin: true,
+          lastPinErrorCode: '9A0D',
+        ),
+      );
+      return;
+    }
+    final nextAttempts = remainingAttempts ?? state.remainingPinAttempts;
+    final resolvedLock =
+        lockMinutes ??
+        (nextAttempts == 3 ? 15 : (nextAttempts == 6 ? 5 : null));
+    emit(
+      state.copyWith(
+        remainingPinAttempts: nextAttempts,
+        pinLockMinutes: resolvedLock,
+        clearPinLock: resolvedLock == null,
+        lastPinErrorCode: errorCode,
+      ),
+    );
+  }
+
   bool verifyPin(String pin) {
+    if (state.mustChangePin) {
+      emit(state.copyWith(lastPinErrorCode: '9A0D'));
+      return false;
+    }
     if (state.remainingPinAttempts <= 0) {
       return false;
     }
     if (pin == state.currentPin) {
-      emit(state.copyWith(remainingPinAttempts: 9));
+      emit(
+        state.copyWith(
+          remainingPinAttempts: 9,
+          clearPinLock: true,
+          clearPinErrorCode: true,
+        ),
+      );
       return true;
     }
     final nextAttempts = (state.remainingPinAttempts - 1).clamp(0, 9);
-    emit(state.copyWith(remainingPinAttempts: nextAttempts));
+    final lockMinutes = nextAttempts == 6
+        ? 5
+        : (nextAttempts == 3 ? 15 : null);
+    emit(
+      state.copyWith(
+        remainingPinAttempts: nextAttempts,
+        pinLockMinutes: lockMinutes,
+        clearPinLock: lockMinutes == null,
+        lastPinErrorCode: 'INVALID_PIN',
+      ),
+    );
     return false;
   }
 
@@ -42,7 +125,15 @@ class CardCubit extends Cubit<CardState> {
     if (newPin != confirmPin) {
       return 'Xác nhận mã PIN mới không khớp.';
     }
-    emit(state.copyWith(currentPin: newPin, remainingPinAttempts: 9));
+    emit(
+      state.copyWith(
+        currentPin: newPin,
+        remainingPinAttempts: 9,
+        mustChangePin: false,
+        clearPinLock: true,
+        clearPinErrorCode: true,
+      ),
+    );
     return null;
   }
 
@@ -76,6 +167,7 @@ class CardCubit extends Cubit<CardState> {
 
   String? updatePhoto({
     required String pin,
+    String? photoBase64,
     String? photoPath,
     double? sizeKb,
   }) {
@@ -84,6 +176,7 @@ class CardCubit extends Cubit<CardState> {
     }
     emit(
       state.copyWith(
+        photoBase64: photoBase64 ?? state.photoBase64,
         photoPath: photoPath ?? state.photoPath,
         photoSizeKb: sizeKb ?? state.photoSizeKb,
         hasPhoto: true,
@@ -98,6 +191,7 @@ class CardCubit extends Cubit<CardState> {
     }
     emit(
       state.copyWith(
+        clearPhotoBase64: true,
         clearPhotoPath: true,
         photoSizeKb: 0,
         hasPhoto: false,

@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
+import 'package:student_card_mobile/core/utils/base64_image_helper.dart';
 import 'package:student_card_mobile/di/bloc_scope.dart';
 import 'package:student_card_mobile/features/card/presentation/cubit/card_cubit.dart';
 import 'package:student_card_mobile/features/card/strings/card_strings.dart';
@@ -72,6 +73,7 @@ class StudentPhysicalCard extends StatelessWidget {
                             _CardPhotoBox(
                               hasPhoto: state.hasPhoto,
                               photoPath: state.photoPath,
+                              photoBase64: state.photoBase64,
                             ),
                             const SizedBox(width: AppDimensions.spacingMd),
                             Expanded(
@@ -168,15 +170,22 @@ class StudentPhysicalCard extends StatelessWidget {
 }
 
 class _CardPhotoBox extends StatelessWidget {
-  const _CardPhotoBox({required this.hasPhoto, required this.photoPath});
+  const _CardPhotoBox({
+    required this.hasPhoto,
+    required this.photoPath,
+    this.photoBase64,
+  });
 
   final bool hasPhoto;
   final String? photoPath;
+  final String? photoBase64;
 
   @override
   Widget build(BuildContext context) {
+    final memoryBytes = hasPhoto ? Base64ImageHelper.tryDecode(photoBase64) : null;
     final file = photoPath != null ? File(photoPath!) : null;
-    final hasFile = hasPhoto && file != null && file.existsSync();
+    final hasFile =
+        memoryBytes == null && hasPhoto && file != null && file.existsSync();
 
     return Container(
       width: AppDimensions.cardPhotoWidth,
@@ -189,13 +198,15 @@ class _CardPhotoBox extends StatelessWidget {
           color: AppColors.outline.withValues(alpha: 0.4),
         ),
       ),
-      child: hasFile
-          ? Image.file(file, fit: BoxFit.cover)
-          : Icon(
-              hasPhoto ? Icons.person : Icons.no_photography_outlined,
-              size: AppDimensions.iconSizeLg,
-              color: AppColors.onSurfaceVariant,
-            ),
+      child: memoryBytes != null
+          ? Image.memory(memoryBytes, fit: BoxFit.cover)
+          : (hasFile
+              ? Image.file(file, fit: BoxFit.cover)
+              : Icon(
+                  hasPhoto ? Icons.person : Icons.no_photography_outlined,
+                  size: AppDimensions.iconSizeLg,
+                  color: AppColors.onSurfaceVariant,
+                )),
     );
   }
 }

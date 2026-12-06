@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:student_card_mobile/core/network/session_store.dart';
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
 import 'package:student_card_mobile/di/bloc_scope.dart';
+import 'package:student_card_mobile/di/service_locator.dart';
 import 'package:student_card_mobile/features/card/analytics/card_keys.dart';
 import 'package:student_card_mobile/features/card/presentation/cubit/card_cubit.dart';
 import 'package:student_card_mobile/features/card/strings/card_strings.dart';
+import 'package:student_card_mobile/routes/app_routes.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
 
 class PinChangePage extends StatelessWidget {
@@ -55,8 +58,15 @@ class _PinChangeViewState extends State<_PinChangeView> {
       setState(() => _errorMessage = error);
       return;
     }
+    if (sl.isRegistered<SessionStore>()) {
+      sl<SessionStore>().mustChangePin = false;
+    }
     showAppSnackBar(context, 'Đổi mã PIN 6 số thành công', isSuccess: true);
-    context.pop();
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(AppRoutes.dashboard);
+    }
   }
 
   @override

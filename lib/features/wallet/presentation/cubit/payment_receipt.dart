@@ -10,6 +10,20 @@ class PaymentReceipt extends Equatable {
     required this.timeLabel,
   });
 
+  factory PaymentReceipt.fromJson(Map<String, dynamic> json) {
+    final posCode = (json['pos_code'] ?? '').toString();
+    final merchantName = (json['merchant_name'] ?? '').toString();
+    final line = (json['merchant_line'] ?? '$posCode · $merchantName').toString();
+    return PaymentReceipt(
+      orderId: (json['order_id'] ?? '').toString(),
+      merchantLine: line,
+      amount: (json['amount'] as num?)?.toInt() ?? 0,
+      balanceAfter: (json['balance_after'] as num?)?.toInt() ?? 0,
+      txCounter: (json['tx_counter'] as num?)?.toInt() ?? 0,
+      timeLabel: (json['time_label'] ?? json['paid_at'] ?? '').toString(),
+    );
+  }
+
   final String orderId;
   final String merchantLine;
   final int amount;

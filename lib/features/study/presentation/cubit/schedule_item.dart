@@ -18,6 +18,25 @@ class ScheduleItem extends Equatable {
     this.periodBadge,
   });
 
+  factory ScheduleItem.fromJson(Map<String, dynamic> json) {
+    return ScheduleItem(
+      id: (json['id'] ?? '').toString(),
+      date: DateTime.tryParse((json['date'] ?? '').toString()) ?? DateTime.now(),
+      startTime: (json['start_time'] ?? '').toString(),
+      endTime: (json['end_time'] ?? '').toString(),
+      subjectName: (json['subject_name'] ?? '').toString(),
+      courseCode: (json['course_code'] ?? '').toString(),
+      classGroup: (json['class_group'] ?? '').toString(),
+      room: (json['room'] ?? '').toString(),
+      extraInfo: (json['extra_info'] ?? '').toString(),
+      isExam: json['is_exam'] == true,
+      credits: (json['credits'] as num?)?.toInt() ?? 3,
+      repeatWeekly: json['repeat_weekly'] == true,
+      highlight: json['highlight'] == true,
+      periodBadge: json['period_badge']?.toString(),
+    );
+  }
+
   final String id;
   final DateTime date;
   final String startTime;

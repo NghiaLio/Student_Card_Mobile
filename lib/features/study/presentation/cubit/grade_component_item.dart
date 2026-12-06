@@ -7,6 +7,14 @@ class GradeComponentItem extends Equatable {
     required this.score,
   });
 
+  factory GradeComponentItem.fromJson(Map<String, dynamic> json) {
+    return GradeComponentItem(
+      name: (json['name'] ?? '').toString(),
+      weightPercent: (json['weight_percent'] as num?)?.toInt() ?? 0,
+      score: (json['score'] as num?)?.toDouble() ?? 0,
+    );
+  }
+
   final String name;
   final int weightPercent;
   final double score;

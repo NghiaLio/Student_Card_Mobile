@@ -8,6 +8,15 @@ class GpaRuleItem extends Equatable {
     required this.pass,
   });
 
+  factory GpaRuleItem.fromJson(Map<String, dynamic> json) {
+    return GpaRuleItem(
+      minScore: (json['min_score'] as num?)?.toDouble() ?? 0,
+      letter: (json['letter'] ?? '').toString(),
+      scale4: (json['scale_4'] as num?)?.toDouble() ?? 0,
+      pass: json['pass'] == true,
+    );
+  }
+
   final double minScore;
   final String letter;
   final double scale4;

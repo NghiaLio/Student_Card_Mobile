@@ -11,6 +11,7 @@ class DashboardState extends Equatable {
     this.email = 'a@school.edu.vn',
     this.hasPhoto = true,
     this.photoPath,
+    this.photoBase64,
     this.balance = 475000,
     this.hideBalance = false,
     this.txCounterLabel = DashboardStrings.chipCounterValue,
@@ -30,6 +31,7 @@ class DashboardState extends Equatable {
   final String email;
   final bool hasPhoto;
   final String? photoPath;
+  final String? photoBase64;
   final int balance;
   final bool hideBalance;
   final String txCounterLabel;
@@ -56,6 +58,7 @@ class DashboardState extends Equatable {
     email,
     hasPhoto,
     photoPath,
+    photoBase64,
     balance,
     hideBalance,
     txCounterLabel,

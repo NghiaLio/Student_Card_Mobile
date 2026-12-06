@@ -17,6 +17,32 @@ class GradeCourseItem extends Equatable {
     this.source = StudyGradeDetailData.sourceValue,
   });
 
+  factory GradeCourseItem.fromJson(Map<String, dynamic> json) {
+    final rawComponents = json['components'];
+    final components = rawComponents is List
+        ? rawComponents
+              .whereType<Map<dynamic, dynamic>>()
+              .map(
+                (item) => GradeComponentItem.fromJson(
+                  Map<String, dynamic>.from(item),
+                ),
+              )
+              .toList()
+        : const <GradeComponentItem>[];
+    return GradeCourseItem(
+      id: (json['id'] ?? '').toString(),
+      code: (json['code'] ?? '').toString(),
+      name: (json['name'] ?? '').toString(),
+      credits: (json['credits'] as num?)?.toInt() ?? 0,
+      score10: (json['score_10'] as num?)?.toDouble() ?? 0,
+      score4: (json['score_4'] as num?)?.toDouble() ?? 0,
+      letter: (json['letter'] ?? '').toString(),
+      includeInGpa: json['include_in_gpa'] != false,
+      components: components,
+      source: (json['source'] ?? StudyGradeDetailData.sourceValue).toString(),
+    );
+  }
+
   final String id;
   final String code;
   final String name;

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -37,6 +39,7 @@ class _CardPhotoViewState extends State<_CardPhotoView> {
   final TextEditingController _pinController = TextEditingController();
   final ImagePicker _picker = ImagePicker();
   String? _draftPhotoPath;
+  String? _draftPhotoBase64;
   double? _draftSizeKb;
   String? _pinError;
   bool _obscurePin = true;
@@ -93,10 +96,11 @@ class _CardPhotoViewState extends State<_CardPhotoView> {
         imageQuality: 75,
       );
       if (picked == null || !mounted) return;
-      final bytes = await picked.length();
-      final sizeKb = (bytes / 1024).clamp(1.0, 14.9);
+      final bytes = await picked.readAsBytes();
+      final sizeKb = (bytes.length / 1024).clamp(1.0, 14.9);
       setState(() {
         _draftPhotoPath = picked.path;
+        _draftPhotoBase64 = base64Encode(bytes);
         _draftSizeKb = sizeKb;
       });
     } on Object {
@@ -143,6 +147,7 @@ class _CardPhotoViewState extends State<_CardPhotoView> {
     }
     final error = context.read<CardCubit>().updatePhoto(
       pin: pin,
+      photoBase64: _draftPhotoBase64,
       photoPath: _draftPhotoPath,
       sizeKb: _draftSizeKb,
     );
@@ -162,6 +167,7 @@ class _CardPhotoViewState extends State<_CardPhotoView> {
   Widget build(BuildContext context) {
     final cardState = context.watch<CardCubit>().state;
     final effectivePath = _draftPhotoPath ?? cardState.photoPath;
+    final effectiveBase64 = _draftPhotoBase64 ?? cardState.photoBase64;
     final effectiveSizeLabel = _draftSizeKb != null
         ? '${_draftSizeKb!.toStringAsFixed(1)} KB / 15 KB'
         : cardState.photoSizeLabel;
@@ -189,7 +195,11 @@ class _CardPhotoViewState extends State<_CardPhotoView> {
                   children: <Widget>[
                     CardPhotoPreviewCard(
                       photoPath: effectivePath,
-                      hasPhoto: cardState.hasPhoto || _draftPhotoPath != null,
+                      photoBase64: effectiveBase64,
+                      hasPhoto:
+                          cardState.hasPhoto ||
+                          _draftPhotoPath != null ||
+                          _draftPhotoBase64 != null,
                       sizeLabel: effectiveSizeLabel,
                       onPick: _onPick,
                     ),

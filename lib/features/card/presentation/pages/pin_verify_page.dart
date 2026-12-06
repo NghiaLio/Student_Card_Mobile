@@ -14,6 +14,7 @@ import 'package:student_card_mobile/features/card/presentation/cubit/card_cubit.
 import 'package:student_card_mobile/features/card/presentation/widgets/pin_dots.dart';
 import 'package:student_card_mobile/features/card/presentation/widgets/pin_keypad.dart';
 import 'package:student_card_mobile/features/card/strings/card_strings.dart';
+import 'package:student_card_mobile/routes/app_routes.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
 
 class PinVerifyPage extends StatelessWidget {
@@ -34,6 +35,26 @@ class PinVerifyPage extends StatelessWidget {
         transactionSummary: transactionSummary,
       ),
     );
+  }
+
+  String _resolveErrorTitle({
+    required int attempts,
+    required int? lockMinutes,
+    required bool mustChangePin,
+  }) {
+    if (mustChangePin) {
+      return CardStrings.pinMustChange9A0DTitle;
+    }
+    if (attempts <= 0) {
+      return 'Thẻ đã bị khóa cứng do nhập sai PIN 9 lần';
+    }
+    if (lockMinutes == 15 || attempts == 3) {
+      return 'Tạm khóa PIN 15 phút (đợt 2) · Còn 3 lần thử cuối';
+    }
+    if (lockMinutes == 5 || attempts == 6) {
+      return 'Tạm khóa PIN 5 phút (đợt 1) · Còn 6 lần thử';
+    }
+    return 'Mã PIN không đúng, còn $attempts lần thử';
   }
 }
 
@@ -123,9 +144,13 @@ class _PinVerifyViewState extends State<_PinVerifyView>
     final summaryText =
         widget.transactionSummary ?? CardStrings.pinVerifyTransaction;
     final attempts = cardState.remainingPinAttempts;
-    final errorTitle = attempts <= 0
-        ? 'Thẻ tạm khóa do nhập sai PIN 9 lần'
-        : 'Mã PIN không đúng, còn $attempts lần thử';
+    final mustChangePin =
+        cardState.mustChangePin || cardState.lastPinErrorCode == '9A0D';
+    final errorTitle = _resolveErrorTitle(
+      attempts: attempts,
+      lockMinutes: cardState.pinLockMinutes,
+      mustChangePin: mustChangePin,
+    );
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -191,7 +216,21 @@ class _PinVerifyViewState extends State<_PinVerifyView>
                       color: AppColors.onSurfaceVariant,
                     ),
                   ),
-                  if (_showError) ...<Widget>[
+                  if (mustChangePin) ...<Widget>[
+                    AppNoticeBanner(
+                      icon: Icons.lock_reset,
+                      title: CardStrings.pinMustChange9A0DTitle,
+                      message: CardStrings.pinMustChange9A0DBody,
+                    ),
+                    const SizedBox(height: AppDimensions.spacingMd),
+                    AppButton(
+                      label: CardStrings.pinGoChangeAction,
+                      expanded: true,
+                      onPressed: () => context.push(AppRoutes.pinChange),
+                    ),
+                    const SizedBox(height: AppDimensions.spacingLg),
+                  ],
+                  if (_showError && !mustChangePin) ...<Widget>[
                     const SizedBox(height: AppDimensions.spacingLg),
                     AppNoticeBanner(
                       icon: Icons.warning,
@@ -231,5 +270,25 @@ class _PinVerifyViewState extends State<_PinVerifyView>
         ],
       ),
     );
+  }
+
+  String _resolveErrorTitle({
+    required int attempts,
+    required int? lockMinutes,
+    required bool mustChangePin,
+  }) {
+    if (mustChangePin) {
+      return CardStrings.pinMustChange9A0DTitle;
+    }
+    if (attempts <= 0) {
+      return 'Thẻ đã bị khóa cứng do nhập sai PIN 9 lần';
+    }
+    if (lockMinutes == 15 || attempts == 3) {
+      return 'Tạm khóa PIN 15 phút (đợt 2) · Còn 3 lần thử cuối';
+    }
+    if (lockMinutes == 5 || attempts == 6) {
+      return 'Tạm khóa PIN 5 phút (đợt 1) · Còn 6 lần thử';
+    }
+    return 'Mã PIN không đúng, còn $attempts lần thử';
   }
 }

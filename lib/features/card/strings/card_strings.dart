@@ -67,7 +67,12 @@ abstract final class CardStrings {
   static const String pinHideTooltip = 'Ẩn mã PIN';
   static const String pinErrorTitle = 'Mã PIN không đúng, còn 8 lần thử';
   static const String pinErrorBody =
-      'Sai 3 lần sẽ tạm khóa 5 phút; sai 9 lần thẻ sẽ khóa cứng.';
+      'Sai 3 lần (đợt 1) tạm khóa 5 phút; sai tiếp 3 lần (đợt 2, còn 3 lần thử) tạm khóa 15 phút; sai 9 lần thẻ sẽ khóa cứng.';
+  static const String pinMustChange9A0DTitle =
+      'Bắt buộc đổi mã PIN mặc định (9A0D)';
+  static const String pinMustChange9A0DBody =
+      'Thẻ đang sử dụng mã PIN mặc định lần đầu. Vui lòng đổi mã PIN 6 số trước khi xác thực hoặc thanh toán.';
+  static const String pinGoChangeAction = 'Đổi PIN ngay';
 
   static const String pinChangeTitle = 'Đổi mã PIN 6 số';
   static const String pinChangeSubtitle = 'Bắt buộc đổi PIN mặc định lần đầu';

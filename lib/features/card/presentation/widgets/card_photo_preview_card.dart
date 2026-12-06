@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
+import 'package:student_card_mobile/core/utils/base64_image_helper.dart';
 import 'package:student_card_mobile/features/card/analytics/card_keys.dart';
 import 'package:student_card_mobile/features/card/strings/card_strings.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
@@ -15,18 +16,22 @@ class CardPhotoPreviewCard extends StatelessWidget {
     required this.hasPhoto,
     required this.sizeLabel,
     required this.onPick,
+    this.photoBase64,
     super.key,
   });
 
   final String? photoPath;
+  final String? photoBase64;
   final bool hasPhoto;
   final String sizeLabel;
   final VoidCallback onPick;
 
   @override
   Widget build(BuildContext context) {
+    final memoryBytes = hasPhoto ? Base64ImageHelper.tryDecode(photoBase64) : null;
     final file = photoPath != null ? File(photoPath!) : null;
-    final showFile = file != null && file.existsSync();
+    final showFile =
+        memoryBytes == null && hasPhoto && file != null && file.existsSync();
 
     return Semantics(
       container: true,
@@ -43,9 +48,11 @@ class CardPhotoPreviewCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
                 border: Border.all(color: AppColors.outlineVariant),
               ),
-              child: showFile
-                  ? Image.file(file, fit: BoxFit.cover)
-                  : Column(
+              child: memoryBytes != null
+                  ? Image.memory(memoryBytes, fit: BoxFit.cover)
+                  : (showFile
+                      ? Image.file(file, fit: BoxFit.cover)
+                      : Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: <Widget>[
                         Icon(
@@ -61,7 +68,7 @@ class CardPhotoPreviewCard extends StatelessWidget {
                           style: AppTextStyles.labelSm,
                         ),
                       ],
-                    ),
+                    )),
             ),
             const SizedBox(height: AppDimensions.spacingLg),
             Row(

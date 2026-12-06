@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
+import 'package:student_card_mobile/core/utils/base64_image_helper.dart';
 import 'package:student_card_mobile/features/dashboard/analytics/dashboard_keys.dart';
 import 'package:student_card_mobile/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:student_card_mobile/features/dashboard/strings/dashboard_strings.dart';
@@ -79,9 +80,15 @@ class DashboardHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<DashboardCubit>().state;
+    final memoryBytes = state.hasPhoto
+        ? Base64ImageHelper.tryDecode(state.photoBase64)
+        : null;
     final photoFile = state.photoPath != null ? File(state.photoPath!) : null;
     final hasFile =
-        state.hasPhoto && photoFile != null && photoFile.existsSync();
+        memoryBytes == null &&
+        state.hasPhoto &&
+        photoFile != null &&
+        photoFile.existsSync();
 
     return DecoratedBox(
       decoration: const BoxDecoration(
@@ -111,13 +118,15 @@ class DashboardHeader extends StatelessWidget {
                     shape: BoxShape.circle,
                     border: Border.all(color: AppColors.outlineVariant),
                   ),
-                  child: hasFile
-                      ? Image.file(photoFile, fit: BoxFit.cover)
-                      : const Icon(
-                          Icons.person,
-                          size: AppDimensions.iconSize,
-                          color: AppColors.onSurfaceContainer,
-                        ),
+                  child: memoryBytes != null
+                      ? Image.memory(memoryBytes, fit: BoxFit.cover)
+                      : (hasFile
+                          ? Image.file(photoFile, fit: BoxFit.cover)
+                          : const Icon(
+                              Icons.person,
+                              size: AppDimensions.iconSize,
+                              color: AppColors.onSurfaceContainer,
+                            )),
                 ),
               ),
               const SizedBox(width: AppDimensions.spacingMd),

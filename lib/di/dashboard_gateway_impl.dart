@@ -47,6 +47,7 @@ class DashboardGatewayImpl implements DashboardGateway {
       email: cardState.email,
       hasPhoto: cardState.hasPhoto,
       photoPath: cardState.photoPath,
+      photoBase64: cardState.photoBase64,
       balance: walletState.balance,
       hideBalance: walletState.hideBalance,
       txCounterLabel: cardState.txCounterLabel,
