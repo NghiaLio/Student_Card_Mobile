@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
@@ -10,6 +11,7 @@ import 'package:student_card_mobile/features/dashboard/presentation/widgets/dash
 import 'package:student_card_mobile/features/dashboard/presentation/widgets/gpa_summary_card.dart';
 import 'package:student_card_mobile/features/dashboard/presentation/widgets/wallet_summary_card.dart';
 import 'package:student_card_mobile/features/dashboard/strings/dashboard_strings.dart';
+import 'package:student_card_mobile/routes/app_routes.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
 
 class DashboardPage extends StatelessWidget {
@@ -68,7 +70,18 @@ class DashboardPage extends StatelessWidget {
             icon: Icons.account_balance_wallet,
           ),
         ],
-        onDestinationSelected: (index) {},
+        onDestinationSelected: (index) {
+          switch (index) {
+            case 1:
+              context.go(AppRoutes.card);
+            case 2:
+              context.go(AppRoutes.study);
+            case 3:
+              context.go(AppRoutes.wallet);
+            default:
+              break;
+          }
+        },
       ),
     );
   }
@@ -105,7 +118,9 @@ class _StudySection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppDimensions.spacingMd),
-        const GpaSummaryCard(),
+        GpaSummaryCard(
+          onTap: () => context.push(AppRoutes.grades),
+        ),
         const SizedBox(height: AppDimensions.spacingMd),
         const DashboardInfoCard(
           eyebrow: DashboardStrings.nextClassEyebrow,

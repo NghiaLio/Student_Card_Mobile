@@ -1,6 +1,11 @@
 abstract final class AppStrings {
   static const String back = 'Quay lại';
 
+  static const String navHome = 'Trang chủ';
+  static const String navCard = 'Thẻ';
+  static const String navStudy = 'Học tập';
+  static const String navWallet = 'Ví';
+
   static const String loginBrandBadge = 'SMART STUDENT CARD · V2.0';
   static const String loginTitle = 'Đăng nhập sinh viên';
   static const String loginSubtitle =

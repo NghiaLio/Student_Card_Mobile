@@ -1,0 +1,32 @@
+abstract final class CardKeys {
+  static const String tapQrNfcButton = 'ca.button.tap_qr_nfc';
+  static const String showCodeButton = 'ca.button.show_code';
+  static const String changePinRow = 'ca.row.change_pin';
+  static const String editProfileRow = 'ca.row.edit_profile';
+  static const String editPhotoRow = 'ca.row.edit_photo';
+  static const String codeDialog = 'ca.dialog.code';
+  static const String codeTabQr = 'ca.tab.qr';
+  static const String codeTabBarcode = 'ca.tab.barcode';
+  static const String closeDialogButton = 'ca.button.close_dialog';
+  static const String pinVerifyScreen = 'ca.screen.pin_verify';
+  static const String pinCancelVerifyButton = 'ca.button.pin_cancel';
+  static const String pinKeypadDigit = 'ca.keypad.digit';
+  static const String pinKeypadBackspace = 'ca.keypad.backspace';
+  static const String pinChangeScreen = 'ca.screen.pin_change';
+  static const String pinChangeCurrentInput = 'ca.input.pin_current';
+  static const String pinChangeNewInput = 'ca.input.pin_new';
+  static const String pinChangeConfirmInput = 'ca.input.pin_confirm';
+  static const String pinChangeSubmitButton = 'ca.button.pin_change_submit';
+  static const String photoScreen = 'ca.screen.photo';
+  static const String photoPickButton = 'ca.button.photo_pick';
+  static const String photoPinInput = 'ca.input.photo_pin';
+  static const String photoDeleteButton = 'ca.button.photo_delete';
+  static const String photoUpdateButton = 'ca.button.photo_update';
+  static const String profileScreen = 'ca.screen.profile';
+  static const String profileEmailInput = 'ca.input.profile_email';
+  static const String profileClassInput = 'ca.input.profile_class';
+  static const String profileMajorInput = 'ca.input.profile_major';
+  static const String profilePinInput = 'ca.input.profile_pin';
+  static const String profileCancelButton = 'ca.button.profile_cancel';
+  static const String profileSaveButton = 'ca.button.profile_save';
+}

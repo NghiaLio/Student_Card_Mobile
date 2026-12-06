@@ -12,6 +12,8 @@ class AppScreenHeader extends StatelessWidget implements PreferredSizeWidget {
     required this.title,
     this.subtitle,
     this.onBack,
+    this.backIcon = Icons.arrow_back,
+    this.backTooltip,
     this.trailing,
     this.centerTitle = false,
     super.key,
@@ -20,6 +22,8 @@ class AppScreenHeader extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final String? subtitle;
   final VoidCallback? onBack;
+  final IconData backIcon;
+  final String? backTooltip;
   final Widget? trailing;
   final bool centerTitle;
 
@@ -50,9 +54,9 @@ class AppScreenHeader extends StatelessWidget implements PreferredSizeWidget {
             children: <Widget>[
               if (onBack != null) ...<Widget>[
                 AppIconButton(
-                  icon: Icons.arrow_back,
+                  icon: backIcon,
                   onPressed: onBack!,
-                  tooltip: AppStrings.back,
+                  tooltip: backTooltip ?? AppStrings.back,
                 ),
                 const SizedBox(width: AppDimensions.spacingMd),
               ],

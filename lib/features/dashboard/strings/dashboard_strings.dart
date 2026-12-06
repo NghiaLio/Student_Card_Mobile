@@ -1,3 +1,5 @@
+import 'package:student_card_mobile/shared/strings/app_strings.dart';
+
 abstract final class DashboardStrings {
   static const String headerName = 'Nguyễn Văn An';
   static const String headerStudentId = 'SV20260001 · KTPM2026';
@@ -40,8 +42,8 @@ abstract final class DashboardStrings {
   static const String campusScholarshipSubtitle =
       'Hồ sơ học bổng & mở khóa thẻ';
 
-  static const String navHome = 'Trang chủ';
-  static const String navCard = 'Thẻ';
-  static const String navStudy = 'Học tập';
-  static const String navWallet = 'Ví';
+  static const String navHome = AppStrings.navHome;
+  static const String navCard = AppStrings.navCard;
+  static const String navStudy = AppStrings.navStudy;
+  static const String navWallet = AppStrings.navWallet;
 }

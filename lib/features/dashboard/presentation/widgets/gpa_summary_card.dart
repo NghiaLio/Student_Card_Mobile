@@ -8,13 +8,15 @@ import 'package:student_card_mobile/features/dashboard/strings/dashboard_strings
 import 'package:student_card_mobile/shared/components/components.dart';
 
 class GpaSummaryCard extends StatelessWidget {
-  const GpaSummaryCard({super.key});
+  const GpaSummaryCard({this.onTap, super.key});
+
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return AppCard(
       key: const ValueKey<String>(DashboardKeys.gpaCard),
-      onTap: () {},
+      onTap: onTap ?? () {},
       child: Row(
         children: <Widget>[
           Expanded(

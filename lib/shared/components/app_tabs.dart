@@ -10,12 +10,14 @@ class AppSegmentedTab<T> extends StatelessWidget {
     required this.items,
     required this.selectedIndex,
     required this.onChanged,
+    this.labelTextStyle,
     super.key,
   });
 
   final List<AppSegmentedTabItem<T>> items;
   final int selectedIndex;
   final ValueChanged<int> onChanged;
+  final TextStyle? labelTextStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +38,7 @@ class AppSegmentedTab<T> extends StatelessWidget {
                 child: _SegmentButton<T>(
                   item: items[i],
                   selected: i == selectedIndex,
+                  labelTextStyle: labelTextStyle,
                   onTap: () => onChanged(i),
                 ),
               ),
@@ -51,10 +54,12 @@ class _SegmentButton<T> extends StatelessWidget {
     required this.item,
     required this.selected,
     required this.onTap,
+    this.labelTextStyle,
   });
 
   final AppSegmentedTabItem<T> item;
   final bool selected;
+  final TextStyle? labelTextStyle;
   final VoidCallback onTap;
 
   @override
@@ -97,7 +102,7 @@ class _SegmentButton<T> extends StatelessWidget {
                 child: Text(
                   item.label,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.labelLg.copyWith(
+                  style: (labelTextStyle ?? AppTextStyles.labelLg).copyWith(
                     color: selected
                         ? AppColors.onSurface
                         : AppColors.onSurfaceVariant,
