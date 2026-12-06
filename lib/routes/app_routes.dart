@@ -11,7 +11,10 @@ abstract final class AppRoutes {
   static const String gradeDetail = '/study/grades/detail';
   static const String gpaConfig = '/study/gpa-config';
   static const String aiImport = '/study/ai-import';
+  static const String scheduleForm = '/study/schedule-form';
   static const String wallet = '/wallet';
+  static const String walletTopUp = '/wallet/top-up';
+  static const String walletVietQr = '/wallet/vietqr';
   static const String qrScan = '/wallet/qr-scan';
   static const String payConfirm = '/wallet/pay-confirm';
   static const String paySuccess = '/wallet/pay-success';

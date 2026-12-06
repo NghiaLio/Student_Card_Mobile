@@ -33,7 +33,9 @@ class _StudyPageState extends State<StudyPage> {
       backgroundColor: AppColors.background,
       body: Column(
         children: <Widget>[
-          const StudyHeader(),
+          StudyHeader(
+            onAddSchedule: () => context.push(AppRoutes.scheduleForm),
+          ),
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(

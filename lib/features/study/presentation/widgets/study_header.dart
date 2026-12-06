@@ -8,7 +8,9 @@ import 'package:student_card_mobile/features/study/strings/study_strings.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
 
 class StudyHeader extends StatelessWidget {
-  const StudyHeader({super.key});
+  const StudyHeader({required this.onAddSchedule, super.key});
+
+  final VoidCallback onAddSchedule;
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +52,7 @@ class StudyHeader extends StatelessWidget {
                 key: const ValueKey<String>(StudyKeys.addScheduleButton),
                 icon: Icons.add,
                 tooltip: StudyStrings.addScheduleTooltip,
-                onPressed: () {},
+                onPressed: onAddSchedule,
               ),
             ],
           ),

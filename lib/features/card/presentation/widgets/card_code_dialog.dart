@@ -5,9 +5,9 @@ import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
 import 'package:student_card_mobile/features/card/analytics/card_keys.dart';
 import 'package:student_card_mobile/features/card/presentation/widgets/barcode_placeholder_painter.dart';
-import 'package:student_card_mobile/features/card/presentation/widgets/qr_placeholder_painter.dart';
 import 'package:student_card_mobile/features/card/strings/card_strings.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
+import 'package:student_card_mobile/shared/components/qr_placeholder_painter.dart';
 
 // TODO(student-card-team): replace placeholder painters with a real QR /
 // Code128 encoder (e.g. qr_flutter + barcode widget) once the code API is

@@ -11,12 +11,15 @@ import 'package:student_card_mobile/features/study/presentation/pages/ai_import_
 import 'package:student_card_mobile/features/study/presentation/pages/gpa_config_page.dart';
 import 'package:student_card_mobile/features/study/presentation/pages/grade_detail_page.dart';
 import 'package:student_card_mobile/features/study/presentation/pages/grades_page.dart';
+import 'package:student_card_mobile/features/study/presentation/pages/schedule_form_page.dart';
 import 'package:student_card_mobile/features/study/presentation/pages/study_page.dart';
 import 'package:student_card_mobile/features/wallet/presentation/pages/payment_confirm_page.dart';
 import 'package:student_card_mobile/features/wallet/presentation/pages/payment_failure_page.dart';
 import 'package:student_card_mobile/features/wallet/presentation/pages/payment_success_page.dart';
 import 'package:student_card_mobile/features/wallet/presentation/pages/qr_scan_page.dart';
 import 'package:student_card_mobile/features/wallet/presentation/pages/wallet_page.dart';
+import 'package:student_card_mobile/features/wallet/presentation/pages/wallet_top_up_page.dart';
+import 'package:student_card_mobile/features/wallet/presentation/pages/wallet_vietqr_page.dart';
 import 'package:student_card_mobile/routes/app_routes.dart';
 
 abstract final class AppRouter {
@@ -77,8 +80,20 @@ abstract final class AppRouter {
           builder: (context, state) => const AiImportPage(),
         ),
         GoRoute(
+          path: AppRoutes.scheduleForm,
+          builder: (context, state) => const ScheduleFormPage(),
+        ),
+        GoRoute(
           path: AppRoutes.wallet,
           builder: (context, state) => const WalletPage(),
+        ),
+        GoRoute(
+          path: AppRoutes.walletTopUp,
+          builder: (context, state) => const WalletTopUpPage(),
+        ),
+        GoRoute(
+          path: AppRoutes.walletVietQr,
+          builder: (context, state) => const WalletVietQrPage(),
         ),
         GoRoute(
           path: AppRoutes.qrScan,

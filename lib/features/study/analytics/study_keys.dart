@@ -22,4 +22,21 @@ abstract final class StudyKeys {
   static const String aiImportRowCheckbox = 'st.checkbox.ai_import_row';
   static const String aiImportCancelButton = 'st.button.ai_import_cancel';
   static const String aiImportConfirmButton = 'st.button.ai_import_confirm';
+  static const String scheduleFormScreen = 'st.screen.schedule_form';
+  static const String scheduleFormAiBanner = 'st.button.schedule_form_ai';
+  static const String scheduleFormTypeTab = 'st.tab.schedule_form_type';
+  static const String scheduleFormSubjectInput =
+      'st.input.schedule_form_subject';
+  static const String scheduleFormCodeInput = 'st.input.schedule_form_code';
+  static const String scheduleFormGroupInput = 'st.input.schedule_form_group';
+  static const String scheduleFormDateInput = 'st.input.schedule_form_date';
+  static const String scheduleFormStartInput = 'st.input.schedule_form_start';
+  static const String scheduleFormEndInput = 'st.input.schedule_form_end';
+  static const String scheduleFormRoomInput = 'st.input.schedule_form_room';
+  static const String scheduleFormExtraInput = 'st.input.schedule_form_extra';
+  static const String scheduleFormRepeatCheckbox =
+      'st.checkbox.schedule_form_repeat';
+  static const String scheduleFormCancelButton =
+      'st.button.schedule_form_cancel';
+  static const String scheduleFormSaveButton = 'st.button.schedule_form_save';
 }

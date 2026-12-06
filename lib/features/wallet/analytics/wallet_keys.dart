@@ -16,4 +16,15 @@ abstract final class WalletKeys {
   static const String payFailureScreen = 'wa.screen.pay_failure';
   static const String payFailureHistoryButton = 'wa.button.pay_failure_history';
   static const String payFailureRetryButton = 'wa.button.pay_failure_retry';
+  static const String topUpScreen = 'wa.screen.top_up';
+  static const String topUpAmountInput = 'wa.input.top_up_amount';
+  static const String topUpPresetButton = 'wa.button.top_up_preset';
+  static const String topUpMethodRadio = 'wa.radio.top_up_method';
+  static const String topUpCancelButton = 'wa.button.top_up_cancel';
+  static const String topUpContinueButton = 'wa.button.top_up_continue';
+  static const String vietqrScreen = 'wa.screen.vietqr';
+  static const String vietqrCopyAccountButton = 'wa.button.vietqr_copy_account';
+  static const String vietqrCopyContentButton = 'wa.button.vietqr_copy_content';
+  static const String vietqrCancelButton = 'wa.button.vietqr_cancel';
+  static const String vietqrDoneButton = 'wa.button.vietqr_done';
 }

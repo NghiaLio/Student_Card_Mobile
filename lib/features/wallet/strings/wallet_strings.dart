@@ -81,6 +81,51 @@ abstract final class WalletStrings {
   static const String payFailureCheckHistory = 'Kiểm tra lịch sử';
   static const String payFailureRetry = 'Thử lại';
 
+  static const String topUpTitle = 'Nạp tiền vào ví';
+  static const String topUpCurrentBalance = 'Số dư hiện tại: 475.000 đ';
+  static const String topUpAmountTitle = 'Số tiền muốn nạp';
+  static const String topUpMinAmount = 'Tối thiểu 10.000 đ';
+  static const String topUpAmountInitial = '200.000';
+  static const String topUpUnit = 'đ';
+  static const String topUpPresetsSemanticLabel = 'Mệnh giá nạp nhanh';
+  static const String topUpSourceTitle = 'Nguồn tiền nạp';
+  static const String topUpMethodVietqrTitle = 'Chuyển khoản VietQR 24/7';
+  static const String topUpMethodVietqrSubtitle =
+      'Miễn phí · Cộng số dư tức thì';
+  static const String topUpMethodEwalletTitle = 'Ví MoMo / ZaloPay';
+  static const String topUpMethodEwalletSubtitle = 'Miễn phí · Xác nhận qua app';
+  static const String topUpMethodCounterTitle = 'Quầy tài chính trường';
+  static const String topUpMethodCounterSubtitle =
+      'Nạp tiền mặt trực tiếp · Tạo mã nộp';
+  static const String topUpFeeLabel = 'Phí giao dịch';
+  static const String topUpFeeValue = 'Miễn phí (0 đ)';
+  static const String topUpBalanceAfterLabel = 'Số dư sau nạp';
+  static const String topUpContinue = 'Tiếp tục nạp tiền';
+
+  static const String vietqrTitle = 'Chuyển khoản VietQR';
+  static const String vietqrTxCode = 'Mã giao dịch #TOPUP-261205';
+  static const String vietqrAmountLabel = 'Số tiền cần chuyển';
+  static const String vietqrAmountValue = '200.000 đ';
+  static const String vietqrExpiry = '14:52';
+  static const String vietqrSemanticLabel = 'Mã VietQR chuyển khoản nạp tiền';
+  static const String vietqrScanNote =
+      'Mở ứng dụng ngân hàng bất kỳ để quét mã VietQR 24/7';
+  static const String vietqrManualTitle = 'Hoặc chuyển khoản thủ công';
+  static const String vietqrBankLabel = 'Ngân hàng';
+  static const String vietqrBankValue = 'BIDV · CN Đại học';
+  static const String vietqrAccountLabel = 'Số tài khoản';
+  static const String vietqrAccountValue = '21510008899012';
+  static const String vietqrHolderLabel = 'Chủ tài khoản';
+  static const String vietqrHolderValue = 'TRUONG DH CONG NGHE';
+  static const String vietqrContentLabel = 'Nội dung chuyển khoản';
+  static const String vietqrContentValue = 'NAPVI SV20260001';
+  static const String vietqrCopy = 'Chép';
+  static const String vietqrCopied = 'Đã chép';
+  static const String vietqrCopyAccountSemanticLabel = 'Sao chép số tài khoản';
+  static const String vietqrCopyContentSemanticLabel =
+      'Sao chép nội dung chuyển khoản';
+  static const String vietqrDone = 'Tôi đã chuyển khoản';
+
   static const String navHome = AppStrings.navHome;
   static const String navCard = AppStrings.navCard;
   static const String navStudy = AppStrings.navStudy;

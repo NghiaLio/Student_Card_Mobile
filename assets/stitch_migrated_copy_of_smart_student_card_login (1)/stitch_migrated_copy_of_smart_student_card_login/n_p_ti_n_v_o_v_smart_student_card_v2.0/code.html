@@ -1,0 +1,238 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nạp tiền vào ví — Smart Student Card v2.0</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C65300',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#FFF7ED',
+        'on-primary-container': '#9A3412',
+        'secondary': '#475569',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#F1F5F9',
+        'on-secondary-container': '#1E293B',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-container': '#F1F5F9',
+        'on-surface-container': '#334155',
+        'surface-dim': '#E2E8F0',
+        'on-surface-variant': '#475569',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Wix Madefor Display"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', fontWeight: '600' }],
+        'title-lg': ['17px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Task Flow Header -->
+    <header class="bg-surface border-b border-outline-variant px-page-margin py-lg flex items-center gap-md">
+      <a href="#back" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Quay lại ví sinh viên" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container text-on-surface hover:bg-surface-dim transition-colors duration-state-change shrink-0">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+      </a>
+      <div>
+        <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Nạp tiền vào ví</h1>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant tabular-nums">Số dư hiện tại: 475.000 đ</p>
+      </div>
+    </header>
+
+    <main class="flex-1 px-page-margin py-lg flex flex-col gap-lg">
+
+      <!-- Amount Card -->
+      <section aria-labelledby="amount-section" class="bg-surface border border-outline-variant rounded-lg p-lg flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-sm">
+          <h2 id="amount-section" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Số tiền muốn nạp</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Tối thiểu 10.000 đ</span>
+        </div>
+
+        <label class="relative flex items-center">
+          <input id="topup-amount" type="text" inputmode="numeric" value="200.000" aria-label="Số tiền muốn nạp" class="w-full pl-md pr-12 py-md rounded-md bg-surface-container border border-outline font-mono text-display-lg-mobile text-on-surface tabular-nums focus:border-primary focus:ring-1 focus:ring-primary">
+          <span data-design-text-token="title-lg" class="absolute right-md font-headline text-title-lg text-on-surface-variant">đ</span>
+        </label>
+
+        <!-- Quick Presets -->
+        <div class="grid grid-cols-4 gap-xs" role="group" aria-label="Mệnh giá nạp nhanh">
+          <button type="button" onclick="selectAmount(100000, this)" class="preset-btn py-sm px-xs rounded-md bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-dim">
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm tabular-nums">100k</span>
+          </button>
+          <button type="button" onclick="selectAmount(200000, this)" class="preset-btn py-sm px-xs rounded-md bg-primary-container text-on-primary-container border border-primary">
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm tabular-nums">200k</span>
+          </button>
+          <button type="button" onclick="selectAmount(500000, this)" class="preset-btn py-sm px-xs rounded-md bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-dim">
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm tabular-nums">500k</span>
+          </button>
+          <button type="button" onclick="selectAmount(1000000, this)" class="preset-btn py-sm px-xs rounded-md bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-dim">
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm tabular-nums">1.000k</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Funding Source -->
+      <section aria-labelledby="source-section" class="flex flex-col gap-sm">
+        <h2 id="source-section" data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Nguồn tiền nạp</h2>
+
+        <div class="bg-surface border border-outline-variant rounded-lg divide-y divide-outline-variant overflow-hidden">
+          <label class="px-lg py-md flex items-center justify-between gap-md cursor-pointer hover:bg-surface-container transition-colors duration-state-change">
+            <div class="flex items-center gap-md">
+              <span class="w-10 h-10 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">qr_code_2</span>
+              </span>
+              <div>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Chuyển khoản VietQR 24/7</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Miễn phí · Cộng số dư tức thì</p>
+              </div>
+            </div>
+            <input type="radio" name="topup-method" value="vietqr" checked class="border-outline text-on-primary-container focus:ring-primary">
+          </label>
+
+          <label class="px-lg py-md flex items-center justify-between gap-md cursor-pointer hover:bg-surface-container transition-colors duration-state-change">
+            <div class="flex items-center gap-md">
+              <span class="w-10 h-10 rounded-md bg-surface-container text-on-surface-variant flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">account_balance_wallet</span>
+              </span>
+              <div>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Ví MoMo / ZaloPay</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Miễn phí · Xác nhận qua app</p>
+              </div>
+            </div>
+            <input type="radio" name="topup-method" value="ewallet" class="border-outline text-on-primary-container focus:ring-primary">
+          </label>
+
+          <label class="px-lg py-md flex items-center justify-between gap-md cursor-pointer hover:bg-surface-container transition-colors duration-state-change">
+            <div class="flex items-center gap-md">
+              <span class="w-10 h-10 rounded-md bg-surface-container text-on-surface-variant flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">storefront</span>
+              </span>
+              <div>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Quầy tài chính trường</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Nạp tiền mặt trực tiếp · Tạo mã nộp</p>
+              </div>
+            </div>
+            <input type="radio" name="topup-method" value="counter" class="border-outline text-on-primary-container focus:ring-primary">
+          </label>
+        </div>
+      </section>
+
+      <!-- Summary -->
+      <section aria-label="Chi tiết giao dịch" class="bg-surface border border-outline-variant rounded-lg p-lg flex flex-col gap-sm">
+        <div class="flex items-center justify-between gap-md">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Phí giao dịch</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-success">Miễn phí (0 đ)</span>
+        </div>
+        <div class="flex items-center justify-between gap-md pt-sm border-t border-outline-variant">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Số dư sau nạp</span>
+          <span id="balance-after" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-primary-container tabular-nums">675.000 đ</span>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Sticky Action Footer -->
+    <footer class="fixed bottom-0 inset-x-0 max-w-md mx-auto bg-surface border-t border-outline-variant px-page-margin py-md grid grid-cols-3 gap-sm z-20">
+      <a href="#back" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="col-span-1 inline-flex items-center justify-center px-md py-md rounded-md bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-dim transition-colors duration-state-change">
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Hủy</span>
+      </a>
+      <a href="#wallet-topup-qr" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="col-span-2 inline-flex items-center justify-center gap-xs px-lg py-md rounded-md bg-primary text-on-primary hover:opacity-90 transition-opacity duration-state-change">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">add_card</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Tiếp tục nạp tiền</span>
+      </a>
+    </footer>
+
+  </div>
+
+  <script>
+    var currentBalance = 475000;
+    function formatVnd(n) {
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+    function selectAmount(amount, btn) {
+      document.getElementById('topup-amount').value = formatVnd(amount);
+      document.getElementById('balance-after').textContent = formatVnd(currentBalance + amount) + ' đ';
+
+      var buttons = document.querySelectorAll('.preset-btn');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].className = 'preset-btn py-sm px-xs rounded-md bg-surface-container text-on-surface border border-outline-variant hover:bg-surface-dim';
+      }
+      btn.className = 'preset-btn py-sm px-xs rounded-md bg-primary-container text-on-primary-container border border-primary';
+    }
+  </script>
+
+
+</body></html>

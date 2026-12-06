@@ -39,6 +39,7 @@ class _WalletPageState extends State<WalletPage> {
                 children: <Widget>[
                   WalletBalanceCard(
                     onPay: () => context.push(AppRoutes.qrScan),
+                    onTopUp: () => context.push(AppRoutes.walletTopUp),
                   ),
                   const SizedBox(height: AppDimensions.spacingXl),
                   AppSegmentedTab<String>(

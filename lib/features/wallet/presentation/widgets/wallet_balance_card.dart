@@ -8,9 +8,10 @@ import 'package:student_card_mobile/features/wallet/strings/wallet_strings.dart'
 import 'package:student_card_mobile/shared/components/components.dart';
 
 class WalletBalanceCard extends StatelessWidget {
-  const WalletBalanceCard({this.onPay, super.key});
+  const WalletBalanceCard({this.onPay, this.onTopUp, super.key});
 
   final VoidCallback? onPay;
+  final VoidCallback? onTopUp;
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +54,7 @@ class WalletBalanceCard extends StatelessWidget {
                   compact: true,
                   expanded: true,
                   variant: AppButtonVariant.secondary,
-                  onPressed: () {},
+                  onPressed: onTopUp ?? () {},
                 ),
               ),
             ],

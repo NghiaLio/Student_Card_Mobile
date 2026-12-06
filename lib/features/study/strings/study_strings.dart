@@ -123,6 +123,40 @@ abstract final class StudyStrings {
   static const String aiImportCancel = 'Hủy';
   static const String aiImportConfirm = 'Xác nhận lưu 3 môn';
 
+  static const String scheduleFormTitle = 'Thêm lịch mới';
+  static const String scheduleFormAiBannerTitle = 'Nhập nhanh bằng AI Import';
+  static const String scheduleFormAiBannerSubtitle =
+      'Tải ảnh hoặc PDF thời khóa biểu để tự điền';
+  static const String scheduleFormTypeClass = 'Lịch học';
+  static const String scheduleFormTypeExam = 'Lịch thi';
+  static const String scheduleFormTypeSemanticLabel = 'Chọn loại lịch';
+  static const String scheduleFormSubjectLabel = 'Tên môn học';
+  static const String scheduleFormSubjectValue = 'Lập trình Web nâng cao';
+  static const String scheduleFormSubjectHint = 'Nhập tên môn học';
+  static const String scheduleFormCodeLabel = 'Mã học phần';
+  static const String scheduleFormCodeValue = 'IT3040';
+  static const String scheduleFormGroupLabel = 'Nhóm lớp';
+  static const String scheduleFormGroupValue = 'KTPM2026-01';
+  static const String scheduleFormDateClassLabel = 'Ngày học';
+  static const String scheduleFormDateExamLabel = 'Ngày thi';
+  static const String scheduleFormDateValue = '2026-12-05';
+  static const String scheduleFormStartLabel = 'Giờ bắt đầu';
+  static const String scheduleFormStartValue = '09:30';
+  static const String scheduleFormEndLabel = 'Giờ kết thúc';
+  static const String scheduleFormEndValue = '11:30';
+  static const String scheduleFormRoomClassLabel = 'Phòng học';
+  static const String scheduleFormRoomExamLabel = 'Phòng thi';
+  static const String scheduleFormRoomValue = 'Phòng B304';
+  static const String scheduleFormLecturerLabel = 'Giảng viên';
+  static const String scheduleFormLecturerValue = 'GV Trần Minh';
+  static const String scheduleFormSeatLabel = 'Số báo danh';
+  static const String scheduleFormSeatValue = 'SBD 18 · Tự luận';
+  static const String scheduleFormRepeatTitle = 'Lặp lại hàng tuần';
+  static const String scheduleFormRepeatSubtitle = 'Áp dụng cho cả Học kỳ 2';
+  static const String scheduleFormRepeatSemanticLabel = 'Lặp lại hàng tuần';
+  static const String scheduleFormCancel = 'Hủy';
+  static const String scheduleFormSave = 'Lưu vào lịch';
+
   static const String gradeDetailTitle = 'Chi tiết điểm môn học';
   static const String gradeDetailDelete = 'Xóa môn';
   static const String gradeDetailSave = 'Lưu thay đổi';
