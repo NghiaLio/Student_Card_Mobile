@@ -23,7 +23,7 @@ class StudentPhysicalCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppDimensions.radiusXl),
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: AppColors.onBackground,
+                color: AppColors.primary,
                 borderRadius: BorderRadius.circular(AppDimensions.radiusXl),
                 border: Border.all(color: AppColors.outline),
               ),

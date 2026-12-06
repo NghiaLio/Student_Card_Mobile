@@ -8,7 +8,6 @@ import 'package:student_card_mobile/features/card/analytics/card_keys.dart';
 import 'package:student_card_mobile/features/card/presentation/widgets/card_code_dialog.dart';
 import 'package:student_card_mobile/features/card/presentation/widgets/card_header.dart';
 import 'package:student_card_mobile/features/card/presentation/widgets/card_management_card.dart';
-import 'package:student_card_mobile/features/card/presentation/widgets/chip_status_card.dart';
 import 'package:student_card_mobile/features/card/presentation/widgets/student_physical_card.dart';
 import 'package:student_card_mobile/features/card/strings/card_strings.dart';
 import 'package:student_card_mobile/routes/app_routes.dart';
@@ -67,13 +66,6 @@ class CardPage extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppDimensions.spacingXl),
-                  const Text(
-                    CardStrings.chipStatusTitle,
-                    style: AppTextStyles.titleLg,
-                  ),
-                  const SizedBox(height: AppDimensions.spacingMd),
-                  const ChipStatusCard(),
                   const SizedBox(height: AppDimensions.spacingXl),
                   const Text(
                     CardStrings.manageTitle,
