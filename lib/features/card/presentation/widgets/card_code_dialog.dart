@@ -1,32 +1,108 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:screen_brightness/screen_brightness.dart';
 
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
+import 'package:student_card_mobile/core/utils/runtime_env.dart';
+import 'package:student_card_mobile/di/bloc_scope.dart';
 import 'package:student_card_mobile/features/card/analytics/card_keys.dart';
-import 'package:student_card_mobile/features/card/presentation/widgets/barcode_placeholder_painter.dart';
+import 'package:student_card_mobile/features/card/presentation/cubit/card_cubit.dart';
+import 'package:student_card_mobile/features/card/presentation/widgets/card_barcode_panel.dart';
+import 'package:student_card_mobile/features/card/presentation/widgets/card_qr_panel.dart';
 import 'package:student_card_mobile/features/card/strings/card_strings.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
-import 'package:student_card_mobile/shared/components/qr_placeholder_painter.dart';
 
-// TODO(student-card-team): replace placeholder painters with a real QR /
-// Code128 encoder (e.g. qr_flutter + barcode widget) once the code API is
-// wired; current patterns are deterministic mocks for UI layout only.
-class CardCodeDialog extends StatefulWidget {
+class CardCodeDialog extends StatelessWidget {
   const CardCodeDialog({super.key});
 
   @override
-  State<CardCodeDialog> createState() => _CardCodeDialogState();
+  Widget build(BuildContext context) {
+    return const BlocScope<CardCubit>(
+      child: _CardCodeDialogBody(),
+    );
+  }
 }
 
-class _CardCodeDialogState extends State<CardCodeDialog> {
-  static const double _maxDialogWidth = 400;
+class _CardCodeDialogBody extends StatefulWidget {
+  const _CardCodeDialogBody();
+
+  @override
+  State<_CardCodeDialogBody> createState() => _CardCodeDialogBodyState();
+}
+
+class _CardCodeDialogBodyState extends State<_CardCodeDialogBody> {
+  static const int _initialSeconds = 58;
+  static const int _refreshIntervalSeconds = 60;
 
   int _modeIndex = 0;
+  int _secondsLeft = _initialSeconds;
+  int _tokenVersion = 1;
+  Timer? _countdownTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _boostBrightness();
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() {
+        if (_secondsLeft <= 1) {
+          _secondsLeft = _refreshIntervalSeconds;
+          _tokenVersion += 1;
+        } else {
+          _secondsLeft -= 1;
+        }
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _countdownTimer?.cancel();
+    _restoreBrightness();
+    super.dispose();
+  }
+
+  Future<void> _boostBrightness() async {
+    if (isFlutterTestEnv) return;
+    try {
+      await ScreenBrightness.instance.setApplicationScreenBrightness(0.95);
+    } on Object {
+      // Ignore on unsupported desktop/test platforms.
+    }
+  }
+
+  Future<void> _restoreBrightness() async {
+    if (isFlutterTestEnv) return;
+    try {
+      await ScreenBrightness.instance.resetApplicationScreenBrightness();
+    } on Object {
+      // Ignore on unsupported desktop/test platforms.
+    }
+  }
+
+  void _manualRefresh() {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _secondsLeft = _refreshIntervalSeconds;
+      _tokenVersion += 1;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    final cardState = context.watch<CardCubit>().state;
+    final qrPayload = _tokenVersion == 1
+        ? CardStrings.qrPayload
+        : 'PAY-${cardState.studentId}-T$_tokenVersion';
+
     return Dialog(
+      key: const ValueKey<String>(CardKeys.codeDialog),
       backgroundColor: AppColors.surface,
       surfaceTintColor: Colors.transparent,
       clipBehavior: Clip.antiAlias,
@@ -39,7 +115,9 @@ class _CardCodeDialogState extends State<CardCodeDialog> {
         side: const BorderSide(color: AppColors.outlineVariant),
       ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: _maxDialogWidth),
+        constraints: const BoxConstraints(
+          maxWidth: AppDimensions.codeDialogMaxWidth,
+        ),
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppDimensions.spacingLg),
           child: Column(
@@ -77,10 +155,12 @@ class _CardCodeDialogState extends State<CardCodeDialog> {
               AppSegmentedTab<int>(
                 items: const <AppSegmentedTabItem<int>>[
                   AppSegmentedTabItem<int>(
+                    key: ValueKey<String>(CardKeys.codeTabQr),
                     label: CardStrings.tabQr,
                     icon: Icons.qr_code_2,
                   ),
                   AppSegmentedTabItem<int>(
+                    key: ValueKey<String>(CardKeys.codeTabBarcode),
                     label: CardStrings.tabBarcode,
                     icon: Icons.barcode_reader,
                   ),
@@ -92,8 +172,18 @@ class _CardCodeDialogState extends State<CardCodeDialog> {
               AnimatedSwitcher(
                 duration: AppDimensions.motionStateChange,
                 child: _modeIndex == 0
-                    ? const _QrPanel(key: ValueKey<int>(0))
-                    : const _BarcodePanel(key: ValueKey<int>(1)),
+                    ? CardQrPanel(
+                        key: const ValueKey<int>(0),
+                        payload: qrPayload,
+                        secondsLeft: _secondsLeft,
+                        onRefreshTap: _manualRefresh,
+                      )
+                    : CardBarcodePanel(
+                        key: const ValueKey<int>(1),
+                        studentId: cardState.studentId,
+                        ownerLine:
+                            '${cardState.studentName} · ${cardState.className}',
+                      ),
               ),
               const SizedBox(height: AppDimensions.spacingLg),
               AppButton(
@@ -134,172 +224,6 @@ class _DialogCloseButton extends StatelessWidget {
               color: AppColors.onSurfaceVariant,
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _QrPanel extends StatelessWidget {
-  const _QrPanel({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        AppCard(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppDimensions.spacingLg,
-            vertical: AppDimensions.spacingXl,
-          ),
-          child: Column(
-            children: <Widget>[
-              Center(
-                child: CustomPaint(
-                  size: const Size.square(AppDimensions.qrCodeSize),
-                  painter: QrPlaceholderPainter(CardStrings.qrPayload),
-                ),
-              ),
-              const SizedBox(height: AppDimensions.spacingLg),
-              Text(
-                CardStrings.qrHint,
-                textAlign: TextAlign.center,
-                style: AppTextStyles.bodySm.copyWith(
-                  color: AppColors.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: AppDimensions.spacingMd),
-        const _PayloadStrip(
-          value: CardStrings.qrPayload,
-          valueStyle: AppTextStyles.monoMd,
-          action: CardStrings.qrRefresh,
-        ),
-      ],
-    );
-  }
-}
-
-class _BarcodePanel extends StatelessWidget {
-  const _BarcodePanel({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        AppCard(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppDimensions.spacingLg,
-            vertical: AppDimensions.spacingXl,
-          ),
-          child: Column(
-            children: <Widget>[
-              Center(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: CustomPaint(
-                    size: const Size(
-                      AppDimensions.barcodeWidth,
-                      AppDimensions.barcodeHeight,
-                    ),
-                    painter: BarcodePlaceholderPainter(
-                      CardStrings.cardStudentId,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppDimensions.spacingMd),
-              Text(
-                CardStrings.cardStudentId,
-                textAlign: TextAlign.center,
-                style: AppTextStyles.monoMd.copyWith(
-                  letterSpacing: AppDimensions.trackingWide,
-                ),
-              ),
-              const SizedBox(height: AppDimensions.spacingSm),
-              Text(
-                CardStrings.barcodeHint,
-                textAlign: TextAlign.center,
-                style: AppTextStyles.bodySm.copyWith(
-                  color: AppColors.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: AppDimensions.spacingMd),
-        const _PayloadStrip(
-          value: CardStrings.barcodeOwner,
-          valueStyle: AppTextStyles.bodySm,
-          valueColor: AppColors.onSurface,
-          action: CardStrings.barcodePurpose,
-        ),
-      ],
-    );
-  }
-}
-
-class _PayloadStrip extends StatelessWidget {
-  const _PayloadStrip({
-    required this.value,
-    required this.valueStyle,
-    required this.action,
-    this.valueColor,
-  });
-
-  final String value;
-  final TextStyle valueStyle;
-  final Color? valueColor;
-  final String action;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surfaceContainer,
-        borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppDimensions.spacingMd,
-          vertical: AppDimensions.spacingSm,
-        ),
-        child: Row(
-          children: <Widget>[
-            Expanded(
-              child: Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: valueStyle.copyWith(color: valueColor),
-              ),
-            ),
-            const SizedBox(width: AppDimensions.spacingSm),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: AppColors.primaryContainer,
-                borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppDimensions.spacingSm,
-                  vertical: AppDimensions.spacingXs,
-                ),
-                child: Text(
-                  action,
-                  style: AppTextStyles.labelSm.copyWith(
-                    color: AppColors.onPrimaryContainer,
-                  ),
-                ),
-              ),
-            ),
-          ],
         ),
       ),
     );

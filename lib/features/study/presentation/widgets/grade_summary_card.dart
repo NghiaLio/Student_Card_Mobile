@@ -8,7 +8,18 @@ import 'package:student_card_mobile/features/study/strings/study_strings.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
 
 class GradeSummaryCard extends StatelessWidget {
-  const GradeSummaryCard({super.key});
+  const GradeSummaryCard({
+    this.cumulativeGpa = StudyGradesData.cumulativeValue,
+    this.creditsText = StudyGradesData.creditsValue,
+    this.scale10Text = StudyGradesData.scale10Value,
+    this.semesterGpaText = StudyGradesData.semester2Value,
+    super.key,
+  });
+
+  final String cumulativeGpa;
+  final String creditsText;
+  final String scale10Text;
+  final String semesterGpaText;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +43,7 @@ class GradeSummaryCard extends StatelessWidget {
                         style: AppTextStyles.bodySm,
                       ),
                       Text(
-                        StudyGradesData.cumulativeValue,
+                        cumulativeGpa,
                         style: AppTextStyles.displayLgMobile.copyWith(
                           fontFamily: AppFonts.monoFallback,
                           fontFeatures: const <FontFeature>[
@@ -51,7 +62,7 @@ class GradeSummaryCard extends StatelessWidget {
                       style: AppTextStyles.bodySm,
                     ),
                     Text(
-                      StudyGradesData.creditsValue,
+                      creditsText,
                       style: AppTextStyles.monoMd.copyWith(
                         fontFeatures: const <FontFeature>[
                           FontFeature.tabularFigures(),
@@ -66,19 +77,19 @@ class GradeSummaryCard extends StatelessWidget {
               padding: EdgeInsets.only(top: AppDimensions.spacingMd),
               child: Divider(height: AppDimensions.outlineWidth),
             ),
-            const Row(
+            Row(
               children: <Widget>[
                 Expanded(
                   child: _SummaryMetric(
                     label: StudyGradesData.scale10Label,
-                    value: StudyGradesData.scale10Value,
+                    value: scale10Text,
                   ),
                 ),
-                SizedBox(width: AppDimensions.spacingMd),
+                const SizedBox(width: AppDimensions.spacingMd),
                 Expanded(
                   child: _SummaryMetric(
                     label: StudyGradesData.semester2Label,
-                    value: StudyGradesData.semester2Value,
+                    value: semesterGpaText,
                     valueColor: AppColors.onPrimaryContainer,
                   ),
                 ),

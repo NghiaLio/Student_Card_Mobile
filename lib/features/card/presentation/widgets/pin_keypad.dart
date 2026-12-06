@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
@@ -24,19 +25,28 @@ class PinKeypad extends StatelessWidget {
         _PinKey(
           key: ValueKey<String>('${CardKeys.pinKeypadDigit}$digit'),
           label: digit,
-          onTap: () => onDigit(digit),
+          onTap: () {
+            HapticFeedback.lightImpact();
+            onDigit(digit);
+          },
         ),
       const SizedBox.shrink(),
       _PinKey(
-        key: const ValueKey<String>('${CardKeys.pinKeypadDigit}0'),
+        key: ValueKey<String>('${CardKeys.pinKeypadDigit}${digits[9]}'),
         label: digits[9],
-        onTap: () => onDigit(digits[9]),
+        onTap: () {
+          HapticFeedback.lightImpact();
+          onDigit(digits[9]);
+        },
       ),
       _PinKey(
         key: const ValueKey<String>(CardKeys.pinKeypadBackspace),
         icon: Icons.backspace_outlined,
         tooltip: CardStrings.pinBackspace,
-        onTap: onBackspace,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onBackspace();
+        },
       ),
     ];
     return Center(

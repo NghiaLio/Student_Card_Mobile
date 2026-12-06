@@ -36,6 +36,8 @@ abstract final class AppDimensions {
   static const double iconButtonSize = 40;
   static const double avatarSize = 44;
   static const double logoSize = 64;
+  static const double iconSizeXs = 14;
+  static const double iconSizeCompact = 16;
   static const double iconSizeSm = 18;
   static const double iconSize = 20;
   static const double iconSizeLg = 24;
@@ -49,8 +51,10 @@ abstract final class AppDimensions {
   static const double qrFinderOffset = 14;
   static const double barcodeWidth = 240;
   static const double barcodeHeight = 64;
+  static const double vietqrSize = 176;
   static const double trackingWide = 1.6;
   static const double calendarDaySize = 32;
+  static const double calendarMarkerOffset = 3;
   static const double buttonHeight = 48;
   static const double inputHeight = 48;
   static const double appBarHeight = 56;
@@ -60,6 +64,11 @@ abstract final class AppDimensions {
   static const double pinDotSpacing = 12;
   static const double pinKeypadHeight = 56;
   static const double pinKeypadMaxWidth = 288;
+  static const double pinBoxWidth = 44;
+  static const double focusBorderWidth = 1.5;
+  static const double loaderStrokeWidth = 2;
+  static const double dialogMaxWidth = 380;
+  static const double codeDialogMaxWidth = 400;
   static const double scanFrameSize = 208;
   static const double scanCornerRadius = 28;
   static const double scanCornerBorderWidth = 2;
@@ -68,4 +77,11 @@ abstract final class AppDimensions {
   static const double statusHeroSize = 64;
   static const double photoPreviewWidth = 144;
   static const double photoPreviewHeight = 192;
+  static const double photoMaxUploadWidth = 180;
+  static const double photoMaxUploadHeight = 240;
+  static const double shimmerRowHeight = 68;
+  static const double shimmerCardHeight = 80;
+  static const double shimmerSlotHeight = 92;
+  static const double chartHeight = 132;
+  static const double chartAxisPadding = 6;
 }

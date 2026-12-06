@@ -23,4 +23,20 @@ abstract final class AppStrings {
   static const String loginSecurityNote =
       'Bảo mật phiên JWT · Ký số ECDSA P-256';
   static const String loginSupportLink = 'Cần hỗ trợ mở khóa tài khoản?';
+  static const String loginSupportTitle = 'Hỗ trợ sinh viên & Thẻ chip';
+  static const String loginSupportBody =
+      'Phòng Công tác Sinh viên · Tòa A1, Phòng 102\n'
+      'Hotline: 1900 1234 · Email: support@school.edu.vn';
+  static const String loginSupportAction = 'Mở cổng hỗ trợ trực tuyến';
+  static const String loginSupportError =
+      'Không thể mở trình duyệt ngoài trên thiết bị này.';
+  static const String loginForgotTitle = 'Khôi phục mật khẩu';
+  static const String loginForgotBody =
+      'Nhập email sinh viên để nhận liên kết đặt lại mật khẩu.';
+  static const String loginForgotMissingEmail = 'Vui lòng nhập MSSV / Email';
+  static const String loginForgotSubmit = 'Gửi yêu cầu';
+  static const String loginNfcTitle = 'Quẹt thẻ NFC / Sinh trắc học';
+  static const String loginNfcBody =
+      'Đặt thẻ sinh viên vào mặt sau điện thoại hoặc xác nhận vân tay để đăng nhập nhanh.';
+  static const String loginNfcAction = 'Xác thực ngay (Demo)';
 }

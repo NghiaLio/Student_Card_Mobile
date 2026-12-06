@@ -1,17 +1,88 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
 import 'package:student_card_mobile/features/dashboard/analytics/dashboard_keys.dart';
+import 'package:student_card_mobile/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:student_card_mobile/features/dashboard/strings/dashboard_strings.dart';
+import 'package:student_card_mobile/routes/app_routes.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
 
 class DashboardHeader extends StatelessWidget {
   const DashboardHeader({super.key});
 
+  Future<void> _openProfileSheet(
+    BuildContext context,
+    DashboardState state,
+  ) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppDimensions.spacingLg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(state.studentName, style: AppTextStyles.titleLg),
+              const SizedBox(height: AppDimensions.spacingXs),
+              Text(
+                state.profileSubtitle,
+                style: AppTextStyles.bodySm.copyWith(
+                  color: AppColors.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: AppDimensions.spacingLg),
+              AppButton(
+                label: DashboardStrings.profileCardAction,
+                icon: Icons.badge_outlined,
+                variant: AppButtonVariant.secondary,
+                expanded: true,
+                onPressed: () {
+                  Navigator.of(sheetContext).pop();
+                  context.push(AppRoutes.cardProfile);
+                },
+              ),
+              const SizedBox(height: AppDimensions.spacingSm),
+              AppButton(
+                label: DashboardStrings.logoutAction,
+                icon: Icons.logout,
+                variant: AppButtonVariant.destructive,
+                expanded: true,
+                onPressed: () async {
+                  Navigator.of(sheetContext).pop();
+                  final ok = await showAppConfirmDialog(
+                    context: context,
+                    title: DashboardStrings.logoutConfirmTitle,
+                    message: DashboardStrings.logoutConfirmMessage,
+                    confirmLabel: DashboardStrings.logoutAction,
+                    destructive: true,
+                  );
+                  if (ok && context.mounted) {
+                    context.read<DashboardCubit>().logout();
+                    context.go(AppRoutes.login);
+                  }
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final state = context.watch<DashboardCubit>().state;
+    final photoFile = state.photoPath != null ? File(state.photoPath!) : null;
+    final hasFile =
+        state.hasPhoto && photoFile != null && photoFile.existsSync();
+
     return DecoratedBox(
       decoration: const BoxDecoration(
         color: AppColors.surface,
@@ -28,18 +99,25 @@ class DashboardHeader extends StatelessWidget {
           ),
           child: Row(
             children: <Widget>[
-              Container(
-                width: AppDimensions.avatarSize,
-                height: AppDimensions.avatarSize,
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceContainer,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.outlineVariant),
-                ),
-                child: const Icon(
-                  Icons.person,
-                  size: AppDimensions.iconSize,
-                  color: AppColors.onSurfaceContainer,
+              InkWell(
+                onTap: () => _openProfileSheet(context, state),
+                borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+                child: Container(
+                  width: AppDimensions.avatarSize,
+                  height: AppDimensions.avatarSize,
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceContainer,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.outlineVariant),
+                  ),
+                  child: hasFile
+                      ? Image.file(photoFile, fit: BoxFit.cover)
+                      : const Icon(
+                          Icons.person,
+                          size: AppDimensions.iconSize,
+                          color: AppColors.onSurfaceContainer,
+                        ),
                 ),
               ),
               const SizedBox(width: AppDimensions.spacingMd),
@@ -47,12 +125,9 @@ class DashboardHeader extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    const Text(
-                      DashboardStrings.headerName,
-                      style: AppTextStyles.titleLg,
-                    ),
+                    Text(state.studentName, style: AppTextStyles.titleLg),
                     Text(
-                      DashboardStrings.headerStudentId,
+                      state.studentIdLine,
                       style: AppTextStyles.monoSm.copyWith(
                         color: AppColors.onSurfaceVariant,
                       ),
@@ -64,7 +139,8 @@ class DashboardHeader extends StatelessWidget {
                 key: const ValueKey<String>(DashboardKeys.quickQrButton),
                 icon: Icons.qr_code_scanner,
                 tooltip: DashboardStrings.quickQrTooltip,
-                onPressed: () {},
+                onPressed: () =>
+                    context.read<DashboardCubit>().showCodeDialog(context),
               ),
             ],
           ),

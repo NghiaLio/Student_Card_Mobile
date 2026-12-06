@@ -124,6 +124,41 @@ abstract final class StudyStrings {
   static const String aiImportConfirm = 'Xác nhận lưu 3 môn';
 
   static const String scheduleFormTitle = 'Thêm lịch mới';
+  static const String scheduleFormEditTitle = 'Chỉnh sửa lịch';
+  static const String scheduleSlotDeleteAction = 'Xóa lịch';
+  static const String scheduleSlotDeleteTitle = 'Xóa khỏi lịch?';
+  static const String scheduleSlotDeleteMessage =
+      'Bạn có chắc muốn xóa mục này khỏi lịch học / lịch thi?';
+  static const String scheduleSlotEditAction = 'Chỉnh sửa';
+  static const String scheduleEmptyClass =
+      'Chưa có lịch học nào. Nhấn + hoặc AI Import để thêm lịch.';
+  static const String scheduleEmptyExam = 'Chưa có lịch thi nào trong học kỳ.';
+  static const String gpaTrendTitle = 'Xu hướng GPA theo học kỳ';
+  static const String gpaTrendUnit = 'Hệ 4.0';
+  static const String gpaTrendSem1 = 'HK1-24';
+  static const String gpaTrendSem2 = 'HK2-24';
+  static const String gpaTrendSem3 = 'HK1-25';
+  static const String gpaTrendSem4 = 'HK2-25';
+  static const String addCourseSheetTitle = 'Thêm môn học mới';
+  static const String addCourseCodeLabel = 'Mã môn học';
+  static const String addCourseCodeHint = 'IT4500';
+  static const String addCourseCodeError = 'Nhập mã môn';
+  static const String addCourseNameLabel = 'Tên môn học';
+  static const String addCourseNameHint = 'Trí tuệ nhân tạo';
+  static const String addCourseNameError = 'Nhập tên môn';
+  static const String addCourseCreditsLabel = 'Số tín chỉ';
+  static const String addCourseScoreLabel = 'Điểm hệ 10';
+  static const String addCourseSubmit = 'Thêm vào bảng điểm';
+  static const String componentScoreInputLabel =
+      'Điểm thành phần (0.0 – 10.0)';
+  static const String componentScoreUpdate = 'Cập nhật';
+  static const String gpaRuleAddTitle = 'Thêm mức quy đổi điểm';
+  static const String gpaRuleFromLabel = 'Từ điểm (Hệ 10)';
+  static const String gpaRuleLetterLabel = 'Điểm chữ';
+  static const String gpaRuleScale4Label = 'Điểm hệ 4';
+  static const String gpaRulePassLabel = 'Đạt môn';
+  static const String gpaRuleAddButton = 'Thêm';
+  static const String cancelAction = 'Hủy';
   static const String scheduleFormAiBannerTitle = 'Nhập nhanh bằng AI Import';
   static const String scheduleFormAiBannerSubtitle =
       'Tải ảnh hoặc PDF thời khóa biểu để tự điền';

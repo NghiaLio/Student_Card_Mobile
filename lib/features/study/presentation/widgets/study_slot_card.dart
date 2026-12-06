@@ -14,6 +14,7 @@ class StudySlotCard extends StatelessWidget {
     this.trailingLabel,
     this.badgeLabel,
     this.badgeTone = AppBadgeTone.success,
+    this.onTap,
     super.key,
   });
 
@@ -24,10 +25,12 @@ class StudySlotCard extends StatelessWidget {
   final String? trailingLabel;
   final String? badgeLabel;
   final AppBadgeTone badgeTone;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return AppCard(
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[

@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
+import 'package:student_card_mobile/core/utils/formatters.dart';
+import 'package:student_card_mobile/di/bloc_scope.dart';
 import 'package:student_card_mobile/features/wallet/analytics/wallet_keys.dart';
+import 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_cubit.dart';
 import 'package:student_card_mobile/features/wallet/presentation/widgets/pay_receipt_row.dart';
 import 'package:student_card_mobile/features/wallet/presentation/widgets/pay_result_hero.dart';
 import 'package:student_card_mobile/features/wallet/strings/wallet_strings.dart';
@@ -16,6 +20,31 @@ class PaymentFailurePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return const BlocScope<WalletCubit>(
+      child: _PaymentFailureView(),
+    );
+  }
+}
+
+class _PaymentFailureView extends StatelessWidget {
+  const _PaymentFailureView();
+
+  @override
+  Widget build(BuildContext context) {
+    final walletState = context.watch<WalletCubit>().state;
+    final payment = walletState.pendingPayment;
+    final amountText = walletState.lastFailureReason != null
+        ? AppFormatters.formatVnd(payment.amount)
+        : WalletStrings.payAmountValue;
+    final merchantLine = walletState.lastFailureReason != null
+        ? payment.merchantLine
+        : WalletStrings.payMerchantLine;
+    final orderId = walletState.lastFailureReason != null
+        ? payment.orderId
+        : WalletStrings.payOrderIdValue;
+    final reasonBody =
+        walletState.lastFailureReason ?? WalletStrings.payFailureReasonBody;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -26,7 +55,7 @@ class PaymentFailurePage extends StatelessWidget {
           ),
           child: Column(
             children: <Widget>[
-              const Expanded(
+              Expanded(
                 child: SingleChildScrollView(
                   child: Column(
                     children: <Widget>[
@@ -35,20 +64,20 @@ class PaymentFailurePage extends StatelessWidget {
                         badgeColor: AppColors.errorContainer,
                         iconColor: AppColors.onErrorContainer,
                         title: WalletStrings.payFailureTitle,
-                        amount: WalletStrings.payAmountValue,
-                        merchant: WalletStrings.payMerchantLine,
+                        amount: amountText,
+                        merchant: merchantLine,
                       ),
-                      SizedBox(height: AppDimensions.spacingXl),
+                      const SizedBox(height: AppDimensions.spacingXl),
                       AppNoticeBanner(
                         icon: Icons.info,
                         title: WalletStrings.payFailureReasonTitle,
-                        message: WalletStrings.payFailureReasonBody,
+                        message: reasonBody,
                         tone: AppNoticeTone.error,
                       ),
-                      SizedBox(height: AppDimensions.spacingMd),
-                      _FailureReceiptCard(),
-                      SizedBox(height: AppDimensions.spacingMd),
-                      Text(
+                      const SizedBox(height: AppDimensions.spacingMd),
+                      _FailureReceiptCard(orderId: orderId),
+                      const SizedBox(height: AppDimensions.spacingMd),
+                      const Text(
                         WalletStrings.payFailureRetryNote,
                         textAlign: TextAlign.center,
                         style: AppTextStyles.bodySm,
@@ -78,7 +107,13 @@ class PaymentFailurePage extends StatelessWidget {
                       ),
                       label: WalletStrings.payFailureRetry,
                       expanded: true,
-                      onPressed: () => context.pop(),
+                      onPressed: () {
+                        if (context.canPop()) {
+                          context.pop();
+                        } else {
+                          context.go(AppRoutes.wallet);
+                        }
+                      },
                     ),
                   ),
                 ],
@@ -92,7 +127,9 @@ class PaymentFailurePage extends StatelessWidget {
 }
 
 class _FailureReceiptCard extends StatelessWidget {
-  const _FailureReceiptCard();
+  const _FailureReceiptCard({required this.orderId});
+
+  final String orderId;
 
   @override
   Widget build(BuildContext context) {
@@ -104,9 +141,9 @@ class _FailureReceiptCard extends StatelessWidget {
         key: const ValueKey<String>(WalletKeys.payFailureScreen),
         child: Column(
           children: <Widget>[
-            const PayReceiptRow(
+            PayReceiptRow(
               label: WalletStrings.receiptOrderIdLabel,
-              value: WalletStrings.payOrderIdValue,
+              value: orderId,
             ),
             const Divider(height: AppDimensions.outlineWidth),
             PayReceiptRow(

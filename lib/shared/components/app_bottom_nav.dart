@@ -93,7 +93,6 @@ class _BottomNavItemButton extends StatelessWidget {
                 ),
                 child: Icon(
                   item.icon,
-                  fill: active ? 1 : 0,
                   size: AppDimensions.iconSize,
                   color: foreground,
                 ),

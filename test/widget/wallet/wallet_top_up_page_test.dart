@@ -70,4 +70,14 @@ void main() {
     expect(tester.widget<TextField>(field).controller?.text, '500.000');
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('WalletTopUpPage validates minimum amount', (tester) async {
+    await pumpTopUp(tester);
+    final field = find.byKey(
+      const ValueKey<String>(WalletKeys.topUpAmountInput),
+    );
+    await tester.enterText(field, '5000');
+    await tester.pumpAndSettle();
+    expect(find.text('Số tiền nạp tối thiểu 10.000 đ'), findsOneWidget);
+  });
 }

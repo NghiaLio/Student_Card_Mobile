@@ -3,12 +3,19 @@ import 'package:flutter/material.dart';
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
-import 'package:student_card_mobile/features/study/data/study_grading_config_data.dart';
+import 'package:student_card_mobile/features/study/presentation/cubit/study_cubit.dart';
 import 'package:student_card_mobile/features/study/strings/study_strings.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
 
 class GpaScaleRulesTable extends StatelessWidget {
-  const GpaScaleRulesTable({super.key});
+  const GpaScaleRulesTable({
+    required this.rules,
+    this.onRemoveRule,
+    super.key,
+  });
+
+  final List<GpaRuleItem> rules;
+  final ValueChanged<int>? onRemoveRule;
 
   @override
   Widget build(BuildContext context) {
@@ -52,9 +59,14 @@ class GpaScaleRulesTable extends StatelessWidget {
               ],
             ),
           ),
-          for (final rule in StudyGradingConfigData.scaleRules) ...<Widget>[
+          for (final (int index, rule) in rules.indexed) ...<Widget>[
             const Divider(height: AppDimensions.outlineWidth),
-            _ScaleRuleRow(rule: rule),
+            _ScaleRuleRow(
+              rule: rule,
+              onLongPress: onRemoveRule != null && rules.length > 1
+                  ? () => onRemoveRule!(index)
+                  : null,
+            ),
           ],
         ],
       ),
@@ -63,13 +75,14 @@ class GpaScaleRulesTable extends StatelessWidget {
 }
 
 class _ScaleRuleRow extends StatelessWidget {
-  const _ScaleRuleRow({required this.rule});
+  const _ScaleRuleRow({required this.rule, this.onLongPress});
 
-  final ScaleRuleRecord rule;
+  final GpaRuleItem rule;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    final row = Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppDimensions.spacingLg,
         vertical: AppDimensions.spacingMd,
@@ -78,7 +91,7 @@ class _ScaleRuleRow extends StatelessWidget {
         children: <Widget>[
           Expanded(
             child: Text(
-              rule.from,
+              rule.fromLabel,
               style: AppTextStyles.monoMd.copyWith(
                 fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
               ),
@@ -87,7 +100,7 @@ class _ScaleRuleRow extends StatelessWidget {
           Expanded(child: Text(rule.letter, style: AppTextStyles.labelLg)),
           Expanded(
             child: Text(
-              rule.scale4,
+              rule.scale4Label,
               style: AppTextStyles.monoMd.copyWith(
                 fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
               ),
@@ -95,7 +108,7 @@ class _ScaleRuleRow extends StatelessWidget {
           ),
           Expanded(
             child: Text(
-              rule.result,
+              rule.resultLabel,
               textAlign: TextAlign.right,
               style: AppTextStyles.labelSm.copyWith(
                 color: rule.pass ? AppColors.success : AppColors.error,
@@ -105,5 +118,7 @@ class _ScaleRuleRow extends StatelessWidget {
         ],
       ),
     );
+    if (onLongPress == null) return row;
+    return InkWell(onLongPress: onLongPress, child: row);
   }
 }

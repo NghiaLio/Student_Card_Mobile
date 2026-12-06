@@ -50,10 +50,14 @@ void main() {
     }
   });
 
-  testWidgets('GradesPage toggles course GPA inclusion', (tester) async {
+  testWidgets('GradesPage toggles course GPA inclusion and recalculates GPA', (
+    tester,
+  ) async {
     await pumpGrades(tester);
     final excludedCourse = StudyGradesData.courses.last;
     expect(find.text(StudyStrings.gpaExcludeLabel), findsOneWidget);
+    expect(find.text('3.68'), findsOneWidget);
+    expect(find.text('96 / 132'), findsOneWidget);
 
     final checkbox = find.byKey(
       ValueKey<String>('${StudyKeys.gpaCourseCheckbox}${excludedCourse.name}'),
@@ -63,6 +67,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(StudyStrings.gpaExcludeLabel), findsNothing);
     expect(find.text(StudyStrings.gpaIncludeLabel), findsNWidgets(3));
+    expect(find.text('3.67'), findsOneWidget);
+    expect(find.text('97 / 132'), findsOneWidget);
   });
 
   testWidgets('GradesPage shows AppBadge for each letter grade', (

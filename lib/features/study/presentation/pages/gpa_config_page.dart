@@ -1,32 +1,135 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
+import 'package:student_card_mobile/di/bloc_scope.dart';
 import 'package:student_card_mobile/features/study/analytics/study_keys.dart';
 import 'package:student_card_mobile/features/study/data/study_grading_config_data.dart';
+import 'package:student_card_mobile/features/study/presentation/cubit/study_cubit.dart';
 import 'package:student_card_mobile/features/study/presentation/widgets/gpa_scale_rules_table.dart';
 import 'package:student_card_mobile/features/study/strings/study_strings.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
 
-class GpaConfigPage extends StatefulWidget {
+class GpaConfigPage extends StatelessWidget {
   const GpaConfigPage({super.key});
 
   @override
-  State<GpaConfigPage> createState() => _GpaConfigPageState();
+  Widget build(BuildContext context) {
+    return const BlocScope<StudyCubit>(
+      child: _GpaConfigView(),
+    );
+  }
 }
 
-class _GpaConfigPageState extends State<GpaConfigPage> {
-  String _scalePreset = StudyGradingConfigData.scalePresetOptions.first;
-  String _scale = StudyGradingConfigData.scaleOptions.first;
-  String _weight = StudyGradingConfigData.weightOptions.first;
-  String _retake = StudyGradingConfigData.retakeOptions.first;
-  String _rounding = StudyGradingConfigData.roundingOptions.first;
-  bool _includeFailed = true;
+class _GpaConfigView extends StatefulWidget {
+  const _GpaConfigView();
+
+  @override
+  State<_GpaConfigView> createState() => _GpaConfigViewState();
+}
+
+class _GpaConfigViewState extends State<_GpaConfigView> {
+  Future<void> _onAddLevel() async {
+    final formKey = GlobalKey<FormState>();
+    final fromCtrl = TextEditingController(text: '7.0');
+    final letterCtrl = TextEditingController(text: 'B');
+    final scale4Ctrl = TextEditingController(text: '3.0');
+    var pass = true;
+    final cubit = context.read<StudyCubit>();
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text(
+            StudyStrings.gpaRuleAddTitle,
+            style: AppTextStyles.titleLg,
+          ),
+          content: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                AppTextField(
+                  label: StudyStrings.gpaRuleFromLabel,
+                  controller: fromCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  validator: (v) {
+                    final n = double.tryParse((v ?? '').replaceAll(',', '.'));
+                    return (n == null || n < 0 || n > 10) ? '0.0 – 10.0' : null;
+                  },
+                ),
+                const SizedBox(height: AppDimensions.spacingSm),
+                AppTextField(
+                  label: StudyStrings.gpaRuleLetterLabel,
+                  controller: letterCtrl,
+                  validator: (v) =>
+                      (v?.trim().isEmpty ?? true) ? 'Nhập chữ' : null,
+                ),
+                const SizedBox(height: AppDimensions.spacingSm),
+                AppTextField(
+                  label: StudyStrings.gpaRuleScale4Label,
+                  controller: scale4Ctrl,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  validator: (v) {
+                    final n = double.tryParse((v ?? '').replaceAll(',', '.'));
+                    return (n == null || n < 0 || n > 4) ? '0.0 – 4.0' : null;
+                  },
+                ),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: pass,
+                  title: const Text(
+                    StudyStrings.gpaRulePassLabel,
+                    style: AppTextStyles.bodyMd,
+                  ),
+                  onChanged: (v) => setDialogState(() => pass = v ?? pass),
+                ),
+              ],
+            ),
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text(StudyStrings.cancelAction),
+            ),
+            TextButton(
+              onPressed: () {
+                if (!(formKey.currentState?.validate() ?? false)) return;
+                cubit.addGpaRule(
+                  GpaRuleItem(
+                    minScore: double.parse(
+                      fromCtrl.text.trim().replaceAll(',', '.'),
+                    ),
+                    letter: letterCtrl.text.trim().toUpperCase(),
+                    scale4: double.parse(
+                      scale4Ctrl.text.trim().replaceAll(',', '.'),
+                    ),
+                    pass: pass,
+                  ),
+                );
+                Navigator.of(dialogContext).pop();
+              },
+              child: const Text(StudyStrings.gpaRuleAddButton),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final state = context.watch<StudyCubit>().state;
+    final cubit = context.read<StudyCubit>();
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Column(
@@ -46,41 +149,34 @@ class _GpaConfigPageState extends State<GpaConfigPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  _buildGeneralSection(),
+                  _buildGeneralSection(state, cubit),
                   const SizedBox(height: AppDimensions.spacingXl),
-                  _buildRulesSection(context),
+                  _buildRulesSection(context, state, cubit),
                 ],
               ),
             ),
           ),
         ],
       ),
-      bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
-          border: Border(top: BorderSide(color: AppColors.outlineVariant)),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppDimensions.pageMargin,
-            vertical: AppDimensions.spacingMd,
-          ),
-          child: AppButton(
-            key: const ValueKey<String>(StudyKeys.gpaConfigSaveButton),
-            label: StudyStrings.gpaConfigSave,
-            expanded: true,
-            onPressed: () {
-              // TODO(student-card-team): call PUT /api/students/{id}/grading-config
-              // and refetch GPA when the API client is wired.
-              context.pop();
-            },
-          ),
+      bottomNavigationBar: AppBottomBar(
+        child: AppButton(
+          key: const ValueKey<String>(StudyKeys.gpaConfigSaveButton),
+          label: StudyStrings.gpaConfigSave,
+          expanded: true,
+          onPressed: () {
+            showAppSnackBar(
+              context,
+              'Đã lưu công thức & tính lại GPA (${state.formattedGpa4})',
+              isSuccess: true,
+            );
+            context.pop();
+          },
         ),
       ),
     );
   }
 
-  Widget _buildGeneralSection() {
+  Widget _buildGeneralSection(StudyState state, StudyCubit cubit) {
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,20 +191,20 @@ class _GpaConfigPageState extends State<GpaConfigPage> {
               Expanded(
                 child: AppSelectField(
                   label: StudyStrings.gpaConfigScalePresetLabel,
-                  value: _scalePreset,
+                  value: state.scalePreset,
                   items: StudyGradingConfigData.scalePresetOptions,
-                  onChanged: (value) =>
-                      setState(() => _scalePreset = value ?? _scalePreset),
+                  onChanged: (value) => cubit.updateGpaConfig(
+                    scalePreset: value,
+                  ),
                 ),
               ),
               const SizedBox(width: AppDimensions.spacingMd),
               Expanded(
                 child: AppSelectField(
                   label: StudyStrings.gpaConfigScaleLabel,
-                  value: _scale,
+                  value: state.scale,
                   items: StudyGradingConfigData.scaleOptions,
-                  onChanged: (value) =>
-                      setState(() => _scale = value ?? _scale),
+                  onChanged: (value) => cubit.updateGpaConfig(scale: value),
                 ),
               ),
             ],
@@ -116,9 +212,9 @@ class _GpaConfigPageState extends State<GpaConfigPage> {
           const SizedBox(height: AppDimensions.spacingMd),
           AppSelectField(
             label: StudyStrings.gpaConfigWeightLabel,
-            value: _weight,
+            value: state.weight,
             items: StudyGradingConfigData.weightOptions,
-            onChanged: (value) => setState(() => _weight = value ?? _weight),
+            onChanged: (value) => cubit.updateGpaConfig(weight: value),
           ),
           const SizedBox(height: AppDimensions.spacingMd),
           Row(
@@ -126,20 +222,18 @@ class _GpaConfigPageState extends State<GpaConfigPage> {
               Expanded(
                 child: AppSelectField(
                   label: StudyStrings.gpaConfigRetakeLabel,
-                  value: _retake,
+                  value: state.retake,
                   items: StudyGradingConfigData.retakeOptions,
-                  onChanged: (value) =>
-                      setState(() => _retake = value ?? _retake),
+                  onChanged: (value) => cubit.updateGpaConfig(retake: value),
                 ),
               ),
               const SizedBox(width: AppDimensions.spacingMd),
               Expanded(
                 child: AppSelectField(
                   label: StudyStrings.gpaConfigRoundingLabel,
-                  value: _rounding,
+                  value: state.rounding,
                   items: StudyGradingConfigData.roundingOptions,
-                  onChanged: (value) =>
-                      setState(() => _rounding = value ?? _rounding),
+                  onChanged: (value) => cubit.updateGpaConfig(rounding: value),
                 ),
               ),
             ],
@@ -163,9 +257,10 @@ class _GpaConfigPageState extends State<GpaConfigPage> {
                   key: const ValueKey<String>(
                     '${StudyKeys.gpaConfigScreen}.include_failed',
                   ),
-                  value: _includeFailed,
-                  onChanged: (value) =>
-                      setState(() => _includeFailed = value ?? _includeFailed),
+                  value: state.includeFailed,
+                  onChanged: (value) => cubit.updateGpaConfig(
+                    includeFailed: value ?? state.includeFailed,
+                  ),
                 ),
               ],
             ),
@@ -175,7 +270,11 @@ class _GpaConfigPageState extends State<GpaConfigPage> {
     );
   }
 
-  Widget _buildRulesSection(BuildContext context) {
+  Widget _buildRulesSection(
+    BuildContext context,
+    StudyState state,
+    StudyCubit cubit,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -188,7 +287,7 @@ class _GpaConfigPageState extends State<GpaConfigPage> {
             ),
             TextButton(
               key: const ValueKey<String>(StudyKeys.gpaConfigAddLevelButton),
-              onPressed: () {},
+              onPressed: _onAddLevel,
               style: TextButton.styleFrom(
                 foregroundColor: AppColors.onPrimaryContainer,
                 textStyle: AppTextStyles.labelSm,
@@ -198,7 +297,10 @@ class _GpaConfigPageState extends State<GpaConfigPage> {
           ],
         ),
         const SizedBox(height: AppDimensions.spacingMd),
-        const GpaScaleRulesTable(),
+        GpaScaleRulesTable(
+          rules: state.gpaRules,
+          onRemoveRule: cubit.removeGpaRule,
+        ),
       ],
     );
   }

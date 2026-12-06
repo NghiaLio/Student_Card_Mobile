@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
@@ -16,8 +17,15 @@ class AppTextField extends StatelessWidget {
     this.style,
     this.errorText,
     this.enabled = true,
+    this.readOnly = false,
     this.maxLength,
+    this.maxLines = 1,
     this.textInputAction,
+    this.inputFormatters,
+    this.validator,
+    this.autofillHints,
+    this.focusNode,
+    this.onTap,
     this.onSubmitted,
     this.onChanged,
     this.semanticLabel,
@@ -34,8 +42,15 @@ class AppTextField extends StatelessWidget {
   final TextStyle? style;
   final String? errorText;
   final bool enabled;
+  final bool readOnly;
   final int? maxLength;
+  final int maxLines;
   final TextInputAction? textInputAction;
+  final List<TextInputFormatter>? inputFormatters;
+  final FormFieldValidator<String>? validator;
+  final Iterable<String>? autofillHints;
+  final FocusNode? focusNode;
+  final VoidCallback? onTap;
   final ValueChanged<String>? onSubmitted;
   final ValueChanged<String>? onChanged;
   final String? semanticLabel;
@@ -52,14 +67,21 @@ class AppTextField extends StatelessWidget {
         Semantics(
           container: semanticLabel != null,
           label: semanticLabel,
-          child: TextField(
+          child: TextFormField(
             controller: controller,
+            focusNode: focusNode,
             keyboardType: keyboardType,
             obscureText: obscureText,
             enabled: enabled,
+            readOnly: readOnly,
             maxLength: maxLength,
+            maxLines: maxLines,
             textInputAction: textInputAction,
-            onSubmitted: onSubmitted,
+            inputFormatters: inputFormatters,
+            validator: validator,
+            autofillHints: autofillHints,
+            onTap: onTap,
+            onFieldSubmitted: onSubmitted,
             onChanged: onChanged,
             style: style ?? AppTextStyles.bodyMd,
             decoration: InputDecoration(

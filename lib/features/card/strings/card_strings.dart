@@ -59,7 +59,12 @@ abstract final class CardStrings {
   static const String pinDotsSemanticLabel =
       'Đã nhập {filled} trên {total} chữ số';
   static const String pinBackspace = 'Xóa một số';
-  static const String pinDigits = '0123456789';
+  static const String pinDigits = '1234567890';
+  static const int pinDigitCount = 6;
+  static const String pinDemoHint = 'PIN demo: 246810';
+  static const String pinDemoPrefix = 'PIN hiện tại (demo): ';
+  static const String pinShowTooltip = 'Hiện mã PIN';
+  static const String pinHideTooltip = 'Ẩn mã PIN';
   static const String pinErrorTitle = 'Mã PIN không đúng, còn 8 lần thử';
   static const String pinErrorBody =
       'Sai 3 lần sẽ tạm khóa 5 phút; sai 9 lần thẻ sẽ khóa cứng.';
@@ -84,6 +89,13 @@ abstract final class CardStrings {
   static const String photoSizeBadge = '8.4 KB / 15 KB';
   static const String photoDimensions = '180×240';
   static const String photoPickAction = 'Chọn ảnh mới (JPEG / PNG)';
+  static const String photoSourceTitle = 'Chọn nguồn ảnh thẻ';
+  static const String photoSourceGallery = 'Chọn từ thư viện ảnh';
+  static const String photoSourceCamera = 'Chụp ảnh mới';
+  static const String photoDeleteTitle = 'Xóa ảnh thẻ sinh viên?';
+  static const String photoDeleteConfirmMessage =
+      'Ảnh trên chip Java Card sẽ bị xóa và cần xác thực lại khi cập nhật mới.';
+  static const String photoEmptyLabel = 'Chưa có ảnh';
   static const String photoNote =
       'Hệ thống tự động thu gọn về 180×240 và nén dưới 15 KB trước khi lưu vào chip.';
   static const String photoPinTitle = 'Xác thực mã PIN 6 số';

@@ -4,7 +4,7 @@ import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
 import 'package:student_card_mobile/features/study/analytics/study_keys.dart';
-import 'package:student_card_mobile/features/study/data/study_grades_data.dart';
+import 'package:student_card_mobile/features/study/presentation/cubit/study_cubit.dart';
 import 'package:student_card_mobile/features/study/strings/study_strings.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
 
@@ -17,7 +17,7 @@ class GradeCourseCard extends StatelessWidget {
     super.key,
   });
 
-  final GradeCourseRecord course;
+  final GradeCourseItem course;
   final bool includeInGpa;
   final ValueChanged<bool> onToggleInclude;
   final VoidCallback? onTap;
@@ -38,7 +38,7 @@ class GradeCourseCard extends StatelessWidget {
                   children: <Widget>[
                     Text(course.name, style: AppTextStyles.labelLg),
                     Text(
-                      course.meta,
+                      course.metaLine,
                       style: AppTextStyles.bodySm.copyWith(
                         fontFeatures: const <FontFeature>[
                           FontFeature.tabularFigures(),
@@ -50,9 +50,9 @@ class GradeCourseCard extends StatelessWidget {
               ),
               const SizedBox(width: AppDimensions.spacingMd),
               Text(
-                course.grade4,
+                course.score4Label,
                 style: AppTextStyles.monoMd.copyWith(
-                  color: course.includeInGpa
+                  color: includeInGpa
                       ? AppColors.onSurface
                       : AppColors.onSurfaceVariant,
                   fontFeatures: const <FontFeature>[
@@ -63,9 +63,7 @@ class GradeCourseCard extends StatelessWidget {
               const SizedBox(width: AppDimensions.spacingSm),
               AppBadge(
                 label: course.letter,
-                tone: course.successTone
-                    ? AppBadgeTone.success
-                    : AppBadgeTone.neutral,
+                tone: course.pass ? AppBadgeTone.success : AppBadgeTone.neutral,
                 showDot: false,
               ),
             ],

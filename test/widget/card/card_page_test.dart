@@ -1,5 +1,7 @@
+import 'package:barcode_widget/barcode_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import 'package:student_card_mobile/core/theme/app_theme.dart';
 import 'package:student_card_mobile/features/card/presentation/pages/card_page.dart';
@@ -31,16 +33,24 @@ void main() {
     expect(find.text(CardStrings.editPhotoTitle), findsOneWidget);
   });
 
-  testWidgets('CardPage opens code dialog and switches tabs', (tester) async {
+  testWidgets('CardPage opens code dialog with real QR, Barcode and timer', (
+    tester,
+  ) async {
     await pumpCard(tester);
     await tester.tap(find.text(CardStrings.showCode));
     await tester.pumpAndSettle();
     expect(find.byType(CardCodeDialog), findsOneWidget);
     expect(find.text(CardStrings.dialogTitle), findsOneWidget);
     expect(find.text(CardStrings.qrPayload), findsOneWidget);
+    expect(find.byType(QrImageView), findsOneWidget);
+    expect(find.text('Tự làm mới 58s'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('Tự làm mới 56s'), findsOneWidget);
 
     await tester.tap(find.text(CardStrings.tabBarcode));
     await tester.pumpAndSettle();
+    expect(find.byType(BarcodeWidget), findsOneWidget);
     expect(find.text(CardStrings.barcodeOwner), findsOneWidget);
     expect(find.text(CardStrings.qrPayload), findsNothing);
 

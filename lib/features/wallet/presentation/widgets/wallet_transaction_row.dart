@@ -10,6 +10,7 @@ class WalletTransactionRow extends StatelessWidget {
     required this.meta,
     required this.amount,
     this.amountColor,
+    this.onTap,
     super.key,
   });
 
@@ -17,10 +18,11 @@ class WalletTransactionRow extends StatelessWidget {
   final String meta;
   final String amount;
   final Color? amountColor;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    final content = Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppDimensions.spacingLg,
         vertical: AppDimensions.spacingMd,
@@ -54,5 +56,7 @@ class WalletTransactionRow extends StatelessWidget {
         ],
       ),
     );
+    if (onTap == null) return content;
+    return InkWell(onTap: onTap, child: content);
   }
 }

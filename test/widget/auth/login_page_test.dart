@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:student_card_mobile/core/theme/app_theme.dart';
+import 'package:student_card_mobile/features/auth/analytics/auth_keys.dart';
 import 'package:student_card_mobile/features/dashboard/strings/dashboard_strings.dart';
 import 'package:student_card_mobile/routes/app_router.dart';
 import 'package:student_card_mobile/shared/strings/app_strings.dart';
@@ -50,5 +51,26 @@ void main() {
     );
     await tester.pump();
     expect(obscuredCount(), 0);
+  });
+
+  testWidgets('LoginPage toggles remember device and validates empty fields', (
+    tester,
+  ) async {
+    await pumpLogin(tester);
+    final checkbox = find.byKey(
+      const ValueKey<String>(AuthKeys.rememberCheckbox),
+    );
+    expect(tester.widget<Checkbox>(checkbox).value, isTrue);
+    await tester.tap(checkbox);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Checkbox>(checkbox).value, isFalse);
+
+    await tester.enterText(
+      find.byKey(const ValueKey<String>(AuthKeys.emailField)),
+      '',
+    );
+    await tester.tap(find.text(AppStrings.loginSubmit));
+    await tester.pumpAndSettle();
+    expect(find.text('Vui lòng nhập MSSV hoặc email sinh viên'), findsOneWidget);
   });
 }

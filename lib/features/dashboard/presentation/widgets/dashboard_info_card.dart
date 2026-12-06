@@ -12,6 +12,7 @@ class DashboardInfoCard extends StatelessWidget {
     required this.time,
     required this.title,
     required this.meta,
+    this.onTap,
     super.key,
   });
 
@@ -20,10 +21,12 @@ class DashboardInfoCard extends StatelessWidget {
   final String time;
   final String title;
   final String meta;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return AppCard(
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -32,17 +35,27 @@ class DashboardInfoCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   eyebrow,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.labelSm.copyWith(color: eyebrowColor),
                 ),
               ),
+              const SizedBox(width: AppDimensions.spacingSm),
               Text(time, style: AppTextStyles.monoMd),
             ],
           ),
           const SizedBox(height: AppDimensions.spacingSm),
-          Text(title, style: AppTextStyles.titleLg),
+          Text(
+            title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.titleLg,
+          ),
           const SizedBox(height: AppDimensions.spacingXs),
           Text(
             meta,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: AppTextStyles.bodySm.copyWith(
               color: AppColors.onSurfaceVariant,
             ),

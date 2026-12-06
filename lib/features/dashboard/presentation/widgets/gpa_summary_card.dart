@@ -8,8 +8,15 @@ import 'package:student_card_mobile/features/dashboard/strings/dashboard_strings
 import 'package:student_card_mobile/shared/components/components.dart';
 
 class GpaSummaryCard extends StatelessWidget {
-  const GpaSummaryCard({this.onTap, super.key});
+  const GpaSummaryCard({
+    this.gpaText = DashboardStrings.gpaValue,
+    this.creditsText = DashboardStrings.creditsValue,
+    this.onTap,
+    super.key,
+  });
 
+  final String gpaText;
+  final String creditsText;
   final VoidCallback? onTap;
 
   @override
@@ -35,7 +42,7 @@ class GpaSummaryCard extends StatelessWidget {
                   textBaseline: TextBaseline.alphabetic,
                   children: <Widget>[
                     Text(
-                      DashboardStrings.gpaValue,
+                      gpaText,
                       style: AppTextStyles.headlineLg.copyWith(
                         fontFamily: AppFonts.monoFallback,
                         fontFeatures: const <FontFeature>[
@@ -44,13 +51,16 @@ class GpaSummaryCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: AppDimensions.spacingSm),
-                    Text(
-                      DashboardStrings.creditsValue,
-                      style: AppTextStyles.bodySm.copyWith(
-                        color: AppColors.onSurfaceVariant,
-                        fontFeatures: const <FontFeature>[
-                          FontFeature.tabularFigures(),
-                        ],
+                    Flexible(
+                      child: Text(
+                        creditsText,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.bodySm.copyWith(
+                          color: AppColors.onSurfaceVariant,
+                          fontFeatures: const <FontFeature>[
+                            FontFeature.tabularFigures(),
+                          ],
+                        ),
                       ),
                     ),
                   ],

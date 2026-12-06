@@ -125,6 +125,16 @@ abstract final class WalletStrings {
   static const String vietqrCopyContentSemanticLabel =
       'Sao chép nội dung chuyển khoản';
   static const String vietqrDone = 'Tôi đã chuyển khoản';
+  static const String topUpConfirmTitle = 'Xác nhận nạp tiền';
+  static const String topUpConfirmAction = 'Xác nhận nạp';
+  static const String txDetailLabel = 'Chi tiết';
+  static const String txDetailClose = 'Đóng';
+  static const String txEmptyMessage = 'Chưa có giao dịch nào.';
+  static const String scanCameraUnavailable =
+      'Chưa cấp quyền camera hoặc thiết bị không hỗ trợ quét trực tiếp.';
+  static const String hiddenBalanceMask = '•••.••• đ';
+  static const String vietqrExpired = 'Hết hạn';
+  static const String vietqrRegenerate = 'Tạo mã mới';
 
   static const String navHome = AppStrings.navHome;
   static const String navCard = AppStrings.navCard;

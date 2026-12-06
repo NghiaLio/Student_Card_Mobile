@@ -12,6 +12,7 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.expanded = false,
     this.compact = false,
+    this.isLoading = false,
     this.variant = AppButtonVariant.primary,
     super.key,
   });
@@ -21,6 +22,7 @@ class AppButton extends StatelessWidget {
   final IconData? icon;
   final bool expanded;
   final bool compact;
+  final bool isLoading;
   final AppButtonVariant variant;
 
   @override
@@ -46,40 +48,68 @@ class AppButton extends StatelessWidget {
         AppColors.error.withValues(alpha: 0.2),
       ),
     };
-    final enabled = onPressed != null;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: enabled ? background : AppColors.surfaceDim,
-        borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-        border: border == null ? null : Border.all(color: border),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onPressed,
+    final enabled = onPressed != null && !isLoading;
+    final effectiveForeground = enabled
+        ? foreground
+        : (isLoading ? foreground : AppColors.onSurfaceVariant);
+
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: label,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: enabled || isLoading ? background : AppColors.surfaceDim,
           borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: compact
-                  ? AppDimensions.spacingMd
-                  : AppDimensions.spacingLg,
-              vertical: compact
-                  ? AppDimensions.spacingSm
-                  : AppDimensions.spacingMd,
-            ),
-            child: Row(
-              mainAxisSize: expanded ? MainAxisSize.max : MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                if (icon != null) ...<Widget>[
-                  Icon(icon, size: AppDimensions.iconSize, color: foreground),
-                  const SizedBox(width: AppDimensions.spacingXs),
+          border: border == null ? null : Border.all(color: border),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: enabled ? onPressed : null,
+            borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: compact
+                    ? AppDimensions.spacingMd
+                    : AppDimensions.spacingLg,
+                vertical: compact
+                    ? AppDimensions.spacingSm
+                    : AppDimensions.spacingMd,
+              ),
+              child: Row(
+                mainAxisSize: expanded ? MainAxisSize.max : MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  if (isLoading) ...<Widget>[
+                    SizedBox.square(
+                      dimension: AppDimensions.iconSizeSm,
+                      child: CircularProgressIndicator(
+                        strokeWidth: AppDimensions.loaderStrokeWidth,
+                        color: effectiveForeground,
+                      ),
+                    ),
+                    const SizedBox(width: AppDimensions.spacingSm),
+                  ] else if (icon != null) ...<Widget>[
+                    Icon(
+                      icon,
+                      size: AppDimensions.iconSize,
+                      color: effectiveForeground,
+                    ),
+                    const SizedBox(width: AppDimensions.spacingXs),
+                  ],
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.labelLg.copyWith(
+                        color: effectiveForeground,
+                      ),
+                    ),
+                  ),
                 ],
-                Text(
-                  label,
-                  style: AppTextStyles.labelLg.copyWith(color: foreground),
-                ),
-              ],
+              ),
             ),
           ),
         ),

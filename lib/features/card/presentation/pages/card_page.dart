@@ -15,7 +15,9 @@ import 'package:student_card_mobile/routes/app_routes.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
 
 class CardPage extends StatelessWidget {
-  const CardPage({super.key});
+  const CardPage({this.showBottomNav = true, super.key});
+
+  final bool showBottomNav;
 
   @override
   Widget build(BuildContext context) {
@@ -89,39 +91,41 @@ class CardPage extends StatelessWidget {
           ),
         ],
       ),
-      bottomNavigationBar: AppBottomNav(
-        currentIndex: 1,
-        items: const <AppBottomNavItem>[
-          AppBottomNavItem(
-            label: CardStrings.navHome,
-            icon: Icons.home,
-          ),
-          AppBottomNavItem(
-            label: CardStrings.navCard,
-            icon: Icons.credit_card,
-          ),
-          AppBottomNavItem(
-            label: CardStrings.navStudy,
-            icon: Icons.calendar_today,
-          ),
-          AppBottomNavItem(
-            label: CardStrings.navWallet,
-            icon: Icons.account_balance_wallet,
-          ),
-        ],
-        onDestinationSelected: (index) {
-          switch (index) {
-            case 0:
-              context.go(AppRoutes.dashboard);
-            case 2:
-              context.go(AppRoutes.study);
-            case 3:
-              context.go(AppRoutes.wallet);
-            default:
-              break;
-          }
-        },
-      ),
+      bottomNavigationBar: showBottomNav
+          ? AppBottomNav(
+              currentIndex: 1,
+              items: const <AppBottomNavItem>[
+                AppBottomNavItem(
+                  label: CardStrings.navHome,
+                  icon: Icons.home,
+                ),
+                AppBottomNavItem(
+                  label: CardStrings.navCard,
+                  icon: Icons.credit_card,
+                ),
+                AppBottomNavItem(
+                  label: CardStrings.navStudy,
+                  icon: Icons.calendar_today,
+                ),
+                AppBottomNavItem(
+                  label: CardStrings.navWallet,
+                  icon: Icons.account_balance_wallet,
+                ),
+              ],
+              onDestinationSelected: (index) {
+                switch (index) {
+                  case 0:
+                    context.go(AppRoutes.dashboard);
+                  case 2:
+                    context.go(AppRoutes.study);
+                  case 3:
+                    context.go(AppRoutes.wallet);
+                  default:
+                    break;
+                }
+              },
+            )
+          : null,
     );
   }
 

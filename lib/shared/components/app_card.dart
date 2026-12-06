@@ -23,27 +23,31 @@ class AppCard extends StatelessWidget {
       padding: padding ?? const EdgeInsets.all(AppDimensions.spacingLg),
       child: child,
     );
-    final card = DecoratedBox(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(
-          color: AppColors.outlineVariant,
-        ),
-      ),
-      child: content,
-    );
     if (onTap == null) {
-      return card;
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(radius),
+          border: Border.all(
+            color: AppColors.outlineVariant,
+          ),
+        ),
+        child: content,
+      );
     }
     return Material(
-      color: Colors.transparent,
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius),
+        side: const BorderSide(color: AppColors.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(radius),
         hoverColor: AppColors.surfaceContainer,
         highlightColor: AppColors.surfaceContainer,
-        child: card,
+        child: content,
       ),
     );
   }

@@ -23,8 +23,15 @@ abstract final class DashboardStrings {
   static const String nextClassEyebrow = 'TIẾT HỌC TIẾP THEO';
   static const String nextClassTime = '09:30 – 11:30';
   static const String nextClassTitle = 'Phát triển ứng dụng di động';
+  static const String nextClassTodayPrefix = 'Hôm nay · ';
   static const String nextClassMeta =
       'Hôm nay · Phòng B304 · Giảng viên Trần Minh';
+  static const String profileCardAction = 'Hồ sơ thẻ sinh viên';
+  static const String logoutAction = 'Đăng xuất';
+  static const String logoutConfirmTitle = 'Đăng xuất tài khoản?';
+  static const String logoutConfirmMessage =
+      'Bạn có chắc muốn đăng xuất khỏi ứng dụng Smart Student Card?';
+  static const String hiddenBalanceMask = '•••.••• đ';
 
   static const String nextExamEyebrow = 'LỊCH THI GẦN NHẤT';
   static const String nextExamTime = '12/12 · 07:30';

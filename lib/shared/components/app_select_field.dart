@@ -45,7 +45,14 @@ class AppSelectField extends StatelessWidget {
                 value: value,
                 items: <DropdownMenuItem<String>>[
                   for (final item in items)
-                    DropdownMenuItem<String>(value: item, child: Text(item)),
+                    DropdownMenuItem<String>(
+                      value: item,
+                      child: Text(
+                        item,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                 ],
                 onChanged: onChanged,
                 isExpanded: true,

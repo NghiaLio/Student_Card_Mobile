@@ -1,31 +1,51 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
+import 'package:student_card_mobile/di/bloc_scope.dart';
 import 'package:student_card_mobile/features/card/analytics/card_keys.dart';
+import 'package:student_card_mobile/features/card/presentation/cubit/card_cubit.dart';
 import 'package:student_card_mobile/features/card/strings/card_strings.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
 
-class CardProfilePage extends StatefulWidget {
+class CardProfilePage extends StatelessWidget {
   const CardProfilePage({super.key});
 
   @override
-  State<CardProfilePage> createState() => _CardProfilePageState();
+  Widget build(BuildContext context) {
+    return const BlocScope<CardCubit>(
+      child: _CardProfileView(),
+    );
+  }
 }
 
-class _CardProfilePageState extends State<CardProfilePage> {
-  late final TextEditingController _emailController = TextEditingController(
-    text: CardStrings.profileEmailValue,
-  );
-  late final TextEditingController _classController = TextEditingController(
-    text: CardStrings.profileClassValue,
-  );
-  late final TextEditingController _majorController = TextEditingController(
-    text: CardStrings.profileMajorValue,
-  );
+class _CardProfileView extends StatefulWidget {
+  const _CardProfileView();
+
+  @override
+  State<_CardProfileView> createState() => _CardProfileViewState();
+}
+
+class _CardProfileViewState extends State<_CardProfileView> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  late final TextEditingController _emailController;
+  late final TextEditingController _classController;
+  late final TextEditingController _majorController;
   final TextEditingController _pinController = TextEditingController();
+  String? _pinError;
+
+  @override
+  void initState() {
+    super.initState();
+    final state = context.read<CardCubit>().state;
+    _emailController = TextEditingController(text: state.email);
+    _classController = TextEditingController(text: state.className);
+    _majorController = TextEditingController(text: state.major);
+  }
 
   @override
   void dispose() {
@@ -41,78 +61,98 @@ class _CardProfilePageState extends State<CardProfilePage> {
   }
 
   void _onSave() {
-    // TODO(student-card-team): call PUT /api/cards/{cardId}/profile with
-    // email, class, major and the 6-digit PIN.
+    FocusScope.of(context).unfocus();
+    setState(() => _pinError = null);
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
+    final error = context.read<CardCubit>().updateProfile(
+      email: _emailController.text,
+      className: _classController.text,
+      major: _majorController.text,
+      pin: _pinController.text.trim(),
+    );
+    if (error != null) {
+      setState(() => _pinError = error);
+      return;
+    }
+    showAppSnackBar(
+      context,
+      'Đã ghi thông tin hồ sơ mới lên chip thẻ',
+      isSuccess: true,
+    );
     context.pop();
   }
 
   @override
   Widget build(BuildContext context) {
+    final cardState = context.watch<CardCubit>().state;
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: Column(
-        children: <Widget>[
-          AppScreenHeader(
-            key: const ValueKey<String>(CardKeys.profileScreen),
-            title: CardStrings.editProfileTitle,
-            subtitle: CardStrings.profileSubtitle,
-            onBack: _onCancel,
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppDimensions.pageMargin,
-                vertical: AppDimensions.spacingLg,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  _ProfileFieldsCard(
-                    emailController: _emailController,
-                    classController: _classController,
-                    majorController: _majorController,
+      body: GestureDetector(
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: Column(
+          children: <Widget>[
+            AppScreenHeader(
+              key: const ValueKey<String>(CardKeys.profileScreen),
+              title: CardStrings.editProfileTitle,
+              subtitle: CardStrings.profileSubtitle,
+              onBack: _onCancel,
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppDimensions.pageMargin,
+                  vertical: AppDimensions.spacingLg,
+                ),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      _ProfileFieldsCard(
+                        studentName: cardState.studentName,
+                        emailController: _emailController,
+                        classController: _classController,
+                        majorController: _majorController,
+                      ),
+                      const SizedBox(height: AppDimensions.spacingXl),
+                      _PinConfirmCard(
+                        pinController: _pinController,
+                        errorText: _pinError,
+                        onChanged: (_) => setState(() => _pinError = null),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: AppDimensions.spacingXl),
-                  _PinConfirmCard(pinController: _pinController),
-                ],
+                ),
               ),
             ),
-          ),
-        ],
-      ),
-      bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
-          border: Border(top: BorderSide(color: AppColors.outlineVariant)),
+          ],
         ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppDimensions.pageMargin,
-            vertical: AppDimensions.spacingMd,
-          ),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: AppButton(
-                  key: const ValueKey<String>(CardKeys.profileCancelButton),
-                  label: CardStrings.profileCancel,
-                  variant: AppButtonVariant.secondary,
-                  expanded: true,
-                  onPressed: _onCancel,
-                ),
+      ),
+      bottomNavigationBar: AppBottomBar(
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: AppButton(
+                key: const ValueKey<String>(CardKeys.profileCancelButton),
+                label: CardStrings.profileCancel,
+                variant: AppButtonVariant.secondary,
+                expanded: true,
+                onPressed: _onCancel,
               ),
-              const SizedBox(width: AppDimensions.spacingSm),
-              Expanded(
-                flex: 2,
-                child: AppButton(
-                  key: const ValueKey<String>(CardKeys.profileSaveButton),
-                  label: CardStrings.profileSave,
-                  expanded: true,
-                  onPressed: _onSave,
-                ),
+            ),
+            const SizedBox(width: AppDimensions.spacingSm),
+            Expanded(
+              flex: 2,
+              child: AppButton(
+                key: const ValueKey<String>(CardKeys.profileSaveButton),
+                label: CardStrings.profileSave,
+                expanded: true,
+                onPressed: _onSave,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -121,11 +161,13 @@ class _CardProfilePageState extends State<CardProfilePage> {
 
 class _ProfileFieldsCard extends StatelessWidget {
   const _ProfileFieldsCard({
+    required this.studentName,
     required this.emailController,
     required this.classController,
     required this.majorController,
   });
 
+  final String studentName;
   final TextEditingController emailController;
   final TextEditingController classController;
   final TextEditingController majorController;
@@ -142,10 +184,7 @@ class _ProfileFieldsCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    const Text(
-                      CardStrings.cardName,
-                      style: AppTextStyles.labelLg,
-                    ),
+                    Text(studentName, style: AppTextStyles.labelLg),
                     const SizedBox(height: AppDimensions.spacingXs),
                     Text(
                       CardStrings.profileFixedMeta,
@@ -174,6 +213,14 @@ class _ProfileFieldsCard extends StatelessWidget {
             controller: emailController,
             hintText: CardStrings.profileEmailHint,
             keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            validator: (value) {
+              final text = value?.trim() ?? '';
+              if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(text)) {
+                return 'Email sinh viên không hợp lệ';
+              }
+              return null;
+            },
           ),
           const SizedBox(height: AppDimensions.spacingMd),
           AppTextField(
@@ -181,12 +228,20 @@ class _ProfileFieldsCard extends StatelessWidget {
             label: CardStrings.profileClassLabel,
             controller: classController,
             hintText: CardStrings.profileClassHint,
+            textInputAction: TextInputAction.next,
+            validator: (value) => (value?.trim().isEmpty ?? true)
+                ? 'Vui lòng nhập lớp sinh hoạt'
+                : null,
           ),
           const SizedBox(height: AppDimensions.spacingMd),
           AppTextField(
             key: const ValueKey<String>(CardKeys.profileMajorInput),
             label: CardStrings.profileMajorLabel,
             controller: majorController,
+            textInputAction: TextInputAction.next,
+            validator: (value) => (value?.trim().isEmpty ?? true)
+                ? 'Vui lòng nhập chuyên ngành'
+                : null,
           ),
         ],
       ),
@@ -194,10 +249,23 @@ class _ProfileFieldsCard extends StatelessWidget {
   }
 }
 
-class _PinConfirmCard extends StatelessWidget {
-  const _PinConfirmCard({required this.pinController});
+class _PinConfirmCard extends StatefulWidget {
+  const _PinConfirmCard({
+    required this.pinController,
+    required this.errorText,
+    required this.onChanged,
+  });
 
   final TextEditingController pinController;
+  final String? errorText;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<_PinConfirmCard> createState() => _PinConfirmCardState();
+}
+
+class _PinConfirmCardState extends State<_PinConfirmCard> {
+  bool _obscure = true;
 
   @override
   Widget build(BuildContext context) {
@@ -214,11 +282,26 @@ class _PinConfirmCard extends StatelessWidget {
             key: const ValueKey<String>(CardKeys.profilePinInput),
             hintText: CardStrings.pinChangeHint,
             semanticLabel: CardStrings.photoPinSemanticLabel,
-            controller: pinController,
+            controller: widget.pinController,
             keyboardType: TextInputType.number,
-            obscureText: true,
+            obscureText: _obscure,
+            errorText: widget.errorText,
             style: AppTextStyles.monoMd,
-            maxLength: CardStrings.pinLength.length,
+            maxLength: CardStrings.pinDigitCount,
+            inputFormatters: <TextInputFormatter>[
+              FilteringTextInputFormatter.digitsOnly,
+            ],
+            onChanged: widget.onChanged,
+            suffix: IconButton(
+              onPressed: () => setState(() => _obscure = !_obscure),
+              icon: Icon(
+                _obscure
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+                size: AppDimensions.iconSize,
+                color: AppColors.onSurfaceVariant,
+              ),
+            ),
           ),
           const SizedBox(height: AppDimensions.spacingSm),
           const Text(

@@ -1,35 +1,42 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
+import 'package:student_card_mobile/di/bloc_scope.dart';
 import 'package:student_card_mobile/features/study/analytics/study_keys.dart';
 import 'package:student_card_mobile/features/study/data/study_grades_data.dart';
+import 'package:student_card_mobile/features/study/presentation/cubit/study_cubit.dart';
+import 'package:student_card_mobile/features/study/presentation/widgets/add_course_sheet.dart';
+import 'package:student_card_mobile/features/study/presentation/widgets/gpa_trend_chart_card.dart';
 import 'package:student_card_mobile/features/study/presentation/widgets/grade_course_card.dart';
 import 'package:student_card_mobile/features/study/presentation/widgets/grade_summary_card.dart';
 import 'package:student_card_mobile/features/study/strings/study_strings.dart';
 import 'package:student_card_mobile/routes/app_routes.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
 
-class GradesPage extends StatefulWidget {
+class GradesPage extends StatelessWidget {
   const GradesPage({super.key});
 
   @override
-  State<GradesPage> createState() => _GradesPageState();
+  Widget build(BuildContext context) {
+    return const BlocScope<StudyCubit>(
+      child: _GradesView(),
+    );
+  }
 }
 
-class _GradesPageState extends State<GradesPage> {
-  late final List<bool> _includeFlags = StudyGradesData.courses
-      .map((course) => course.includeInGpa)
-      .toList();
-
-  void _onToggleInclude(int index, bool value) {
-    setState(() => _includeFlags[index] = value);
-  }
+class _GradesView extends StatelessWidget {
+  const _GradesView();
 
   @override
   Widget build(BuildContext context) {
+    final state = context.watch<StudyCubit>().state;
+    final subtitle =
+        'Hệ quy chuẩn: ${state.scalePreset == 'CUSTOM' ? 'Tùy chỉnh' : state.scalePreset} (${state.scale})';
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Column(
@@ -37,7 +44,7 @@ class _GradesPageState extends State<GradesPage> {
           AppScreenHeader(
             key: const ValueKey<String>(StudyKeys.gpaScreen),
             title: StudyStrings.gpaTitle,
-            subtitle: StudyStrings.gpaSubtitle,
+            subtitle: subtitle,
             onBack: () => context.pop(),
             trailing: _GpaConfigButton(
               key: const ValueKey<String>(StudyKeys.gpaConfigButton),
@@ -53,7 +60,14 @@ class _GradesPageState extends State<GradesPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  const GradeSummaryCard(),
+                  GradeSummaryCard(
+                    cumulativeGpa: state.formattedGpa4,
+                    creditsText: state.formattedCredits,
+                    scale10Text: state.formattedGpa10,
+                    semesterGpaText: state.formattedSemesterGpa4,
+                  ),
+                  const SizedBox(height: AppDimensions.spacingLg),
+                  GpaTrendChartCard(points: state.semesterTrendPoints),
                   const SizedBox(height: AppDimensions.spacingXl),
                   Row(
                     children: <Widget>[
@@ -66,7 +80,7 @@ class _GradesPageState extends State<GradesPage> {
                           icon: Icons.upload_file,
                           compact: true,
                           expanded: true,
-                          onPressed: () {},
+                          onPressed: () => context.push(AppRoutes.aiImport),
                         ),
                       ),
                       const SizedBox(width: AppDimensions.spacingSm),
@@ -80,21 +94,21 @@ class _GradesPageState extends State<GradesPage> {
                           compact: true,
                           expanded: true,
                           variant: AppButtonVariant.secondary,
-                          onPressed: () {},
+                          onPressed: () => AddCourseSheet.show(context),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: AppDimensions.spacingXl),
-                  const Row(
+                  Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
-                      Text(
+                      const Text(
                         StudyGradesData.listTitle,
                         style: AppTextStyles.titleLg,
                       ),
                       Text(
-                        StudyGradesData.listCount,
+                        '${state.courses.length} môn học',
                         style: AppTextStyles.labelSm,
                       ),
                     ],
@@ -106,19 +120,25 @@ class _GradesPageState extends State<GradesPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
-                        for (
-                          var index = 0;
-                          index < StudyGradesData.courses.length;
-                          index++
-                        ) ...<Widget>[
+                        for (final (int index, course)
+                            in state.courses.indexed) ...<Widget>[
                           if (index > 0)
                             const SizedBox(height: AppDimensions.spacingSm),
                           GradeCourseCard(
-                            course: StudyGradesData.courses[index],
-                            includeInGpa: _includeFlags[index],
-                            onToggleInclude: (value) =>
-                                _onToggleInclude(index, value),
-                            onTap: () => context.push(AppRoutes.gradeDetail),
+                            course: course,
+                            includeInGpa: course.includeInGpa,
+                            onToggleInclude: (value) => context
+                                .read<StudyCubit>()
+                                .toggleCourseInGpa(course.id, include: value),
+                            onTap: () {
+                              context.read<StudyCubit>().selectCourse(
+                                course.id,
+                              );
+                              context.push(
+                                AppRoutes.gradeDetail,
+                                extra: course.id,
+                              );
+                            },
                           ),
                         ],
                       ],

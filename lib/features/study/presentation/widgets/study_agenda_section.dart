@@ -3,19 +3,48 @@ import 'package:flutter/material.dart';
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
-import 'package:student_card_mobile/features/study/data/study_agenda_data.dart';
+import 'package:student_card_mobile/core/utils/formatters.dart';
+import 'package:student_card_mobile/features/study/presentation/cubit/study_cubit.dart';
 import 'package:student_card_mobile/features/study/presentation/widgets/agenda_slot_card.dart';
 import 'package:student_card_mobile/features/study/strings/study_strings.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
 
 class StudyAgendaSection extends StatelessWidget {
-  const StudyAgendaSection({required this.day, super.key});
+  const StudyAgendaSection({
+    required this.selectedDay,
+    required this.items,
+    this.onItemTap,
+    super.key,
+  });
 
-  final int day;
+  final DateTime selectedDay;
+  final List<ScheduleItem> items;
+  final ValueChanged<ScheduleItem>? onItemTap;
+
+  String _dayHeaderTitle() {
+    if (selectedDay.year == 2026 && selectedDay.month == 12) {
+      switch (selectedDay.day) {
+        case 5:
+          return StudyStrings.day5Title;
+        case 6:
+          return StudyStrings.day6Title;
+        case 12:
+          return StudyStrings.day12Title;
+        case 16:
+          return StudyStrings.day16Title;
+      }
+    }
+    return AppFormatters.formatWeekdayDateVi(selectedDay);
+  }
+
+  String _countLabel() {
+    if (items.isEmpty) return StudyStrings.emptyCount;
+    final hasOnlyExams = items.every((e) => e.isExam);
+    return hasOnlyExams ? '${items.length} môn thi' : '${items.length} môn học';
+  }
 
   @override
   Widget build(BuildContext context) {
-    final agenda = StudyAgendaData.byDay[day];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -23,13 +52,12 @@ class StudyAgendaSection extends StatelessWidget {
           children: <Widget>[
             Expanded(
               child: Text(
-                agenda?.title ??
-                    'Ngày ${day.toString().padLeft(2, '0')}/12/2026',
+                _dayHeaderTitle(),
                 style: AppTextStyles.labelLg,
               ),
             ),
             Text(
-              agenda?.count ?? StudyStrings.emptyCount,
+              _countLabel(),
               style: AppTextStyles.labelSm.copyWith(
                 color: AppColors.onSurfaceVariant,
               ),
@@ -37,7 +65,7 @@ class StudyAgendaSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppDimensions.spacingSm),
-        if (agenda == null)
+        if (items.isEmpty)
           AppCard(
             child: Text(
               StudyStrings.emptyAgenda,
@@ -48,17 +76,23 @@ class StudyAgendaSection extends StatelessWidget {
             ),
           )
         else
-          for (final item in agenda.items)
+          for (final item in items)
             Padding(
               padding: const EdgeInsets.only(
                 bottom: AppDimensions.spacingSm,
               ),
-              child: AgendaSlotCard(
-                start: item.start,
-                end: item.end,
-                title: item.title,
-                meta: item.meta,
-                highlight: item.highlight,
+              child: InkWell(
+                onTap: onItemTap == null ? null : () => onItemTap!(item),
+                borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
+                child: AgendaSlotCard(
+                  start: item.startTime,
+                  end: item.endTime,
+                  title: item.isExam
+                      ? 'Thi: ${item.subjectName}'
+                      : item.subjectName,
+                  meta: item.metaLine,
+                  highlight: item.highlight,
+                ),
               ),
             ),
       ],

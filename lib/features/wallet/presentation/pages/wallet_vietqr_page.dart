@@ -2,54 +2,131 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
-import 'package:student_card_mobile/core/theme/app_text_styles.dart';
+import 'package:student_card_mobile/core/utils/formatters.dart';
+import 'package:student_card_mobile/di/bloc_scope.dart';
 import 'package:student_card_mobile/features/wallet/analytics/wallet_keys.dart';
+import 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_cubit.dart';
+import 'package:student_card_mobile/features/wallet/presentation/widgets/vietqr_code_card.dart';
+import 'package:student_card_mobile/features/wallet/presentation/widgets/vietqr_manual_transfer_card.dart';
 import 'package:student_card_mobile/features/wallet/strings/wallet_strings.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
-import 'package:student_card_mobile/shared/components/qr_placeholder_painter.dart';
 
-class WalletVietQrPage extends StatefulWidget {
-  const WalletVietQrPage({super.key});
+class WalletVietQrPage extends StatelessWidget {
+  const WalletVietQrPage({this.amount, super.key});
+
+  final int? amount;
 
   @override
-  State<WalletVietQrPage> createState() => _WalletVietQrPageState();
+  Widget build(BuildContext context) {
+    return BlocScope<WalletCubit>(
+      child: _WalletVietQrView(amount: amount),
+    );
+  }
 }
 
-class _WalletVietQrPageState extends State<WalletVietQrPage> {
+class _WalletVietQrView extends StatefulWidget {
+  const _WalletVietQrView({required this.amount});
+
+  final int? amount;
+
+  @override
+  State<_WalletVietQrView> createState() => _WalletVietQrViewState();
+}
+
+class _WalletVietQrViewState extends State<_WalletVietQrView> {
+  static const int _initialCountdownSeconds = 14 * 60 + 52;
+
   Timer? _copyTimer;
-  String? _copiedField;
+  Timer? _expiryTimer;
+  int? _copiedFieldIndex;
+  int _secondsLeft = _initialCountdownSeconds;
+  int _qrVersion = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _startExpiryCountdown();
+  }
 
   @override
   void dispose() {
     _copyTimer?.cancel();
+    _expiryTimer?.cancel();
     super.dispose();
   }
 
-  void _onCopy(String field, String value) {
-    unawaited(Clipboard.setData(ClipboardData(text: value)));
-    setState(() => _copiedField = field);
-    _copyTimer?.cancel();
-    _copyTimer = Timer(const Duration(milliseconds: 1500), () {
-      if (mounted) setState(() => _copiedField = null);
+  void _startExpiryCountdown() {
+    _expiryTimer?.cancel();
+    _expiryTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      if (_secondsLeft <= 0) {
+        _expiryTimer?.cancel();
+        return;
+      }
+      setState(() => _secondsLeft -= 1);
     });
   }
 
-  void _onCancel() {
-    context.pop();
+  void _regenerateQr() {
+    setState(() {
+      _secondsLeft = _initialCountdownSeconds;
+      _qrVersion += 1;
+    });
+    _startExpiryCountdown();
   }
 
-  void _onDone() {
-    // TODO(student-card-team): poll GET /api/wallet/top-ups/{txId}/status
-    // until the VietQR transfer is confirmed, then credit the wallet.
+  String get _formattedCountdown {
+    final m = (_secondsLeft ~/ 60).toString().padLeft(2, '0');
+    final s = (_secondsLeft % 60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
+
+  void _onCopy(int fieldIndex, String value) {
+    HapticFeedback.selectionClick();
+    unawaited(Clipboard.setData(ClipboardData(text: value)));
+    setState(() => _copiedFieldIndex = fieldIndex);
+    _copyTimer?.cancel();
+    _copyTimer = Timer(const Duration(milliseconds: 1500), () {
+      if (mounted) setState(() => _copiedFieldIndex = null);
+    });
+  }
+
+  void _onCancel() => context.pop();
+
+  void _onDone(int amount) {
+    if (_secondsLeft <= 0) {
+      showAppSnackBar(
+        context,
+        'Mã QR đã hết hạn, vui lòng tạo mã mới.',
+        isError: true,
+      );
+      return;
+    }
+    context.read<WalletCubit>().completeTopUp(
+      amount: amount,
+      methodLabel: 'Chuyển khoản VietQR',
+    );
+    showAppSnackBar(
+      context,
+      'Đã ghi nhận nạp ${AppFormatters.formatVnd(amount)} vào ví',
+      isSuccess: true,
+    );
     context.pop();
   }
 
   @override
   Widget build(BuildContext context) {
+    final walletState = context.watch<WalletCubit>().state;
+    final amount = widget.amount ?? walletState.pendingTopUpAmount;
+    final qrPayload =
+        'VIETQR|BIDV|${WalletStrings.vietqrAccountValue}|$amount|'
+        '${WalletStrings.vietqrContentValue}|V$_qrVersion';
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Column(
@@ -69,10 +146,16 @@ class _WalletVietQrPageState extends State<WalletVietQrPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  const _VietQrCodeCard(),
+                  VietQrCodeCard(
+                    amountText: AppFormatters.formatVnd(amount),
+                    countdownText: _formattedCountdown,
+                    isExpired: _secondsLeft <= 0,
+                    qrPayload: qrPayload,
+                    onRegenerate: _regenerateQr,
+                  ),
                   const SizedBox(height: AppDimensions.spacingLg),
-                  _ManualTransferCard(
-                    copiedField: _copiedField,
+                  VietQrManualTransferCard(
+                    copiedFieldIndex: _copiedFieldIndex,
                     onCopy: _onCopy,
                   ),
                 ],
@@ -81,315 +164,30 @@ class _WalletVietQrPageState extends State<WalletVietQrPage> {
           ),
         ],
       ),
-      bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
-          border: Border(top: BorderSide(color: AppColors.outlineVariant)),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppDimensions.pageMargin,
-            vertical: AppDimensions.spacingMd,
-          ),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: AppButton(
-                  key: const ValueKey<String>(WalletKeys.vietqrCancelButton),
-                  label: WalletStrings.payCancel,
-                  variant: AppButtonVariant.secondary,
-                  expanded: true,
-                  onPressed: _onCancel,
-                ),
-              ),
-              const SizedBox(width: AppDimensions.spacingSm),
-              Expanded(
-                flex: 2,
-                child: AppButton(
-                  key: const ValueKey<String>(WalletKeys.vietqrDoneButton),
-                  label: WalletStrings.vietqrDone,
-                  icon: Icons.check_circle,
-                  expanded: true,
-                  onPressed: _onDone,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _VietQrCodeCard extends StatelessWidget {
-  const _VietQrCodeCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      child: Column(
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      WalletStrings.vietqrAmountLabel,
-                      style: AppTextStyles.bodySm.copyWith(
-                        color: AppColors.onSurfaceVariant,
-                      ),
-                    ),
-                    Text(
-                      WalletStrings.vietqrAmountValue,
-                      style: AppTextStyles.displayLgMobile.copyWith(
-                        fontFamily: AppFonts.monoFallback,
-                        fontFeatures: const <FontFeature>[
-                          FontFeature.tabularFigures(),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: AppColors.primaryContainer,
-                  borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppDimensions.spacingSm,
-                    vertical: AppDimensions.spacingXs,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      const Icon(
-                        Icons.schedule,
-                        size: AppDimensions.iconSize,
-                        color: AppColors.onPrimaryContainer,
-                      ),
-                      const SizedBox(width: AppDimensions.spacingXs),
-                      Text(
-                        WalletStrings.vietqrExpiry,
-                        style: AppTextStyles.labelSm.copyWith(
-                          fontFamily: AppFonts.monoFallback,
-                          fontFeatures: const <FontFeature>[
-                            FontFeature.tabularFigures(),
-                          ],
-                          color: AppColors.onPrimaryContainer,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppDimensions.spacingMd),
-          AppCard(
-            padding: const EdgeInsets.all(AppDimensions.spacingMd),
-            child: Semantics(
-              image: true,
-              label: WalletStrings.vietqrSemanticLabel,
-              child: CustomPaint(
-                size: const Size(176, 176),
-                painter: QrPlaceholderPainter(WalletStrings.vietqrTxCode),
+      bottomNavigationBar: AppBottomBar(
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: AppButton(
+                key: const ValueKey<String>(WalletKeys.vietqrCancelButton),
+                label: WalletStrings.payCancel,
+                variant: AppButtonVariant.secondary,
+                expanded: true,
+                onPressed: _onCancel,
               ),
             ),
-          ),
-          const SizedBox(height: AppDimensions.spacingMd),
-          Text(
-            WalletStrings.vietqrScanNote,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.bodySm.copyWith(
-              color: AppColors.onSurfaceVariant,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ManualTransferCard extends StatelessWidget {
-  const _ManualTransferCard({required this.copiedField, required this.onCopy});
-
-  final String? copiedField;
-  final void Function(String field, String value) onCopy;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        const Text(
-          WalletStrings.vietqrManualTitle,
-          style: AppTextStyles.titleLg,
-        ),
-        const SizedBox(height: AppDimensions.spacingSm),
-        AppCard(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: <Widget>[
-              const _InfoRow(
-                label: WalletStrings.vietqrBankLabel,
-                value: WalletStrings.vietqrBankValue,
-              ),
-              const Divider(height: AppDimensions.outlineWidth),
-              _InfoRow(
-                label: WalletStrings.vietqrAccountLabel,
-                value: WalletStrings.vietqrAccountValue,
-                mono: true,
-                copyAction: _CopyButton(
-                  key: const ValueKey<String>(
-                    WalletKeys.vietqrCopyAccountButton,
-                  ),
-                  semanticLabel: WalletStrings.vietqrCopyAccountSemanticLabel,
-                  copied: copiedField == 'account',
-                  onTap: () =>
-                      onCopy('account', WalletStrings.vietqrAccountValue),
-                ),
-              ),
-              const Divider(height: AppDimensions.outlineWidth),
-              const _InfoRow(
-                label: WalletStrings.vietqrHolderLabel,
-                value: WalletStrings.vietqrHolderValue,
-              ),
-              const Divider(height: AppDimensions.outlineWidth),
-              _InfoRow(
-                label: WalletStrings.vietqrContentLabel,
-                value: WalletStrings.vietqrContentValue,
-                mono: true,
-                valueColor: AppColors.onPrimaryContainer,
-                copyAction: _CopyButton(
-                  key: const ValueKey<String>(
-                    WalletKeys.vietqrCopyContentButton,
-                  ),
-                  semanticLabel: WalletStrings.vietqrCopyContentSemanticLabel,
-                  copied: copiedField == 'content',
-                  onTap: () =>
-                      onCopy('content', WalletStrings.vietqrContentValue),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({
-    required this.label,
-    required this.value,
-    this.mono = false,
-    this.valueColor,
-    this.copyAction,
-  });
-
-  final String label;
-  final String value;
-  final bool mono;
-  final Color? valueColor;
-  final Widget? copyAction;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppDimensions.spacingLg,
-        vertical: AppDimensions.spacingMd,
-      ),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  label,
-                  style: AppTextStyles.bodySm.copyWith(
-                    color: AppColors.onSurfaceVariant,
-                  ),
-                ),
-                if (mono) ...<Widget>[
-                  const SizedBox(height: AppDimensions.spacingXs),
-                ],
-                Text(
-                  value,
-                  style: (mono ? AppTextStyles.monoMd : AppTextStyles.labelLg)
-                      .copyWith(
-                        color: valueColor ?? AppColors.onSurface,
-                        fontFeatures: mono
-                            ? const <FontFeature>[FontFeature.tabularFigures()]
-                            : null,
-                      ),
-                ),
-              ],
-            ),
-          ),
-          ?copyAction,
-        ],
-      ),
-    );
-  }
-}
-
-class _CopyButton extends StatelessWidget {
-  const _CopyButton({
-    required this.semanticLabel,
-    required this.copied,
-    required this.onTap,
-    super.key,
-  });
-
-  final String semanticLabel;
-  final bool copied;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: semanticLabel,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: AppColors.surfaceContainer,
-          borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppDimensions.spacingSm,
-                vertical: AppDimensions.spacingXs,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  const Icon(
-                    Icons.content_copy,
-                    size: AppDimensions.iconSize,
-                    color: AppColors.onSurface,
-                  ),
-                  const SizedBox(width: AppDimensions.spacingXs),
-                  Text(
-                    copied
-                        ? WalletStrings.vietqrCopied
-                        : WalletStrings.vietqrCopy,
-                    style: AppTextStyles.labelSm,
-                  ),
-                ],
+            const SizedBox(width: AppDimensions.spacingSm),
+            Expanded(
+              flex: 2,
+              child: AppButton(
+                key: const ValueKey<String>(WalletKeys.vietqrDoneButton),
+                label: WalletStrings.vietqrDone,
+                icon: Icons.check_circle,
+                expanded: true,
+                onPressed: _secondsLeft > 0 ? () => _onDone(amount) : null,
               ),
             ),
-          ),
+          ],
         ),
       ),
     );

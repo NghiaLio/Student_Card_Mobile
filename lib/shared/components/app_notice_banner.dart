@@ -12,6 +12,8 @@ class AppNoticeBanner extends StatelessWidget {
     required this.message,
     this.title,
     this.tone = AppNoticeTone.warning,
+    this.actionLabel,
+    this.onAction,
     super.key,
   });
 
@@ -19,6 +21,8 @@ class AppNoticeBanner extends StatelessWidget {
   final String message;
   final String? title;
   final AppNoticeTone tone;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +72,20 @@ class AppNoticeBanner extends StatelessWidget {
                   message,
                   style: AppTextStyles.bodySm.copyWith(color: foreground),
                 ),
+                if (actionLabel != null && onAction != null) ...<Widget>[
+                  const SizedBox(height: AppDimensions.spacingXs),
+                  TextButton(
+                    onPressed: onAction,
+                    style: TextButton.styleFrom(
+                      foregroundColor: foreground,
+                      padding: EdgeInsets.zero,
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      textStyle: AppTextStyles.labelSm,
+                    ),
+                    child: Text(actionLabel!),
+                  ),
+                ],
               ],
             ),
           ),

@@ -3,19 +3,26 @@ import 'package:flutter/material.dart';
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
-import 'package:student_card_mobile/features/study/data/study_agenda_data.dart';
+import 'package:student_card_mobile/features/study/presentation/cubit/study_cubit.dart';
 import 'package:student_card_mobile/features/study/strings/study_strings.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
+import 'package:table_calendar/table_calendar.dart';
 
 class MonthCalendarCard extends StatelessWidget {
   const MonthCalendarCard({
+    required this.focusedDay,
     required this.selectedDay,
+    required this.eventLoader,
     required this.onDaySelected,
+    required this.onPageChanged,
     super.key,
   });
 
-  final int selectedDay;
-  final ValueChanged<int> onDaySelected;
+  final DateTime focusedDay;
+  final DateTime selectedDay;
+  final List<ScheduleItem> Function(DateTime day) eventLoader;
+  final void Function(DateTime selectedDay, DateTime focusedDay) onDaySelected;
+  final ValueChanged<DateTime> onPageChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -25,46 +32,104 @@ class MonthCalendarCard extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              const Expanded(
+              Expanded(
                 child: Text(
-                  StudyStrings.calendarMonthTitle,
+                  'Tháng ${focusedDay.month}, ${focusedDay.year}',
                   style: AppTextStyles.titleLg,
                 ),
               ),
-              _MonthNavButton(
+              AppIconButton(
                 icon: Icons.chevron_left,
                 tooltip: StudyStrings.prevMonthTooltip,
-                onPressed: () {},
+                onPressed: () {
+                  final prev = DateTime(
+                    focusedDay.year,
+                    focusedDay.month - 1,
+                  );
+                  onPageChanged(prev);
+                },
               ),
               const SizedBox(width: AppDimensions.spacingXs),
-              _MonthNavButton(
+              AppIconButton(
                 icon: Icons.chevron_right,
                 tooltip: StudyStrings.nextMonthTooltip,
-                onPressed: () {},
+                onPressed: () {
+                  final next = DateTime(
+                    focusedDay.year,
+                    focusedDay.month + 1,
+                  );
+                  onPageChanged(next);
+                },
               ),
             ],
           ),
-          const SizedBox(height: AppDimensions.spacingMd),
-          Row(
-            children: <Widget>[
-              for (final label in StudyStrings.weekdayLabels)
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppDimensions.spacingXs,
-                    ),
-                    child: Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: AppTextStyles.labelSm.copyWith(
-                        color: AppColors.onSurfaceVariant,
-                      ),
+          const SizedBox(height: AppDimensions.spacingSm),
+          TableCalendar<ScheduleItem>(
+            firstDay: DateTime(2024),
+            lastDay: DateTime(2028, 12, 31),
+            focusedDay: focusedDay,
+            selectedDayPredicate: (day) => isSameDay(day, selectedDay),
+            startingDayOfWeek: StartingDayOfWeek.monday,
+            headerVisible: false,
+            availableGestures: AvailableGestures.horizontalSwipe,
+            eventLoader: eventLoader,
+            onDaySelected: onDaySelected,
+            onPageChanged: onPageChanged,
+            daysOfWeekHeight: 28,
+            rowHeight: 44,
+            calendarStyle: CalendarStyle(
+              outsideDaysVisible: false,
+              todayDecoration: BoxDecoration(
+                color: AppColors.primaryContainer,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.primary),
+              ),
+              todayTextStyle: AppTextStyles.monoMd.copyWith(
+                color: AppColors.onPrimaryContainer,
+              ),
+              selectedDecoration: const BoxDecoration(
+                color: AppColors.primary,
+                shape: BoxShape.circle,
+              ),
+              selectedTextStyle: AppTextStyles.monoMd.copyWith(
+                color: AppColors.onPrimary,
+              ),
+              defaultTextStyle: AppTextStyles.monoMd,
+              weekendTextStyle: AppTextStyles.monoMd.copyWith(
+                color: AppColors.onSurfaceVariant,
+              ),
+            ),
+            calendarBuilders: CalendarBuilders<ScheduleItem>(
+              dowBuilder: (context, day) {
+                final label = StudyStrings.weekdayLabels[day.weekday - 1];
+                return Center(
+                  child: Text(
+                    label,
+                    style: AppTextStyles.labelSm.copyWith(
+                      color: AppColors.onSurfaceVariant,
                     ),
                   ),
-                ),
-            ],
+                );
+              },
+              markerBuilder: (context, day, events) {
+                if (events.isEmpty) return const SizedBox.shrink();
+                final hasClass = events.any((e) => !e.isExam);
+                final hasExam = events.any((e) => e.isExam);
+                return Positioned(
+                  bottom: AppDimensions.calendarMarkerOffset,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      if (hasClass) const _LegendDot(color: AppColors.primary),
+                      if (hasClass && hasExam)
+                        const SizedBox(width: AppDimensions.spacingXs),
+                      if (hasExam) const _LegendDot(color: AppColors.warning),
+                    ],
+                  ),
+                );
+              },
+            ),
           ),
-          _buildWeeks(),
           const Padding(
             padding: EdgeInsets.only(top: AppDimensions.spacingSm),
             child: Divider(color: AppColors.outlineVariant),
@@ -93,125 +158,6 @@ class MonthCalendarCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildWeeks() {
-    const totalCells =
-        StudyAgendaData.leadingOffset + StudyAgendaData.monthDays;
-    final weeks = <Widget>[];
-    for (var start = 0; start < totalCells; start += 7) {
-      final cells = <Widget>[];
-      for (var offset = 0; offset < 7; offset++) {
-        final cell = start + offset;
-        if (cell >= totalCells) {
-          cells.add(const Expanded(child: SizedBox.shrink()));
-          continue;
-        }
-        if (cell < StudyAgendaData.leadingOffset) {
-          cells.add(const Expanded(child: SizedBox.shrink()));
-          continue;
-        }
-        final day = cell - StudyAgendaData.leadingOffset + 1;
-        cells.add(
-          Expanded(
-            child: _CalendarDayCell(
-              day: day,
-              selected: day == selectedDay,
-              dotColor: _dotColorFor(day),
-              onTap: () => onDaySelected(day),
-            ),
-          ),
-        );
-      }
-      weeks.add(
-        Row(
-          children: cells,
-        ),
-      );
-    }
-    return Column(children: weeks);
-  }
-
-  Color? _dotColorFor(int day) {
-    if (StudyAgendaData.examDays.contains(day)) {
-      return AppColors.warning;
-    }
-    if (StudyAgendaData.classDays.contains(day)) {
-      return AppColors.primary;
-    }
-    return Colors.transparent;
-  }
-}
-
-class _CalendarDayCell extends StatelessWidget {
-  const _CalendarDayCell({
-    required this.day,
-    required this.selected,
-    required this.dotColor,
-    required this.onTap,
-  });
-
-  final int day;
-  final bool selected;
-  final Color? dotColor;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-      child: Column(
-        children: <Widget>[
-          Container(
-            width: AppDimensions.calendarDaySize,
-            height: AppDimensions.calendarDaySize,
-            decoration: BoxDecoration(
-              color: selected ? AppColors.primary : Colors.transparent,
-              shape: BoxShape.circle,
-            ),
-            child: Center(
-              child: Text(
-                '$day',
-                style: AppTextStyles.monoMd.copyWith(
-                  color: selected ? AppColors.onPrimary : AppColors.onSurface,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: AppDimensions.spacingXs),
-          Container(
-            width: AppDimensions.badgeDotSize,
-            height: AppDimensions.badgeDotSize,
-            decoration: BoxDecoration(
-              color: dotColor,
-              shape: BoxShape.circle,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MonthNavButton extends StatelessWidget {
-  const _MonthNavButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppIconButton(
-      icon: icon,
-      tooltip: tooltip,
-      onPressed: onPressed,
     );
   }
 }

@@ -7,7 +7,22 @@ import 'package:student_card_mobile/features/study/data/study_grade_detail_data.
 import 'package:student_card_mobile/shared/components/components.dart';
 
 class GradeSubjectSummaryCard extends StatelessWidget {
-  const GradeSubjectSummaryCard({super.key});
+  const GradeSubjectSummaryCard({
+    this.codeLine = StudyGradeDetailData.codeLine,
+    this.courseName = StudyGradeDetailData.courseName,
+    this.badgeLabel = StudyGradeDetailData.badgeLabel,
+    this.pass = true,
+    this.finalScore = StudyGradeDetailData.finalScore,
+    this.gpaScore = StudyGradeDetailData.gpaScore,
+    super.key,
+  });
+
+  final String codeLine;
+  final String courseName;
+  final String badgeLabel;
+  final bool pass;
+  final String finalScore;
+  final String gpaScore;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +38,7 @@ class GradeSubjectSummaryCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      StudyGradeDetailData.codeLine,
+                      codeLine,
                       style: AppTextStyles.monoMd.copyWith(
                         color: AppColors.onSurfaceVariant,
                         fontFeatures: const <FontFeature>[
@@ -31,37 +46,40 @@ class GradeSubjectSummaryCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const Text(
-                      StudyGradeDetailData.courseName,
+                    Text(
+                      courseName,
                       style: AppTextStyles.headlineMd,
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: AppDimensions.spacingMd),
-              const AppBadge(label: StudyGradeDetailData.badgeLabel),
+              AppBadge(
+                label: badgeLabel,
+                tone: pass ? AppBadgeTone.success : AppBadgeTone.error,
+              ),
             ],
           ),
           const Padding(
             padding: EdgeInsets.only(top: AppDimensions.spacingLg),
             child: Divider(height: AppDimensions.outlineWidth),
           ),
-          const Padding(
-            padding: EdgeInsets.only(top: AppDimensions.spacingMd),
+          Padding(
+            padding: const EdgeInsets.only(top: AppDimensions.spacingMd),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Expanded(
                   child: _ScoreMetric(
                     label: StudyGradeDetailData.finalLabel,
-                    value: StudyGradeDetailData.finalScore,
+                    value: finalScore,
                   ),
                 ),
-                SizedBox(width: AppDimensions.spacingMd),
+                const SizedBox(width: AppDimensions.spacingMd),
                 Expanded(
                   child: _ScoreMetric(
                     label: StudyGradeDetailData.gpaLabel,
-                    value: StudyGradeDetailData.gpaScore,
+                    value: gpaScore,
                     valueColor: AppColors.onPrimaryContainer,
                     alignEnd: true,
                   ),

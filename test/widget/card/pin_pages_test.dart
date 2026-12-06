@@ -11,15 +11,20 @@ import 'package:student_card_mobile/features/card/presentation/widgets/pin_keypa
 import 'package:student_card_mobile/features/card/strings/card_strings.dart';
 import 'package:student_card_mobile/routes/app_router.dart';
 import 'package:student_card_mobile/routes/app_routes.dart';
+import 'package:student_card_mobile/shared/components/components.dart';
 
 void main() {
-  Future<void> pumpPinPage(WidgetTester tester, String location) async {
+  Future<void> pumpPinPage(
+    WidgetTester tester,
+    String location, {
+    VoidCallback? onVerified,
+  }) async {
     final router = GoRouter(
       initialLocation: location,
       routes: <RouteBase>[
         GoRoute(
           path: AppRoutes.pinVerify,
-          builder: (context, state) => const PinVerifyPage(),
+          builder: (context, state) => PinVerifyPage(onVerified: onVerified),
         ),
         GoRoute(
           path: AppRoutes.pinChange,
@@ -34,16 +39,55 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('PinVerifyPage renders headline, keypad and error banner', (
+  testWidgets('PinVerifyPage renders 6 dots, keypad and hides error initially', (
     tester,
   ) async {
     await pumpPinPage(tester, AppRoutes.pinVerify);
     expect(find.text(CardStrings.pinVerifyTitle), findsOneWidget);
     expect(find.text(CardStrings.pinVerifyHeadline), findsOneWidget);
     expect(find.text(CardStrings.pinVerifyTransaction), findsOneWidget);
-    expect(find.text(CardStrings.pinErrorTitle), findsOneWidget);
+    expect(find.text(CardStrings.pinErrorTitle), findsNothing);
     expect(find.byType(PinKeypad), findsOneWidget);
-    expect(find.byType(PinDots), findsOneWidget);
+    final dots = tester.widget<PinDots>(find.byType(PinDots));
+    expect(dots.length, 6);
+    expect(dots.filledCount, 0);
+  });
+
+  testWidgets('PinKeypad renders standard 1..9 and 0 layout and validates PIN', (
+    tester,
+  ) async {
+    var verified = false;
+    await pumpPinPage(
+      tester,
+      AppRoutes.pinVerify,
+      onVerified: () => verified = true,
+    );
+
+    for (var d = 0; d <= 9; d++) {
+      expect(
+        find.byKey(ValueKey<String>('${CardKeys.pinKeypadDigit}$d')),
+        findsOneWidget,
+      );
+    }
+
+    // Enter wrong 6-digit PIN -> error banner appears with remaining attempts.
+    for (final d in <String>['1', '1', '1', '1', '1', '1']) {
+      await tester.tap(
+        find.byKey(ValueKey<String>('${CardKeys.pinKeypadDigit}$d')),
+      );
+    }
+    await tester.pumpAndSettle();
+    expect(verified, isFalse);
+    expect(find.text(CardStrings.pinErrorTitle), findsOneWidget);
+
+    // Enter correct demo PIN (246810) -> onVerified fires.
+    for (final d in <String>['2', '4', '6', '8', '1', '0']) {
+      await tester.tap(
+        find.byKey(ValueKey<String>('${CardKeys.pinKeypadDigit}$d')),
+      );
+    }
+    await tester.pumpAndSettle();
+    expect(verified, isTrue);
   });
 
   testWidgets('PinKeypad digits fill dots and backspace clears', (
@@ -51,33 +95,23 @@ void main() {
   ) async {
     await pumpPinPage(tester, AppRoutes.pinVerify);
     await tester.tap(
-      find.byKey(
-        const ValueKey<String>(
-          '${CardKeys.pinKeypadDigit}1',
-        ),
-      ),
+      find.byKey(const ValueKey<String>('${CardKeys.pinKeypadDigit}1')),
     );
     await tester.tap(
-      find.byKey(
-        const ValueKey<String>(
-          '${CardKeys.pinKeypadDigit}2',
-        ),
-      ),
+      find.byKey(const ValueKey<String>('${CardKeys.pinKeypadDigit}2')),
     );
     await tester.pumpAndSettle();
+    expect(tester.widget<PinDots>(find.byType(PinDots)).filledCount, 2);
 
     await tester.tap(
-      find.byKey(
-        const ValueKey<String>(
-          CardKeys.pinKeypadBackspace,
-        ),
-      ),
+      find.byKey(const ValueKey<String>(CardKeys.pinKeypadBackspace)),
     );
     await tester.pumpAndSettle();
+    expect(tester.widget<PinDots>(find.byType(PinDots)).filledCount, 1);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('PinChangePage renders three PIN inputs and submit button', (
+  testWidgets('PinChangePage renders three 6-digit PIN inputs and validates', (
     tester,
   ) async {
     await pumpPinPage(tester, AppRoutes.pinChange);
@@ -87,6 +121,7 @@ void main() {
     expect(find.text(CardStrings.pinChangeNewLabel), findsOneWidget);
     expect(find.text(CardStrings.pinChangeConfirmLabel), findsOneWidget);
     expect(find.text(CardStrings.pinChangeSubmit), findsOneWidget);
+    expect(find.byType(AppPinInput), findsNWidgets(3));
   });
 
   testWidgets('Router reaches PIN screens from card actions', (

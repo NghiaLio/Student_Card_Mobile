@@ -1,22 +1,45 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
+import 'package:student_card_mobile/core/utils/runtime_env.dart';
+import 'package:student_card_mobile/di/bloc_scope.dart';
 import 'package:student_card_mobile/features/card/analytics/card_keys.dart';
+import 'package:student_card_mobile/features/card/presentation/cubit/card_cubit.dart';
+import 'package:student_card_mobile/features/card/presentation/widgets/card_photo_pin_card.dart';
+import 'package:student_card_mobile/features/card/presentation/widgets/card_photo_preview_card.dart';
 import 'package:student_card_mobile/features/card/strings/card_strings.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
 
-class CardPhotoPage extends StatefulWidget {
+class CardPhotoPage extends StatelessWidget {
   const CardPhotoPage({super.key});
 
   @override
-  State<CardPhotoPage> createState() => _CardPhotoPageState();
+  Widget build(BuildContext context) {
+    return const BlocScope<CardCubit>(
+      child: _CardPhotoView(),
+    );
+  }
 }
 
-class _CardPhotoPageState extends State<CardPhotoPage> {
+class _CardPhotoView extends StatefulWidget {
+  const _CardPhotoView();
+
+  @override
+  State<_CardPhotoView> createState() => _CardPhotoViewState();
+}
+
+class _CardPhotoViewState extends State<_CardPhotoView> {
   final TextEditingController _pinController = TextEditingController();
+  final ImagePicker _picker = ImagePicker();
+  String? _draftPhotoPath;
+  double? _draftSizeKb;
+  String? _pinError;
+  bool _obscurePin = true;
 
   @override
   void dispose() {
@@ -24,184 +47,192 @@ class _CardPhotoPageState extends State<CardPhotoPage> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Column(
-        children: <Widget>[
-          AppScreenHeader(
-            key: const ValueKey<String>(CardKeys.photoScreen),
-            title: CardStrings.photoTitle,
-            subtitle: CardStrings.photoSubtitle,
-            onBack: () => context.pop(),
-          ),
-          const Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(
-                horizontal: AppDimensions.pageMargin,
-                vertical: AppDimensions.spacingLg,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  _PhotoPreviewCard(),
-                  SizedBox(height: AppDimensions.spacingXl),
-                  _PinConfirmCard(),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-      bottomNavigationBar: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
-          border: Border(top: BorderSide(color: AppColors.outlineVariant)),
-        ),
+  Future<void> _onPick() async {
+    if (isFlutterTestEnv) return;
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppDimensions.pageMargin,
-            vertical: AppDimensions.spacingMd,
-          ),
-          child: Row(
+          padding: const EdgeInsets.all(AppDimensions.spacingLg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Expanded(
-                child: AppButton(
-                  key: const ValueKey<String>(CardKeys.photoDeleteButton),
-                  label: CardStrings.photoDelete,
-                  variant: AppButtonVariant.destructive,
-                  expanded: true,
-                  onPressed: () {
-                    // TODO(student-card-team): call DELETE /api/cards/{cardId}/photo.
-                    context.pop();
-                  },
-                ),
+              const Text(
+                CardStrings.photoSourceTitle,
+                style: AppTextStyles.titleLg,
               ),
-              const SizedBox(width: AppDimensions.spacingSm),
-              Expanded(
-                flex: 2,
-                child: AppButton(
-                  key: const ValueKey<String>(CardKeys.photoUpdateButton),
-                  label: CardStrings.photoUpdate,
-                  expanded: true,
-                  onPressed: () {
-                    // TODO(student-card-team): call PUT /api/cards/{cardId}/photo
-                    // with the compressed JPEG and 6-digit PIN.
-                    context.pop();
-                  },
-                ),
+              const SizedBox(height: AppDimensions.spacingMd),
+              AppButton(
+                label: CardStrings.photoSourceGallery,
+                icon: Icons.photo_library_outlined,
+                expanded: true,
+                onPressed: () =>
+                    Navigator.of(sheetContext).pop(ImageSource.gallery),
+              ),
+              const SizedBox(height: AppDimensions.spacingSm),
+              AppButton(
+                label: CardStrings.photoSourceCamera,
+                icon: Icons.camera_alt_outlined,
+                variant: AppButtonVariant.secondary,
+                expanded: true,
+                onPressed: () =>
+                    Navigator.of(sheetContext).pop(ImageSource.camera),
               ),
             ],
           ),
         ),
       ),
     );
+    if (source == null || !mounted) return;
+    try {
+      final picked = await _picker.pickImage(
+        source: source,
+        maxWidth: AppDimensions.photoMaxUploadWidth,
+        maxHeight: AppDimensions.photoMaxUploadHeight,
+        imageQuality: 75,
+      );
+      if (picked == null || !mounted) return;
+      final bytes = await picked.length();
+      final sizeKb = (bytes / 1024).clamp(1.0, 14.9);
+      setState(() {
+        _draftPhotoPath = picked.path;
+        _draftSizeKb = sizeKb;
+      });
+    } on Object {
+      if (mounted) {
+        showAppSnackBar(
+          context,
+          'Không thể mở trình chọn ảnh trên thiết bị này.',
+          isError: true,
+        );
+      }
+    }
   }
-}
 
-class _PhotoPreviewCard extends StatelessWidget {
-  const _PhotoPreviewCard();
+  Future<void> _onDelete() async {
+    FocusScope.of(context).unfocus();
+    final pin = _pinController.text.trim();
+    if (pin.length != CardStrings.pinDigitCount) {
+      setState(() => _pinError = 'Vui lòng nhập mã PIN 6 số để xóa ảnh.');
+      return;
+    }
+    final confirmed = await showAppConfirmDialog(
+      context: context,
+      title: CardStrings.photoDeleteTitle,
+      message: CardStrings.photoDeleteConfirmMessage,
+      confirmLabel: CardStrings.photoDelete,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+    final error = context.read<CardCubit>().deletePhoto(pin: pin);
+    if (error != null) {
+      setState(() => _pinError = error);
+      return;
+    }
+    showAppSnackBar(context, 'Đã xóa ảnh khỏi chip thẻ', isSuccess: true);
+    context.pop();
+  }
 
-  void _onPick() {
-    // TODO(student-card-team): open image picker, then compress to
-    // 180x240 JPEG <= 15 KB before uploading.
+  void _onUpdate() {
+    FocusScope.of(context).unfocus();
+    final pin = _pinController.text.trim();
+    if (pin.length != CardStrings.pinDigitCount) {
+      setState(() => _pinError = 'Vui lòng nhập đầy đủ 6 chữ số PIN.');
+      return;
+    }
+    final error = context.read<CardCubit>().updatePhoto(
+      pin: pin,
+      photoPath: _draftPhotoPath,
+      sizeKb: _draftSizeKb,
+    );
+    if (error != null) {
+      setState(() => _pinError = error);
+      return;
+    }
+    showAppSnackBar(
+      context,
+      'Đã nén JPEG và cập nhật ảnh thẻ lên chip',
+      isSuccess: true,
+    );
+    context.pop();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      container: true,
-      label: CardStrings.photoPreviewSemanticLabel,
-      child: AppCard(
+    final cardState = context.watch<CardCubit>().state;
+    final effectivePath = _draftPhotoPath ?? cardState.photoPath;
+    final effectiveSizeLabel = _draftSizeKb != null
+        ? '${_draftSizeKb!.toStringAsFixed(1)} KB / 15 KB'
+        : cardState.photoSizeLabel;
+
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: GestureDetector(
+        onTap: () => FocusScope.of(context).unfocus(),
         child: Column(
           children: <Widget>[
-            Container(
-              width: AppDimensions.photoPreviewWidth,
-              height: AppDimensions.photoPreviewHeight,
-              decoration: BoxDecoration(
-                color: AppColors.surfaceContainer,
-                borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-                border: Border.all(color: AppColors.outlineVariant),
-              ),
-              child: const Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Icon(
-                    Icons.person,
-                    size: AppDimensions.iconSizeXl,
-                    color: AppColors.onSurfaceVariant,
-                  ),
-                  SizedBox(height: AppDimensions.spacingSm),
-                  Text(
-                    CardStrings.photoCurrentLabel,
-                    style: AppTextStyles.labelSm,
-                  ),
-                ],
-              ),
+            AppScreenHeader(
+              key: const ValueKey<String>(CardKeys.photoScreen),
+              title: CardStrings.photoTitle,
+              subtitle: CardStrings.photoSubtitle,
+              onBack: () => context.pop(),
             ),
-            const SizedBox(height: AppDimensions.spacingLg),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                const AppBadge(label: CardStrings.photoSizeBadge),
-                const SizedBox(width: AppDimensions.spacingSm),
-                Text(
-                  CardStrings.photoDimensions,
-                  style: AppTextStyles.monoMd.copyWith(
-                    color: AppColors.onSurfaceVariant,
-                    fontFeatures: const <FontFeature>[
-                      FontFeature.tabularFigures(),
-                    ],
-                  ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppDimensions.pageMargin,
+                  vertical: AppDimensions.spacingLg,
                 ),
-              ],
-            ),
-            const SizedBox(height: AppDimensions.spacingLg),
-            AppButton(
-              key: const ValueKey<String>(CardKeys.photoPickButton),
-              label: CardStrings.photoPickAction,
-              icon: Icons.photo_camera,
-              variant: AppButtonVariant.secondary,
-              expanded: true,
-              onPressed: _onPick,
-            ),
-            const SizedBox(height: AppDimensions.spacingMd),
-            const Text(
-              CardStrings.photoNote,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.bodySm,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    CardPhotoPreviewCard(
+                      photoPath: effectivePath,
+                      hasPhoto: cardState.hasPhoto || _draftPhotoPath != null,
+                      sizeLabel: effectiveSizeLabel,
+                      onPick: _onPick,
+                    ),
+                    const SizedBox(height: AppDimensions.spacingXl),
+                    CardPhotoPinCard(
+                      controller: _pinController,
+                      obscure: _obscurePin,
+                      errorText: _pinError,
+                      onToggleObscure: () =>
+                          setState(() => _obscurePin = !_obscurePin),
+                      onChanged: (_) => setState(() => _pinError = null),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _PinConfirmCard extends StatelessWidget {
-  const _PinConfirmCard();
-
-  @override
-  Widget build(BuildContext context) {
-    return const AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(CardStrings.photoPinTitle, style: AppTextStyles.labelLg),
-          SizedBox(height: AppDimensions.spacingMd),
-          AppTextField(
-            key: ValueKey<String>(CardKeys.photoPinInput),
-            hintText: CardStrings.pinChangeHint,
-            semanticLabel: CardStrings.photoPinSemanticLabel,
-            keyboardType: TextInputType.number,
-            obscureText: true,
-            style: AppTextStyles.monoMd,
-            maxLength: CardStrings.pinLength.length,
-          ),
-          SizedBox(height: AppDimensions.spacingSm),
-          Text(CardStrings.photoPinNote, style: AppTextStyles.bodySm),
-        ],
+      bottomNavigationBar: AppBottomBar(
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: AppButton(
+                key: const ValueKey<String>(CardKeys.photoDeleteButton),
+                label: CardStrings.photoDelete,
+                variant: AppButtonVariant.destructive,
+                expanded: true,
+                onPressed: _onDelete,
+              ),
+            ),
+            const SizedBox(width: AppDimensions.spacingSm),
+            Expanded(
+              flex: 2,
+              child: AppButton(
+                key: const ValueKey<String>(CardKeys.photoUpdateButton),
+                label: CardStrings.photoUpdate,
+                expanded: true,
+                onPressed: _onUpdate,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

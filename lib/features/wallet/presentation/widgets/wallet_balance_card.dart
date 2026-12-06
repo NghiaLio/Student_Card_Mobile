@@ -8,8 +8,18 @@ import 'package:student_card_mobile/features/wallet/strings/wallet_strings.dart'
 import 'package:student_card_mobile/shared/components/components.dart';
 
 class WalletBalanceCard extends StatelessWidget {
-  const WalletBalanceCard({this.onPay, this.onTopUp, super.key});
+  const WalletBalanceCard({
+    this.balanceText = WalletStrings.balanceValue,
+    this.hideBalance = false,
+    this.onToggleHideBalance,
+    this.onPay,
+    this.onTopUp,
+    super.key,
+  });
 
+  final String balanceText;
+  final bool hideBalance;
+  final VoidCallback? onToggleHideBalance;
   final VoidCallback? onPay;
   final VoidCallback? onTopUp;
 
@@ -19,14 +29,35 @@ class WalletBalanceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Text(
-            WalletStrings.balanceLabel,
-            style: AppTextStyles.bodySm.copyWith(
-              color: AppColors.onSurfaceVariant,
-            ),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  WalletStrings.balanceLabel,
+                  style: AppTextStyles.bodySm.copyWith(
+                    color: AppColors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              if (onToggleHideBalance != null)
+                InkWell(
+                  onTap: onToggleHideBalance,
+                  borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppDimensions.spacingXs),
+                    child: Icon(
+                      hideBalance
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
+                      size: AppDimensions.iconSizeSm,
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+            ],
           ),
           Text(
-            WalletStrings.balanceValue,
+            hideBalance ? '•••.••• đ' : balanceText,
             style: AppTextStyles.displayLgMobile.copyWith(
               fontFamily: AppFonts.monoFallback,
               fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],

@@ -36,6 +36,7 @@ class AppSegmentedTab<T> extends StatelessWidget {
             for (var i = 0; i < items.length; i++)
               Expanded(
                 child: _SegmentButton<T>(
+                  key: items[i].key,
                   item: items[i],
                   selected: i == selectedIndex,
                   labelTextStyle: labelTextStyle,
@@ -55,6 +56,7 @@ class _SegmentButton<T> extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.labelTextStyle,
+    super.key,
   });
 
   final AppSegmentedTabItem<T> item;

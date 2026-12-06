@@ -59,6 +59,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(StudyStrings.emptyAgenda), findsOneWidget);
     expect(find.text(StudyStrings.emptyCount), findsOneWidget);
+
+    await tester.tap(find.byTooltip(StudyStrings.nextMonthTooltip));
+    await tester.pumpAndSettle();
+    expect(find.text('Tháng 1, 2027'), findsOneWidget);
   });
 
   testWidgets('StudyPage shows bottom navigation', (tester) async {
