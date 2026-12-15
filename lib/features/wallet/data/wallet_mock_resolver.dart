@@ -1,6 +1,65 @@
+import 'package:student_card_mobile/core/utils/formatters.dart';
+import 'package:student_card_mobile/features/wallet/presentation/cubit/payment_receipt.dart';
 import 'package:student_card_mobile/features/wallet/presentation/cubit/pending_payment.dart';
+import 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_state.dart';
+import 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_tx_item.dart';
+import 'package:student_card_mobile/features/wallet/strings/wallet_strings.dart';
 
 abstract final class WalletMockResolver {
+  static WalletState executeMockPayment(
+    WalletState state, {
+    int? chipTxCounter,
+  }) {
+    final payment = state.pendingPayment;
+    if (state.balance < payment.amount) {
+      return state.copyWith(
+        lastFailureReason: WalletStrings.payFailureReasonBody,
+      );
+    }
+    final newBalance = state.balance - payment.amount;
+    final txNum = chipTxCounter ?? state.nextTxCounter;
+    final now = DateTime.now();
+    final timeStr =
+        '${AppFormatters.formatDateVi(now)} · '
+        '${now.hour.toString().padLeft(2, '0')}:'
+        '${now.minute.toString().padLeft(2, '0')}';
+
+    final walletTx = WalletTxItem(
+      id: 'w-${now.millisecondsSinceEpoch}',
+      title: payment.merchantName,
+      meta: '$timeStr · ${payment.posCode}',
+      amount: payment.amount,
+      isCredit: false,
+      isCardPayment: false,
+      orderId: payment.orderId,
+    );
+    final cardTx = WalletTxItem(
+      id: 'c-${now.millisecondsSinceEpoch}',
+      title: '${payment.posCode} · TX #$txNum',
+      meta: '${payment.orderId} · COMPLETED',
+      amount: payment.amount,
+      isCredit: false,
+      isCardPayment: true,
+      orderId: payment.orderId,
+      txNumber: txNum,
+    );
+    final receipt = PaymentReceipt(
+      orderId: payment.orderId,
+      merchantLine: payment.merchantLine,
+      amount: payment.amount,
+      balanceAfter: newBalance,
+      txCounter: txNum,
+      timeLabel: timeStr,
+    );
+    return state.copyWith(
+      balance: newBalance,
+      walletTransactions: <WalletTxItem>[walletTx, ...state.walletTransactions],
+      cardPayments: <WalletTxItem>[cardTx, ...state.cardPayments],
+      nextTxCounter: txNum + 1,
+      lastReceipt: receipt,
+      clearFailure: true,
+    );
+  }
   static PendingPayment resolve(String rawCode) {
     final code = rawCode.trim().toUpperCase();
     final (String pos, String merchant, int amount) = switch (code) {

@@ -56,19 +56,12 @@ class AiImportSummaryCard extends StatelessWidget {
                   ],
                 ),
               ),
-              TextButton(
+              AppButton(
                 key: const ValueKey<String>(StudyKeys.aiImportChangeFileButton),
+                label: StudyStrings.aiImportChangeFile,
+                variant: AppButtonVariant.text,
+                compact: true,
                 onPressed: onChangeFile,
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.onPrimaryContainer,
-                  padding: EdgeInsets.zero,
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                child: const Text(
-                  StudyStrings.aiImportChangeFile,
-                  style: AppTextStyles.labelSm,
-                ),
               ),
             ],
           ),

@@ -7,7 +7,9 @@ import 'package:student_card_mobile/features/wallet/strings/wallet_strings.dart'
 import 'package:student_card_mobile/shared/components/components.dart';
 
 class WalletHeader extends StatelessWidget {
-  const WalletHeader({super.key});
+  const WalletHeader({this.isFrozen = false, super.key});
+
+  final bool isFrozen;
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +46,12 @@ class WalletHeader extends StatelessWidget {
                   ],
                 ),
               ),
-              const AppBadge(label: WalletStrings.activeBadge),
+              AppBadge(
+                label: isFrozen
+                    ? WalletStrings.frozenBadge
+                    : WalletStrings.activeBadge,
+                tone: isFrozen ? AppBadgeTone.error : AppBadgeTone.success,
+              ),
             ],
           ),
         ),

@@ -134,20 +134,15 @@ class _LoginFormState extends State<LoginForm> {
                   ),
                 ),
                 const SizedBox(width: AppDimensions.spacingSm),
-                TextButton(
+                AppButton(
                   key: const ValueKey<String>(AuthKeys.forgotPasswordLink),
+                  label: AppStrings.loginForgotPassword,
+                  variant: AppButtonVariant.text,
+                  compact: true,
                   onPressed: () => LoginAuthSheets.showForgotPassword(
                     context,
                     initialEmail: _emailController.text,
                   ),
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.onPrimaryContainer,
-                    textStyle: AppTextStyles.labelSm,
-                    padding: EdgeInsets.zero,
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  child: const Text(AppStrings.loginForgotPassword),
                 ),
               ],
             ),

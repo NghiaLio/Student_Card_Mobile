@@ -1,1 +1,1 @@
-enum AppButtonVariant { primary, secondary, destructive }
+enum AppButtonVariant { primary, secondary, destructive, text }

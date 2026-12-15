@@ -31,4 +31,6 @@ abstract final class CardKeys {
   static const String profilePinInput = 'ca.input.profile_pin';
   static const String profileCancelButton = 'ca.button.profile_cancel';
   static const String profileSaveButton = 'ca.button.profile_save';
+  static const String pinVerifyDialog = 'ca.dialog.pin_verify';
+  static const String pinDialogCloseButton = 'ca.button.pin_dialog_close';
 }

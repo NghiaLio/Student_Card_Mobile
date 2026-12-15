@@ -22,6 +22,10 @@ class WalletLocalDataSource {
       balance: JsonValueParser.asInt(json['balance']) ?? 0,
       hideBalance: json['hide_balance'] == true,
       nextTxCounter: JsonValueParser.asInt(json['next_tx_counter']) ?? 1,
+      walletStatus: JsonValueParser.asString(
+        json['wallet_status'],
+        defaultValue: 'ACTIVE',
+      ),
       walletTransactions: rawWalletTx is List
           ? rawWalletTx
                 .whereType<Map<dynamic, dynamic>>()
@@ -42,6 +46,7 @@ class WalletLocalDataSource {
       'balance': snapshot.balance,
       'hide_balance': snapshot.hideBalance,
       'next_tx_counter': snapshot.nextTxCounter,
+      'wallet_status': snapshot.walletStatus,
       'wallet_transactions': snapshot.walletTransactions
           .map(_txToJson)
           .toList(),

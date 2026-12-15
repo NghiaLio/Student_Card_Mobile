@@ -6,6 +6,7 @@ import 'package:student_card_mobile/features/study/data/datasources/remote/study
 import 'package:student_card_mobile/features/study/data/study_ai_import_data.dart';
 import 'package:student_card_mobile/features/study/data/study_grading_config_data.dart';
 import 'package:student_card_mobile/features/study/data/study_seed_data.dart';
+import 'package:student_card_mobile/features/study/domain/entities/ai_import_preview_entity.dart';
 import 'package:student_card_mobile/features/study/domain/entities/study_snapshot_entity.dart';
 import 'package:student_card_mobile/features/study/domain/repositories/study_repository.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/gpa_rule_item.dart';
@@ -206,5 +207,57 @@ class StudyRepositoryImpl implements StudyRepository {
           periodBadge: index == 0 ? StudyStrings.slot1Badge : 'AI',
         ),
     ];
+  }
+
+  @override
+  Future<ApiResult<AiImportPreviewEntity>> previewScheduleImport(
+    String filePath,
+  ) async {
+    if (!ApiConfig.useMockApi && _remote != null) {
+      try {
+        return ApiResult<AiImportPreviewEntity>.success(
+          await _remote.previewScheduleImport(filePath),
+        );
+      } on ApiException catch (e) {
+        return ApiResult<AiImportPreviewEntity>.failure(
+          e.message,
+          code: e.code,
+          statusCode: e.statusCode,
+        );
+      }
+    }
+    return const ApiResult<AiImportPreviewEntity>.failure(
+      'Mock mode',
+      code: 'MOCK_MODE',
+    );
+  }
+
+  @override
+  Future<ApiResult<int>> commitScheduleImport({
+    required String semester,
+    required String academicYear,
+    required String strategy,
+    required List<Map<String, dynamic>> rows,
+  }) async {
+    if (!ApiConfig.useMockApi && _remote != null) {
+      try {
+        final res = await _remote.commitScheduleImport(
+          semester: semester,
+          academicYear: academicYear,
+          strategy: strategy,
+          rows: rows,
+        );
+        final inserted = (res['inserted'] as num?)?.toInt() ?? 0;
+        final updated = (res['updated'] as num?)?.toInt() ?? 0;
+        return ApiResult<int>.success(inserted + updated);
+      } on ApiException catch (e) {
+        return ApiResult<int>.failure(
+          e.message,
+          code: e.code,
+          statusCode: e.statusCode,
+        );
+      }
+    }
+    return ApiResult<int>.success(rows.length);
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:student_card_mobile/core/config/api_config.dart';
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/utils/runtime_env.dart';
@@ -47,6 +48,8 @@ class _AiImportViewState extends State<_AiImportView> {
   late final Set<int> _selectedRows = <int>{
     for (int i = 0; i < StudyAiImportData.rows.length; i++) i,
   };
+  List<AiImportPreviewRecord>? _dynamicRows;
+  List<Map<String, dynamic>> _rawRows = const <Map<String, dynamic>>[];
   String _fileName = StudyAiImportData.fileName;
   String _semester = StudyAiImportData.semesterValue;
   String _mode = StudyAiImportData.modeValue;
@@ -69,24 +72,58 @@ class _AiImportViewState extends State<_AiImportView> {
         ],
       );
       if (files.isEmpty || !mounted) return;
-      final pickedName = files.first.name;
+      final picked = files.first;
       setState(() {
-        _fileName = pickedName;
+        _fileName = picked.name;
         _isAnalyzing = true;
       });
+      if (!ApiConfig.useMockApi && picked.path != null && picked.path!.isNotEmpty) {
+        final preview = await context
+            .read<StudyCubit>()
+            .previewScheduleImport(picked.path!);
+        if (!mounted) return;
+        setState(() => _isAnalyzing = false);
+        if (!preview.isSuccess || preview.data == null) {
+          showAppSnackBar(
+            context,
+            preview.errorMessage ?? StudyStrings.aiImportUploadError,
+            isError: true,
+          );
+          return;
+        }
+        final entity = preview.data!;
+        if (entity.displayRows.isEmpty) {
+          showAppSnackBar(context, StudyStrings.aiImportEmptyRows, isError: true);
+          return;
+        }
+        setState(() {
+          _dynamicRows = entity.displayRows;
+          _rawRows = entity.rawRows;
+          _selectedRows
+            ..clear()
+            ..addAll(List<int>.generate(entity.displayRows.length, (i) => i));
+        });
+        showAppSnackBar(
+          context,
+          'Đã trích xuất ${entity.displayRows.length} môn (${entity.parserUsed}) từ ${picked.name}',
+          isSuccess: true,
+        );
+        return;
+      }
       await Future<void>.delayed(const Duration(milliseconds: 500));
       if (!mounted) return;
       setState(() => _isAnalyzing = false);
       showAppSnackBar(
         context,
-        'AI đã trích xuất ${StudyAiImportData.rows.length} môn từ $pickedName',
+        'AI đã trích xuất ${StudyAiImportData.rows.length} môn từ ${picked.name}',
         isSuccess: true,
       );
     } on Object {
       if (mounted) {
+        setState(() => _isAnalyzing = false);
         showAppSnackBar(
           context,
-          'Không thể mở trình chọn file trên thiết bị này.',
+          StudyStrings.aiImportPickerError,
           isError: true,
         );
       }
@@ -95,8 +132,40 @@ class _AiImportViewState extends State<_AiImportView> {
 
   void _onCancel() => context.pop();
 
-  void _onConfirm() {
+  Future<void> _onConfirm() async {
     if (_selectedRows.isEmpty) return;
+    if (!ApiConfig.useMockApi && _rawRows.isNotEmpty) {
+      final selectedRaw = <Map<String, dynamic>>[
+        for (final idx in _selectedRows)
+          if (idx >= 0 && idx < _rawRows.length) _rawRows[idx],
+      ];
+      final semParts = _semester.split('·').map((e) => e.trim()).toList();
+      final semCode = semParts.isNotEmpty ? semParts.first : _semester;
+      final academicYear = semParts.length > 1 ? semParts[1] : '2025-2026';
+      final res = await context.read<StudyCubit>().commitScheduleImport(
+        semester: semCode,
+        academicYear: academicYear,
+        replaceExisting: _mode == StudyAiImportData.modeValue,
+        rows: selectedRaw,
+      );
+      if (!mounted) return;
+      if (!res.isSuccess) {
+        showAppSnackBar(
+          context,
+          res.errorMessage ?? StudyStrings.aiImportCommitError,
+          isError: true,
+        );
+        return;
+      }
+      showAppSnackBar(
+        context,
+        'Đã lưu ${res.data ?? selectedRaw.length} môn vào thời khóa biểu',
+        isSuccess: true,
+      );
+      context.pop();
+      return;
+    }
+
     final importedCount = context.read<StudyCubit>().importAiRows(
       _selectedRows,
       replaceExistingClasses: _mode == StudyAiImportData.modeValue,
@@ -137,8 +206,9 @@ class _AiImportViewState extends State<_AiImportView> {
 
   @override
   Widget build(BuildContext context) {
+    final totalRows = _dynamicRows?.length ?? StudyAiImportData.rows.length;
     final count = _selectedRows.length;
-    final confirmLabel = count == StudyAiImportData.rows.length
+    final confirmLabel = _dynamicRows == null && count == totalRows
         ? StudyStrings.aiImportConfirm
         : 'Xác nhận lưu $count môn';
 
@@ -186,6 +256,7 @@ class _AiImportViewState extends State<_AiImportView> {
                     const AppShimmerBox(height: AppDimensions.shimmerCardHeight),
                   ] else
                     AiImportPreviewSection(
+                      rows: _dynamicRows,
                       selectedRows: _selectedRows,
                       onToggle: (index) => setState(() {
                         if (_selectedRows.contains(index)) {
@@ -220,7 +291,7 @@ class _AiImportViewState extends State<_AiImportView> {
                 key: const ValueKey<String>(StudyKeys.aiImportConfirmButton),
                 label: confirmLabel,
                 expanded: true,
-                onPressed: count > 0 && !_isAnalyzing ? _onConfirm : null,
+                onPressedAsync: count > 0 && !_isAnalyzing ? _onConfirm : null,
               ),
             ),
           ],

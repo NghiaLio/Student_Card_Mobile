@@ -21,7 +21,7 @@ class VietQrCodeCard extends StatelessWidget {
   final String countdownText;
   final bool isExpired;
   final String qrPayload;
-  final VoidCallback onRegenerate;
+  final Future<void> Function() onRegenerate;
 
   @override
   Widget build(BuildContext context) {
@@ -114,7 +114,7 @@ class VietQrCodeCard extends StatelessWidget {
                           AppButton(
                             label: WalletStrings.vietqrRegenerate,
                             compact: true,
-                            onPressed: onRegenerate,
+                            onPressedAsync: onRegenerate,
                           ),
                         ],
                       ),

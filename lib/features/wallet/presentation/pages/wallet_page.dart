@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -112,7 +114,7 @@ class _WalletViewState extends State<_WalletView> {
       backgroundColor: AppColors.background,
       body: Column(
         children: <Widget>[
-          const WalletHeader(),
+          WalletHeader(isFrozen: walletState.isFrozen),
           Expanded(
             child: RefreshIndicator(
               onRefresh: () => context.read<WalletCubit>().refresh(),
@@ -125,13 +127,42 @@ class _WalletViewState extends State<_WalletView> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
+                    if (walletState.isFrozen) ...<Widget>[
+                      const AppNoticeBanner(
+                        icon: Icons.lock_outline,
+                        title: WalletStrings.frozenBannerTitle,
+                        message: WalletStrings.frozenBannerBody,
+                        tone: AppNoticeTone.error,
+                      ),
+                      const SizedBox(height: AppDimensions.spacingMd),
+                    ],
                     WalletBalanceCard(
                       balanceText: AppFormatters.formatVnd(walletState.balance),
                       hideBalance: walletState.hideBalance,
                       onToggleHideBalance: () =>
                           context.read<WalletCubit>().toggleHideBalance(),
-                      onPay: () => context.push(AppRoutes.qrScan),
-                      onTopUp: () => context.push(AppRoutes.walletTopUp),
+                      onPay: () {
+                        if (walletState.isFrozen) {
+                          showAppSnackBar(
+                            context,
+                            WalletStrings.frozenBannerBody,
+                            isError: true,
+                          );
+                          return;
+                        }
+                        unawaited(context.push(AppRoutes.qrScan));
+                      },
+                      onTopUp: () {
+                        if (walletState.isFrozen) {
+                          showAppSnackBar(
+                            context,
+                            WalletStrings.frozenBannerBody,
+                            isError: true,
+                          );
+                          return;
+                        }
+                        unawaited(context.push(AppRoutes.walletTopUp));
+                      },
                     ),
                     const SizedBox(height: AppDimensions.spacingXl),
                     AppSegmentedTab<String>(

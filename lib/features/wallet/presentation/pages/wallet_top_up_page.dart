@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:student_card_mobile/core/config/api_config.dart';
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/utils/formatters.dart';
@@ -88,6 +89,14 @@ class _WalletTopUpViewState extends State<_WalletTopUpView> {
       method: _selectedMethod.apiKey,
     );
     if (!mounted) return;
+    if (!ApiConfig.useMockApi && created == null) {
+      showAppSnackBar(
+        context,
+        walletCubit.state.errorMessage ?? WalletStrings.topUpCreateError,
+        isError: true,
+      );
+      return;
+    }
 
     if (_selectedMethod.requiresQr) {
       await context.push(AppRoutes.walletVietQr, extra: created ?? amount);
@@ -197,7 +206,7 @@ class _WalletTopUpViewState extends State<_WalletTopUpView> {
                 label: WalletStrings.topUpContinue,
                 icon: Icons.add_card,
                 expanded: true,
-                onPressed: validationError == null ? _onContinue : null,
+                onPressedAsync: validationError == null ? _onContinue : null,
               ),
             ),
           ],

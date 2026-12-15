@@ -63,7 +63,6 @@ class CardPage extends StatelessWidget {
                           onChangePin: () => context.push(AppRoutes.pinChange),
                           onEditProfile: () =>
                               context.push(AppRoutes.cardProfile),
-                          onEditPhoto: () => context.push(AppRoutes.cardPhoto),
                         ),
                       ],
                     ),

@@ -1,4 +1,5 @@
 import 'package:student_card_mobile/core/result/api_result.dart';
+import 'package:student_card_mobile/features/study/domain/entities/ai_import_preview_entity.dart';
 import 'package:student_card_mobile/features/study/domain/entities/study_snapshot_entity.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/gpa_rule_item.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/grade_course_item.dart';
@@ -52,4 +53,17 @@ abstract class StudyRepository {
 
   /// Builds schedule items from the selected AI-import preview [selectedRows].
   List<ScheduleItem> buildAiImportSchedules(Set<int> selectedRows);
+
+  /// Uploads a schedule file for standard/AI extraction preview.
+  Future<ApiResult<AiImportPreviewEntity>> previewScheduleImport(
+    String filePath,
+  );
+
+  /// Commits selected extracted schedule [rows] to the backend.
+  Future<ApiResult<int>> commitScheduleImport({
+    required String semester,
+    required String academicYear,
+    required String strategy,
+    required List<Map<String, dynamic>> rows,
+  });
 }

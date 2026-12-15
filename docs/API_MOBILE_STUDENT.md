@@ -126,7 +126,8 @@ Hỗ trợ đăng nhập bằng `email` hoặc `identifier` (Email trường ho�
     "faculty": "CNTT",
     "major": "Kỹ thuật phần mềm",
     "class_name": "KTPM2026",
-    "academic_year": "2026-2030"
+    "academic_year": "2026-2030",
+    "card_serial": "2612054981920001"
   },
   "photo_bytes": 8420,
   "photo_base64": "/9j/4AAQSkZJRgABAQ...",
@@ -239,7 +240,7 @@ Chính sách **6 chữ số, 3 đợt × 3 lần = 9 lần thử** & Bắt buộ
 ```
 
 ### 4.4. Cập nhật hồ sơ trên thẻ (`PUT /api/cards/{cardId}/profile`)
-Tự động merge với các trường hiện có trên thẻ:
+Tự động merge với các trường hiện có trên thẻ (hỗ trợ thêm `card_serial` — tag TLV `0x08`):
 ```json
 // Request (chỉ cần truyền các trường muốn đổi)
 {
@@ -247,7 +248,8 @@ Tự động merge với các trường hiện có trên thẻ:
   "profile": {
     "email": "newmail@school.edu.vn",
     "class_name": "KTPM2026B",
-    "major": "Kỹ thuật phần mềm"
+    "major": "Kỹ thuật phần mềm",
+    "card_serial": "2612054981920001"
   }
 }
 // Response: 204 No Content

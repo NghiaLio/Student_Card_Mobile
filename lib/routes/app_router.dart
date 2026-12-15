@@ -21,8 +21,13 @@ abstract final class AppRouter {
   static GoRouter create() {
     setupServiceLocator();
     final authState = sl<AuthCubit>().state;
+    final cardState = sl<CardCubit>().state;
+    final mustChangeInitial =
+        authState.mustChangePin ||
+        cardState.mustChangePin ||
+        sl<SessionStore>().mustChangePin;
     final initialRoute = authState.isAuthenticated
-        ? (authState.mustChangePin ? AppRoutes.pinChange : AppRoutes.dashboard)
+        ? (mustChangeInitial ? AppRoutes.pinChange : AppRoutes.dashboard)
         : AppRoutes.login;
     return GoRouter(
       initialLocation: initialRoute,
@@ -169,7 +174,7 @@ abstract final class AppRouter {
         ),
         GoRoute(
           path: AppRoutes.cardPhoto,
-          builder: (context, state) => const CardPhotoPage(),
+          builder: (context, state) => const CardProfilePage(),
         ),
         GoRoute(
           path: AppRoutes.cardProfile,
@@ -207,13 +212,20 @@ abstract final class AppRouter {
         ),
         GoRoute(
           path: AppRoutes.walletVietQr,
-          builder: (context, state) => WalletVietQrPage(
-            amount: state.extra is int
-                ? state.extra! as int
-                : (state.extra is Map
-                      ? ((state.extra! as Map)['amount'] as num?)?.toInt()
-                      : null),
-          ),
+          builder: (context, state) {
+            final extra = state.extra;
+            final order = extra is TopUpOrderEntity
+                ? extra
+                : (extra is Map<dynamic, dynamic>
+                      ? TopUpOrderEntity.fromJson(
+                          Map<String, dynamic>.from(extra),
+                        )
+                      : null);
+            final amount = extra is int
+                ? extra
+                : (order != null && order.amount > 0 ? order.amount : null);
+            return WalletVietQrPage(amount: amount, order: order);
+          },
         ),
         GoRoute(
           path: AppRoutes.qrScan,

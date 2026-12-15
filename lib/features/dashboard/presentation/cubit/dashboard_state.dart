@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:equatable/equatable.dart';
 
 import 'package:student_card_mobile/core/utils/formatters.dart';
+import 'package:student_card_mobile/features/dashboard/domain/entities/campus_link_entity.dart';
 import 'package:student_card_mobile/features/dashboard/strings/dashboard_strings.dart';
 
 class DashboardState extends Equatable {
@@ -25,6 +26,7 @@ class DashboardState extends Equatable {
     this.nextExamTime = DashboardStrings.nextExamTime,
     this.nextExamTitle = DashboardStrings.nextExamTitle,
     this.nextExamMeta = DashboardStrings.nextExamMeta,
+    this.campusLinks = CampusLinkEntity.defaults,
   });
 
   final String studentName;
@@ -45,6 +47,7 @@ class DashboardState extends Equatable {
   final String nextExamTime;
   final String nextExamTitle;
   final String nextExamMeta;
+  final List<CampusLinkEntity> campusLinks;
 
   String get studentIdLine => '$studentId · $className';
   String get profileSubtitle => '$studentId · $className · $email';
@@ -72,5 +75,6 @@ class DashboardState extends Equatable {
     nextExamTime,
     nextExamTitle,
     nextExamMeta,
+    campusLinks,
   ];
 }

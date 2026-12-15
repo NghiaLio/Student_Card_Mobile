@@ -1,4 +1,5 @@
 export 'package:student_card_mobile/features/wallet/di/wallet_module.dart';
+export 'package:student_card_mobile/features/wallet/domain/entities/top_up_order_entity.dart';
 export 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_cubit.dart';
 export 'package:student_card_mobile/features/wallet/presentation/pages/payment_confirm_page.dart';
 export 'package:student_card_mobile/features/wallet/presentation/pages/payment_failure_page.dart';

@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 
 import 'package:student_card_mobile/core/config/api_config.dart';
+import 'package:student_card_mobile/core/result/api_result.dart';
 import 'package:student_card_mobile/features/study/data/repositories/study_repository_impl.dart';
+import 'package:student_card_mobile/features/study/domain/entities/ai_import_preview_entity.dart';
 import 'package:student_card_mobile/features/study/domain/repositories/study_repository.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/gpa_rule_item.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/grade_component_item.dart';
@@ -138,6 +140,28 @@ class StudyCubit extends Cubit<StudyState> {
     return imported.length;
   }
 
+  Future<ApiResult<AiImportPreviewEntity>> previewScheduleImport(
+    String filePath,
+  ) => _repository.previewScheduleImport(filePath);
+
+  Future<ApiResult<int>> commitScheduleImport({
+    required String semester,
+    required String academicYear,
+    required bool replaceExisting,
+    required List<Map<String, dynamic>> rows,
+  }) async {
+    final res = await _repository.commitScheduleImport(
+      semester: semester,
+      academicYear: academicYear,
+      strategy: replaceExisting ? 'replace' : 'append',
+      rows: rows,
+    );
+    if (res.isSuccess) {
+      await refresh(skipDelay: true);
+    }
+    return res;
+  }
+
   void selectCourse(String id) {
     emit(state.copyWith(selectedCourseId: id));
   }
@@ -174,21 +198,9 @@ class StudyCubit extends Cubit<StudyState> {
       includeInGpa: true,
       source: 'Nhập thủ công',
       components: <GradeComponentItem>[
-        GradeComponentItem(
-          name: 'Chuyên cần & Bài tập',
-          weightPercent: 10,
-          score: score10,
-        ),
-        GradeComponentItem(
-          name: 'Giữa kỳ & Thực hành',
-          weightPercent: 30,
-          score: score10,
-        ),
-        GradeComponentItem(
-          name: 'Thi cuối kỳ',
-          weightPercent: 60,
-          score: score10,
-        ),
+        GradeComponentItem(name: 'Chuyên cần & Bài tập', weightPercent: 10, score: score10),
+        GradeComponentItem(name: 'Giữa kỳ & Thực hành', weightPercent: 30, score: score10),
+        GradeComponentItem(name: 'Thi cuối kỳ', weightPercent: 60, score: score10),
       ],
     );
     emit(state.copyWith(courses: <GradeCourseItem>[...state.courses, course]));

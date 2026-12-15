@@ -5,6 +5,7 @@ import 'package:student_card_mobile/core/logging/app_logger.dart';
 import 'package:student_card_mobile/core/network/api_client.dart';
 import 'package:student_card_mobile/core/network/api_endpoints.dart';
 import 'package:student_card_mobile/core/network/session_store.dart';
+import 'package:student_card_mobile/core/network/stomp_ws_client.dart';
 import 'package:student_card_mobile/core/storage/app_cache_storage.dart';
 import 'package:student_card_mobile/core/storage/flutter_secure_session_storage.dart';
 import 'package:student_card_mobile/core/storage/hive_app_cache_storage.dart';
@@ -54,6 +55,11 @@ void setupServiceLocator() {
       () => ApiClient(sessionStore: sl<SessionStore>()),
     );
   }
+  if (!sl.isRegistered<StompWsClient>()) {
+    sl.registerFactory<StompWsClient>(
+      () => StompWsClient(sessionStore: sl<SessionStore>()),
+    );
+  }
 
   AuthModule.register(sl, freshInstanceName: kFreshInstanceName);
   CardModule.register(sl, freshInstanceName: kFreshInstanceName);
@@ -67,6 +73,8 @@ void setupServiceLocator() {
         cardCubit: sl<CardCubit>(),
         walletCubit: sl<WalletCubit>(),
         studyCubit: sl<StudyCubit>(),
+        apiClient: sl<ApiClient>(),
+        endpoints: sl<ApiEndpoints>(),
       ),
     );
   }

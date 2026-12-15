@@ -144,4 +144,32 @@ abstract final class WalletStrings {
   static const String navCard = AppStrings.navCard;
   static const String navStudy = AppStrings.navStudy;
   static const String navWallet = AppStrings.navWallet;
+
+  static const String txDefaultCreditTitle = 'Nhận tiền vào ví';
+  static const String txDefaultDebitTitle = 'Chi tiêu từ ví';
+  static const String frozenBadge = 'FROZEN';
+  static const String frozenBannerTitle = 'Ví đang bị khóa';
+  static const String frozenBannerBody =
+      'Ví của bạn hiện đang bị tạm khóa. Vui lòng liên hệ Quản trị viên để được hỗ trợ.';
+  static const String vietqrWaitingLabel =
+      'Đang chờ nhận chuyển khoản tự động...';
+  static const String vietqrCheckStatus = 'Kiểm tra giao dịch';
+  static const String vietqrPendingToast =
+      'Chưa ghi nhận giao dịch, vui lòng thử lại sau vài giây.';
+  static const String vietqrMatchedToast =
+      'Nạp tiền thành công! Số dư ví đã được cập nhật.';
+  static const String vietqrRegeneratedToast =
+      'Đã tạo mã QR mới thành công.';
+  static const String vietqrRegenerateError =
+      'Không thể làm mới mã QR. Vui lòng thử lại.';
+  static const String payResumePendingTitle = 'Giao dịch đang xử lý';
+  static const String payResumePendingBody =
+      'Hệ thống thanh toán đang tạm bận sau khi thẻ đã ký. Bấm Thử lại để tiếp tục mà không trừ tiền 2 lần.';
+  static const String payFrozenTitle = 'Ví đang bị khóa';
+  static const String payInsufficientAction = 'Nạp tiền ngay';
+  static const String payResumeAction = 'Kiểm tra & tiếp tục';
+  static const String topUpCreateError =
+      'Không thể tạo đơn nạp tiền. Vui lòng thử lại.';
+  static const String vietqrExpiredError =
+      'Mã QR đã hết hạn, vui lòng tạo mã mới.';
 }

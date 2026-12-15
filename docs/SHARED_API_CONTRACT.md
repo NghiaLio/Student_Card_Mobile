@@ -3,6 +3,9 @@
 **Phiên bản:** `v2.1 (Unified Integration Contract)`  
 **Mục đích:** Tài liệu chuẩn duy nhất dùng để ghép nối ứng dụng **Student Card Mobile (Flutter)** với **Smart Card Backend (Go)** sau khi đã đồng bộ và bổ sung đầy đủ các endpoint còn thiếu.
 
+> [!IMPORTANT]
+> **Từ Phase 5 (Payment Gateway), các mục Wallet/Payment trong tài liệu này được thay thế/bổ sung bởi [INTEGRATION_GUIDE_MOBILE_WEB.md](INTEGRATION_GUIDE_MOBILE_WEB.md)** (nạp VietQR dùng `NAPVI TX...`, STOMP realtime, hoàn tiền, khóa ví, bảng lỗi PG). Các phần Auth/Card/Study giữ nguyên.
+
 ---
 
 ## 1. Quy ước Chung (Global Conventions)
@@ -42,7 +45,7 @@
 | **Home** | `DashboardCubit` | `GET /api/students/{studentId}/dashboard` | Gộp `student`, `card`, `wallet`, `gpa`, `next_class`, `next_exam`, `quick_links` |
 | **Home** | `CampusLinksCard` | `GET /api/campus-links?category=` | Lọc `ACADEMIC`, `NEWS`, `LIBRARY`, `SCHOLARSHIP`, `SUPPORT` |
 | **Card** | `CardPage` (Lấy danh sách thẻ) | `GET /api/card-lifecycle?student_id={studentId}` | Lấy danh sách thẻ theo `student_id` |
-| **Card** | `CardPage` (Đọc chip không PIN) | `POST /api/cards/{cardId}/read` | Trả `profile`, `photo_base64`, `pin_tries_remaining`, `transaction_counter` |
+| **Card** | `CardPage` (Đọc chip không PIN) | `POST /api/cards/{cardId}/read` | Trả `profile` (gồm `card_serial`), `photo_base64`, `pin_tries_remaining`, `transaction_counter` |
 | **Card** | `CardPage` (Trạng thái chip) | `GET /api/card-lifecycle/{cardId}/on-card-status` | Trả `card_status`, `pin_status`, `capabilities` |
 | **Card** | `CardCodeDialog` (QR 60s + Barcode) | `POST /api/cards/{cardId}/payment-qr` | Trả `qr_payload`, `ttl_seconds: 60`, `expires_at`, `barcode_payload` |
 | **Card** | `PinVerifyPage` (`verifyPin`) | `POST /api/cards/{cardId}/verify-pin` | Kiểm tra PIN 6 số, xử lý 3 đợt khóa (5p / 15p / khóa cứng) & `must_change_pin` |

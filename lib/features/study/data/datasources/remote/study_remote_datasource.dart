@@ -1,5 +1,6 @@
 import 'package:student_card_mobile/core/network/api_client.dart';
 import 'package:student_card_mobile/core/network/api_endpoints.dart';
+import 'package:student_card_mobile/features/study/domain/entities/ai_import_preview_entity.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/gpa_rule_item.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/grade_course_item.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/schedule_item.dart';
@@ -169,6 +170,31 @@ class StudyRemoteDataSource {
               },
             )
             .toList(),
+      },
+    );
+  }
+
+  Future<AiImportPreviewEntity> previewScheduleImport(String filePath) async {
+    final res = await _apiClient.postMultipart(
+      _endpoints.studyImport('schedules'),
+      filePath: filePath,
+    );
+    return AiImportPreviewEntity.fromSchedulePreviewJson(res);
+  }
+
+  Future<Map<String, dynamic>> commitScheduleImport({
+    required String semester,
+    required String academicYear,
+    required String strategy,
+    required List<Map<String, dynamic>> rows,
+  }) {
+    return _apiClient.postMap(
+      _endpoints.studyImportCommit('schedules'),
+      data: <String, dynamic>{
+        'semester': semester,
+        'academic_year': academicYear,
+        'strategy': strategy,
+        'rows': rows,
       },
     );
   }

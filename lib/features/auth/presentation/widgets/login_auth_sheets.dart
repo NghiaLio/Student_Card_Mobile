@@ -62,7 +62,7 @@ abstract final class LoginAuthSheets {
                 AppButton(
                   label: AppStrings.loginForgotSubmit,
                   expanded: true,
-                  onPressed: () async {
+                  onPressedAsync: () async {
                     if (!(resetFormKey.currentState?.validate() ?? false)) {
                       return;
                     }
@@ -131,7 +131,7 @@ abstract final class LoginAuthSheets {
                 label: AppStrings.loginNfcAction,
                 icon: Icons.fingerprint,
                 expanded: true,
-                onPressed: () async {
+                onPressedAsync: () async {
                   Navigator.of(sheetContext).pop();
                   final ok = await context
                       .read<AuthCubit>()

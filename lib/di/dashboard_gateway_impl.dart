@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:student_card_mobile/core/config/api_config.dart';
+import 'package:student_card_mobile/core/network/api_client.dart';
+import 'package:student_card_mobile/core/network/api_endpoints.dart';
 import 'package:student_card_mobile/features/auth/auth_feature.dart';
 import 'package:student_card_mobile/features/card/card_feature.dart';
 import 'package:student_card_mobile/features/dashboard/dashboard_feature.dart';
@@ -13,15 +15,24 @@ class DashboardGatewayImpl implements DashboardGateway {
     required CardCubit cardCubit,
     required WalletCubit walletCubit,
     required StudyCubit studyCubit,
+    ApiClient? apiClient,
+    ApiEndpoints? endpoints,
   }) : _authCubit = authCubit,
        _cardCubit = cardCubit,
        _walletCubit = walletCubit,
-       _studyCubit = studyCubit;
+       _studyCubit = studyCubit,
+       _apiClient = apiClient,
+       _endpoints = endpoints;
 
   final AuthCubit _authCubit;
   final CardCubit _cardCubit;
   final WalletCubit _walletCubit;
   final StudyCubit _studyCubit;
+  final ApiClient? _apiClient;
+  final ApiEndpoints? _endpoints;
+  List<CampusLinkEntity> _campusLinks = CampusLinkEntity.defaults;
+  final StreamController<void> _localRefreshSignal =
+      StreamController<void>.broadcast();
 
   @override
   DashboardState readSnapshot() {
@@ -85,6 +96,7 @@ class DashboardGatewayImpl implements DashboardGateway {
           : (ApiConfig.useMockApi
                 ? DashboardStrings.nextExamMeta
                 : 'Lịch thi mới sẽ hiển thị tại đây'),
+      campusLinks: _campusLinks,
     );
   }
 
@@ -105,7 +117,8 @@ class DashboardGatewayImpl implements DashboardGateway {
           ..add(_cardCubit.stream.listen(emitSnapshot))
           ..add(_walletCubit.stream.listen(emitSnapshot))
           ..add(_studyCubit.stream.listen(emitSnapshot))
-          ..add(_authCubit.stream.listen(emitSnapshot));
+          ..add(_authCubit.stream.listen(emitSnapshot))
+          ..add(_localRefreshSignal.stream.listen(emitSnapshot));
       },
       onCancel: () async {
         for (final sub in subs) {
@@ -126,7 +139,30 @@ class DashboardGatewayImpl implements DashboardGateway {
       _cardCubit.loadCard(),
       _walletCubit.refresh(skipDelay: skipDelay),
       _studyCubit.refresh(skipDelay: skipDelay),
+      _loadCampusLinks(),
     ]);
+  }
+
+  Future<void> _loadCampusLinks() async {
+    if (ApiConfig.useMockApi || _apiClient == null || _endpoints == null) {
+      return;
+    }
+    try {
+      final raw = await _apiClient.getList(_endpoints.campusLinks);
+      final parsed = raw
+          .whereType<Map<dynamic, dynamic>>()
+          .map(
+            (e) => CampusLinkEntity.fromJson(Map<String, dynamic>.from(e)),
+          )
+          .where((link) => link.title.isNotEmpty && link.url.isNotEmpty)
+          .toList();
+      if (parsed.isNotEmpty) {
+        _campusLinks = parsed;
+        if (!_localRefreshSignal.isClosed) {
+          _localRefreshSignal.add(null);
+        }
+      }
+    } on Object catch (_) {}
   }
 
   @override

@@ -194,7 +194,7 @@ class _PinChangeViewState extends State<_PinChangeView> {
             key: const ValueKey<String>(CardKeys.pinChangeSubmitButton),
             label: CardStrings.pinChangeSubmit,
             expanded: true,
-            onPressed: _onSubmit,
+            onPressedAsync: _onSubmit,
           ),
         ),
       ),

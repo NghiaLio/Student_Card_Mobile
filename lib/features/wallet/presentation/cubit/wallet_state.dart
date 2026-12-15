@@ -12,13 +12,17 @@ class WalletState extends Equatable {
     required this.walletTransactions,
     required this.cardPayments,
     required this.pendingPayment,
+    this.walletStatus = 'ACTIVE',
     this.hideBalance = false,
     this.isRefreshing = false,
     this.pendingTopUpAmount = 200000,
     this.pendingTopUpMethod = 'vietqr',
     this.nextTxCounter = 6,
+    this.pendingPaymentIdempotencyKey,
     this.lastReceipt,
     this.lastFailureReason,
+    this.lastFailureStatusCode,
+    this.lastFailureCode,
     this.errorMessage,
   });
 
@@ -90,6 +94,7 @@ class WalletState extends Equatable {
   }
 
   final int balance;
+  final String walletStatus;
   final bool hideBalance;
   final bool isRefreshing;
   final List<WalletTxItem> walletTransactions;
@@ -98,14 +103,19 @@ class WalletState extends Equatable {
   final String pendingTopUpMethod;
   final PendingPayment pendingPayment;
   final int nextTxCounter;
+  final String? pendingPaymentIdempotencyKey;
   final PaymentReceipt? lastReceipt;
   final String? lastFailureReason;
+  final int? lastFailureStatusCode;
+  final String? lastFailureCode;
   final String? errorMessage;
 
+  bool get isFrozen => walletStatus.toUpperCase() == 'FROZEN';
   int balanceAfterTopUp(int amount) => balance + amount;
 
   WalletState copyWith({
     int? balance,
+    String? walletStatus,
     bool? hideBalance,
     bool? isRefreshing,
     List<WalletTxItem>? walletTransactions,
@@ -114,14 +124,19 @@ class WalletState extends Equatable {
     String? pendingTopUpMethod,
     PendingPayment? pendingPayment,
     int? nextTxCounter,
+    String? pendingPaymentIdempotencyKey,
+    bool clearPendingIdempotencyKey = false,
     PaymentReceipt? lastReceipt,
     String? lastFailureReason,
+    int? lastFailureStatusCode,
+    String? lastFailureCode,
     bool clearFailure = false,
     String? errorMessage,
     bool clearError = false,
   }) {
     return WalletState(
       balance: balance ?? this.balance,
+      walletStatus: walletStatus ?? this.walletStatus,
       hideBalance: hideBalance ?? this.hideBalance,
       isRefreshing: isRefreshing ?? this.isRefreshing,
       walletTransactions: walletTransactions ?? this.walletTransactions,
@@ -130,10 +145,19 @@ class WalletState extends Equatable {
       pendingTopUpMethod: pendingTopUpMethod ?? this.pendingTopUpMethod,
       pendingPayment: pendingPayment ?? this.pendingPayment,
       nextTxCounter: nextTxCounter ?? this.nextTxCounter,
+      pendingPaymentIdempotencyKey: clearPendingIdempotencyKey
+          ? null
+          : (pendingPaymentIdempotencyKey ?? this.pendingPaymentIdempotencyKey),
       lastReceipt: lastReceipt ?? this.lastReceipt,
       lastFailureReason: clearFailure
           ? null
           : (lastFailureReason ?? this.lastFailureReason),
+      lastFailureStatusCode: clearFailure
+          ? null
+          : (lastFailureStatusCode ?? this.lastFailureStatusCode),
+      lastFailureCode: clearFailure
+          ? null
+          : (lastFailureCode ?? this.lastFailureCode),
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
@@ -141,6 +165,7 @@ class WalletState extends Equatable {
   @override
   List<Object?> get props => <Object?>[
     balance,
+    walletStatus,
     hideBalance,
     isRefreshing,
     walletTransactions,
@@ -149,8 +174,11 @@ class WalletState extends Equatable {
     pendingTopUpMethod,
     pendingPayment,
     nextTxCounter,
+    pendingPaymentIdempotencyKey,
     lastReceipt,
     lastFailureReason,
+    lastFailureStatusCode,
+    lastFailureCode,
     errorMessage,
   ];
 }

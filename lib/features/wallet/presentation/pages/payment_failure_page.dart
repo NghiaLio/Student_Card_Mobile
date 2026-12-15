@@ -44,6 +44,21 @@ class _PaymentFailureView extends StatelessWidget {
         : WalletStrings.payOrderIdValue;
     final reasonBody =
         walletState.lastFailureReason ?? WalletStrings.payFailureReasonBody;
+    final statusCode = walletState.lastFailureStatusCode;
+    final isFrozen =
+        statusCode == 403 ||
+        reasonBody.toLowerCase().contains('not active') ||
+        reasonBody.toLowerCase().contains('frozen') ||
+        reasonBody.toLowerCase().contains('khóa');
+    final isPending503 = statusCode == 503;
+    final bannerTitle = isPending503
+        ? WalletStrings.payResumePendingTitle
+        : (isFrozen
+              ? WalletStrings.payFrozenTitle
+              : WalletStrings.payFailureReasonTitle);
+    final retryLabel = isPending503
+        ? WalletStrings.payResumeAction
+        : WalletStrings.payFailureRetry;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -70,9 +85,11 @@ class _PaymentFailureView extends StatelessWidget {
                       const SizedBox(height: AppDimensions.spacingXl),
                       AppNoticeBanner(
                         icon: Icons.info,
-                        title: WalletStrings.payFailureReasonTitle,
+                        title: bannerTitle,
                         message: reasonBody,
-                        tone: AppNoticeTone.error,
+                        tone: isPending503
+                            ? AppNoticeTone.warning
+                            : AppNoticeTone.error,
                       ),
                       const SizedBox(height: AppDimensions.spacingMd),
                       _FailureReceiptCard(orderId: orderId),
@@ -99,23 +116,25 @@ class _PaymentFailureView extends StatelessWidget {
                       onPressed: () => context.go(AppRoutes.wallet),
                     ),
                   ),
-                  const SizedBox(width: AppDimensions.spacingSm),
-                  Expanded(
-                    child: AppButton(
-                      key: const ValueKey<String>(
-                        WalletKeys.payFailureRetryButton,
+                  if (!isFrozen) ...<Widget>[
+                    const SizedBox(width: AppDimensions.spacingSm),
+                    Expanded(
+                      child: AppButton(
+                        key: const ValueKey<String>(
+                          WalletKeys.payFailureRetryButton,
+                        ),
+                        label: retryLabel,
+                        expanded: true,
+                        onPressed: () {
+                          if (context.canPop()) {
+                            context.pop();
+                          } else {
+                            context.go(AppRoutes.wallet);
+                          }
+                        },
                       ),
-                      label: WalletStrings.payFailureRetry,
-                      expanded: true,
-                      onPressed: () {
-                        if (context.canPop()) {
-                          context.pop();
-                        } else {
-                          context.go(AppRoutes.wallet);
-                        }
-                      },
                     ),
-                  ),
+                  ],
                 ],
               ),
             ],

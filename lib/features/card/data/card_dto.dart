@@ -54,7 +54,12 @@ class CardDto {
       cohort: JsonValueParser.asString(
         profile['academic_year'] ?? profile['cohort'],
       ),
-      serial: JsonValueParser.asString(json['serial'] ?? json['card_serial']),
+      serial: JsonValueParser.asString(
+        json['serial'] ??
+            json['card_serial'] ??
+            profile['card_serial'] ??
+            profile['serial'],
+      ),
       photoBase64: photoB64,
       hasPhoto:
           (json['has_photo'] as bool?) ??

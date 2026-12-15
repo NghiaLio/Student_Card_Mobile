@@ -3,12 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
-import 'package:student_card_mobile/features/dashboard/strings/dashboard_strings.dart';
+import 'package:student_card_mobile/features/dashboard/domain/entities/campus_link_entity.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class CampusLinksCard extends StatelessWidget {
-  const CampusLinksCard({super.key});
+  const CampusLinksCard({
+    this.links = CampusLinkEntity.defaults,
+    super.key,
+  });
+
+  final List<CampusLinkEntity> links;
 
   Future<void> _openPortal(
     BuildContext context,
@@ -34,44 +39,32 @@ class CampusLinksCard extends StatelessWidget {
     }
   }
 
+  IconData _iconForCategory(String category) {
+    return switch (category.toUpperCase()) {
+      'LIBRARY' => Icons.local_library,
+      'SCHOLARSHIP' => Icons.workspace_premium,
+      'NEWS' => Icons.campaign,
+      'SUPPORT' => Icons.support_agent,
+      _ => Icons.school,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
+    final items = links.isNotEmpty ? links : CampusLinkEntity.defaults;
     return AppCard(
       padding: EdgeInsets.zero,
       child: Column(
         children: <Widget>[
-          _CampusLinkRow(
-            icon: Icons.school,
-            title: DashboardStrings.campusAcademicTitle,
-            subtitle: DashboardStrings.campusAcademicSubtitle,
-            onTap: () => _openPortal(
-              context,
-              DashboardStrings.campusAcademicTitle,
-              'https://portal.school.edu.vn',
+          for (final (int idx, CampusLinkEntity item) in items.indexed) ...<Widget>[
+            if (idx > 0) const Divider(height: AppDimensions.outlineWidth),
+            _CampusLinkRow(
+              icon: _iconForCategory(item.category),
+              title: item.title,
+              subtitle: item.subtitle,
+              onTap: () => _openPortal(context, item.title, item.url),
             ),
-          ),
-          const Divider(height: AppDimensions.outlineWidth),
-          _CampusLinkRow(
-            icon: Icons.local_library,
-            title: DashboardStrings.campusLibraryTitle,
-            subtitle: DashboardStrings.campusLibrarySubtitle,
-            onTap: () => _openPortal(
-              context,
-              DashboardStrings.campusLibraryTitle,
-              'https://library.school.edu.vn',
-            ),
-          ),
-          const Divider(height: AppDimensions.outlineWidth),
-          _CampusLinkRow(
-            icon: Icons.workspace_premium,
-            title: DashboardStrings.campusScholarshipTitle,
-            subtitle: DashboardStrings.campusScholarshipSubtitle,
-            onTap: () => _openPortal(
-              context,
-              DashboardStrings.campusScholarshipTitle,
-              'https://ctsv.school.edu.vn',
-            ),
-          ),
+          ],
         ],
       ),
     );

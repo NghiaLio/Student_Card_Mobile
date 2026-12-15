@@ -11,11 +11,19 @@ class VietQrManualTransferCard extends StatelessWidget {
   const VietQrManualTransferCard({
     required this.copiedFieldIndex,
     required this.onCopy,
+    this.bankName = WalletStrings.vietqrBankValue,
+    this.accountNumber = WalletStrings.vietqrAccountValue,
+    this.accountHolder = WalletStrings.vietqrHolderValue,
+    this.transferContent = WalletStrings.vietqrContentValue,
     super.key,
   });
 
   final int? copiedFieldIndex;
   final void Function(int fieldIndex, String value) onCopy;
+  final String bankName;
+  final String accountNumber;
+  final String accountHolder;
+  final String transferContent;
 
   @override
   Widget build(BuildContext context) {
@@ -31,14 +39,14 @@ class VietQrManualTransferCard extends StatelessWidget {
           padding: EdgeInsets.zero,
           child: Column(
             children: <Widget>[
-              const _InfoRow(
+              _InfoRow(
                 label: WalletStrings.vietqrBankLabel,
-                value: WalletStrings.vietqrBankValue,
+                value: bankName,
               ),
               const Divider(height: AppDimensions.outlineWidth),
               _InfoRow(
                 label: WalletStrings.vietqrAccountLabel,
-                value: WalletStrings.vietqrAccountValue,
+                value: accountNumber,
                 mono: true,
                 copyAction: _CopyButton(
                   key: const ValueKey<String>(
@@ -46,18 +54,18 @@ class VietQrManualTransferCard extends StatelessWidget {
                   ),
                   semanticLabel: WalletStrings.vietqrCopyAccountSemanticLabel,
                   copied: copiedFieldIndex == 0,
-                  onTap: () => onCopy(0, WalletStrings.vietqrAccountValue),
+                  onTap: () => onCopy(0, accountNumber),
                 ),
               ),
               const Divider(height: AppDimensions.outlineWidth),
-              const _InfoRow(
+              _InfoRow(
                 label: WalletStrings.vietqrHolderLabel,
-                value: WalletStrings.vietqrHolderValue,
+                value: accountHolder,
               ),
               const Divider(height: AppDimensions.outlineWidth),
               _InfoRow(
                 label: WalletStrings.vietqrContentLabel,
-                value: WalletStrings.vietqrContentValue,
+                value: transferContent,
                 mono: true,
                 valueColor: AppColors.onPrimaryContainer,
                 copyAction: _CopyButton(
@@ -66,7 +74,7 @@ class VietQrManualTransferCard extends StatelessWidget {
                   ),
                   semanticLabel: WalletStrings.vietqrCopyContentSemanticLabel,
                   copied: copiedFieldIndex == 1,
-                  onTap: () => onCopy(1, WalletStrings.vietqrContentValue),
+                  onTap: () => onCopy(1, transferContent),
                 ),
               ),
             ],

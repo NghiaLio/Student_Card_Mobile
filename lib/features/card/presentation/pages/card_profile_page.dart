@@ -1,14 +1,22 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
+import 'package:student_card_mobile/core/utils/runtime_env.dart';
 import 'package:student_card_mobile/di/bloc_scope.dart';
 import 'package:student_card_mobile/features/card/analytics/card_keys.dart';
 import 'package:student_card_mobile/features/card/domain/card_pin_validator.dart';
+import 'package:student_card_mobile/features/card/domain/prepared_card_photo.dart';
 import 'package:student_card_mobile/features/card/presentation/cubit/card_cubit.dart';
+import 'package:student_card_mobile/features/card/presentation/widgets/card_photo_preview_card.dart';
+import 'package:student_card_mobile/features/card/presentation/widgets/pin_verify_dialog.dart';
 import 'package:student_card_mobile/features/card/strings/card_strings.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
 
@@ -32,11 +40,16 @@ class _CardProfileView extends StatefulWidget {
 
 class _CardProfileViewState extends State<_CardProfileView> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final ImagePicker _picker = ImagePicker();
   late final TextEditingController _emailController;
   late final TextEditingController _classController;
   late final TextEditingController _majorController;
-  final TextEditingController _pinController = TextEditingController();
-  String? _pinError;
+
+  String? _draftPhotoPath;
+  String? _draftPhotoBase64;
+  Uint8List? _draftPhotoBytes;
+  double? _draftSizeKb;
+  bool _saving = false;
 
   @override
   void initState() {
@@ -52,42 +65,194 @@ class _CardProfileViewState extends State<_CardProfileView> {
     _emailController.dispose();
     _classController.dispose();
     _majorController.dispose();
-    _pinController.dispose();
     super.dispose();
   }
 
   void _onCancel() {
-    context.pop();
+    if (context.canPop()) {
+      context.pop();
+    }
+  }
+
+  Future<String?> _ensureVerifiedPin(String summary) async {
+    final cardCubit = context.read<CardCubit>();
+    final sessionPin = cardCubit.activeCardPinSession;
+    if (sessionPin != null) {
+      return sessionPin;
+    }
+    return showPinVerifyDialog(context, summary: summary);
+  }
+
+  Future<void> _onPickPhoto() async {
+    if (isFlutterTestEnv) return;
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppDimensions.spacingLg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              const Text(
+                CardStrings.photoSourceTitle,
+                style: AppTextStyles.titleLg,
+              ),
+              const SizedBox(height: AppDimensions.spacingMd),
+              AppButton(
+                label: CardStrings.photoSourceGallery,
+                icon: Icons.photo_library_outlined,
+                expanded: true,
+                onPressed: () =>
+                    Navigator.of(sheetContext).pop(ImageSource.gallery),
+              ),
+              const SizedBox(height: AppDimensions.spacingSm),
+              AppButton(
+                label: CardStrings.photoSourceCamera,
+                icon: Icons.camera_alt_outlined,
+                variant: AppButtonVariant.secondary,
+                expanded: true,
+                onPressed: () =>
+                    Navigator.of(sheetContext).pop(ImageSource.camera),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (source == null || !mounted) return;
+    try {
+      final picked = await _picker.pickImage(
+        source: source,
+        maxWidth: AppDimensions.photoMaxUploadWidth,
+        maxHeight: AppDimensions.photoMaxUploadHeight,
+        imageQuality: 75,
+      );
+      if (picked == null || !mounted) return;
+      final bytes = await picked.readAsBytes();
+      final prepared = PreparedCardPhoto.fromBytes(
+        path: picked.path,
+        bytes: bytes,
+      );
+      setState(() {
+        _draftPhotoPath = prepared.path;
+        _draftPhotoBase64 = prepared.base64;
+        _draftPhotoBytes = prepared.bytes;
+        _draftSizeKb = prepared.sizeKb;
+      });
+    } on Object {
+      if (mounted) {
+        showAppSnackBar(
+          context,
+          'Không thể mở trình chọn ảnh trên thiết bị này.',
+          isError: true,
+        );
+      }
+    }
+  }
+
+  Future<void> _onDeletePhoto() async {
+    FocusScope.of(context).unfocus();
+    final confirmed = await showAppConfirmDialog(
+      context: context,
+      title: CardStrings.photoDeleteTitle,
+      message: CardStrings.photoDeleteConfirmMessage,
+      confirmLabel: CardStrings.photoDelete,
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+
+    final pin = await _ensureVerifiedPin('Xác nhận xóa ảnh khỏi chip thẻ');
+    if (pin == null || !mounted) return;
+
+    final error = await context.read<CardCubit>().deletePhoto(pin: pin);
+    if (!mounted) return;
+    if (error != null) {
+      showAppSnackBar(context, error, isError: true);
+      return;
+    }
+    setState(() {
+      _draftPhotoPath = null;
+      _draftPhotoBase64 = null;
+      _draftPhotoBytes = null;
+      _draftSizeKb = null;
+    });
+    showAppSnackBar(context, 'Đã xóa ảnh khỏi chip thẻ', isSuccess: true);
   }
 
   Future<void> _onSave() async {
+    if (_saving) return;
     FocusScope.of(context).unfocus();
-    setState(() => _pinError = null);
     if (!(_formKey.currentState?.validate() ?? false)) {
       return;
     }
-    final error = await context.read<CardCubit>().updateProfile(
-      email: _emailController.text,
-      className: _classController.text,
-      major: _majorController.text,
-      pin: _pinController.text.trim(),
+
+    final pin = await _ensureVerifiedPin(
+      'Xác nhận cập nhật hồ sơ & ảnh lên chip thẻ',
     );
-    if (!mounted) return;
-    if (error != null) {
-      setState(() => _pinError = error);
-      return;
+    if (pin == null || !mounted) return;
+
+    setState(() => _saving = true);
+    try {
+      final cardCubit = context.read<CardCubit>();
+      if (_draftPhotoBase64 != null) {
+        final photoError = await cardCubit.updatePhoto(
+          pin: pin,
+          photoBase64: _draftPhotoBase64,
+          photoPath: _draftPhotoPath,
+          sizeKb: _draftSizeKb,
+        );
+        if (!mounted) return;
+        if (photoError != null) {
+          showAppSnackBar(context, photoError, isError: true);
+          return;
+        }
+      }
+
+      final profileError = await cardCubit.updateProfile(
+        email: _emailController.text,
+        className: _classController.text,
+        major: _majorController.text,
+        pin: pin,
+      );
+      if (!mounted) return;
+      if (profileError != null) {
+        showAppSnackBar(context, profileError, isError: true);
+        return;
+      }
+
+      showAppSnackBar(
+        context,
+        _draftPhotoBase64 != null
+            ? 'Đã cập nhật hồ sơ và ảnh lên chip thẻ'
+            : 'Đã ghi thông tin hồ sơ mới lên chip thẻ',
+        isSuccess: true,
+      );
+      if (context.canPop()) {
+        context.pop();
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
+      }
     }
-    showAppSnackBar(
-      context,
-      'Đã ghi thông tin hồ sơ mới lên chip thẻ',
-      isSuccess: true,
-    );
-    context.pop();
   }
 
   @override
   Widget build(BuildContext context) {
-    final cardState = context.watch<CardCubit>().state;
+    final cardCubit = context.watch<CardCubit>();
+    final cardState = cardCubit.state;
+    final remaining = cardCubit.cardPinSessionRemaining;
+    final effectivePath = _draftPhotoPath ?? cardState.photoPath;
+    final effectiveBytes = _draftPhotoBytes ?? cardState.photoBytes;
+    final effectiveHasPhoto =
+        cardState.hasPhoto ||
+        _draftPhotoPath != null ||
+        _draftPhotoBase64 != null;
+    final effectiveSizeLabel = _draftSizeKb != null
+        ? '${_draftSizeKb!.toStringAsFixed(1)} KB / 15 KB'
+        : cardState.photoSizeLabel;
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: GestureDetector(
@@ -111,6 +276,8 @@ class _CardProfileViewState extends State<_CardProfileView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[
+                      _CardPinSessionBanner(remaining: remaining),
+                      const SizedBox(height: AppDimensions.spacingLg),
                       _ProfileFieldsCard(
                         studentName: cardState.studentName,
                         emailController: _emailController,
@@ -118,11 +285,23 @@ class _CardProfileViewState extends State<_CardProfileView> {
                         majorController: _majorController,
                       ),
                       const SizedBox(height: AppDimensions.spacingXl),
-                      _PinConfirmCard(
-                        pinController: _pinController,
-                        errorText: _pinError,
-                        onChanged: (_) => setState(() => _pinError = null),
+                      CardPhotoPreviewCard(
+                        photoPath: effectivePath,
+                        photoBytes: effectiveBytes,
+                        hasPhoto: effectiveHasPhoto,
+                        sizeLabel: effectiveSizeLabel,
+                        onPick: _onPickPhoto,
                       ),
+                      if (effectiveHasPhoto) ...<Widget>[
+                        const SizedBox(height: AppDimensions.spacingMd),
+                        AppButton(
+                          key: const ValueKey<String>(CardKeys.photoDeleteButton),
+                          label: CardStrings.photoDelete,
+                          variant: AppButtonVariant.destructive,
+                          expanded: true,
+                          onPressedAsync: _onDeletePhoto,
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -150,12 +329,34 @@ class _CardProfileViewState extends State<_CardProfileView> {
                 key: const ValueKey<String>(CardKeys.profileSaveButton),
                 label: CardStrings.profileSave,
                 expanded: true,
-                onPressed: _onSave,
+                onPressed: _saving ? null : () => unawaited(_onSave()),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _CardPinSessionBanner extends StatelessWidget {
+  const _CardPinSessionBanner({required this.remaining});
+
+  final Duration? remaining;
+
+  @override
+  Widget build(BuildContext context) {
+    final active = remaining != null && remaining! > Duration.zero;
+    final minutes = remaining?.inMinutes ?? 0;
+    final seconds = (remaining?.inSeconds ?? 0) % 60;
+    final message = active
+        ? 'Phiên thẻ đã xác thực · còn ${minutes}p ${seconds.toString().padLeft(2, '0')}s (không cần nhập lại PIN)'
+        : CardStrings.profileSessionHint;
+
+    return AppNoticeBanner(
+      icon: active ? Icons.verified_user_outlined : Icons.pin_outlined,
+      title: active ? 'Phiên thẻ đang hoạt động' : 'Xác thực PIN qua hộp thoại',
+      message: message,
     );
   }
 }
@@ -239,49 +440,10 @@ class _ProfileFieldsCard extends StatelessWidget {
             key: const ValueKey<String>(CardKeys.profileMajorInput),
             label: CardStrings.profileMajorLabel,
             controller: majorController,
-            textInputAction: TextInputAction.next,
+            textInputAction: TextInputAction.done,
             validator: (value) => (value?.trim().isEmpty ?? true)
                 ? 'Vui lòng nhập chuyên ngành'
                 : null,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PinConfirmCard extends StatelessWidget {
-  const _PinConfirmCard({
-    required this.pinController,
-    required this.errorText,
-    required this.onChanged,
-  });
-
-  final TextEditingController pinController;
-  final String? errorText;
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return AppCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          const Text(
-            CardStrings.photoPinTitle,
-            style: AppTextStyles.labelLg,
-          ),
-          const SizedBox(height: AppDimensions.spacingMd),
-          AppTextField(
-            key: const ValueKey<String>(CardKeys.profilePinInput),
-            type: AppTextFieldType.pin,
-            hintText: CardStrings.pinCurrentHint,
-            semanticLabel: CardStrings.photoPinSemanticLabel,
-            controller: pinController,
-            errorText: errorText,
-            maxLength: CardStrings.pinDigitCount,
-            helperText: CardStrings.profilePinNote,
-            onChanged: onChanged,
           ),
         ],
       ),

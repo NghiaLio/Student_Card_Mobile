@@ -7,6 +7,7 @@ import 'package:logger/logger.dart';
 
 import 'package:student_card_mobile/core/config/api_config.dart';
 import 'package:student_card_mobile/core/logging/app_logger.dart';
+import 'package:student_card_mobile/core/network/session_store.dart';
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/di/service_locator.dart';
 import 'package:student_card_mobile/features/auth/auth_feature.dart';
@@ -49,7 +50,10 @@ class _MainShellScaffoldState extends State<MainShellScaffold> {
     if (!mounted || _isDialogOpen) return;
     final auth = sl<AuthCubit>().state;
     final card = sl<CardCubit>().state;
-    final mustChange = auth.mustChangePin || card.mustChangePin;
+    final mustChange =
+        auth.mustChangePin ||
+        card.mustChangePin ||
+        sl<SessionStore>().mustChangePin;
     if (!mustChange) return;
 
     _isDialogOpen = true;
@@ -137,7 +141,9 @@ class _MainShellScaffoldState extends State<MainShellScaffold> {
             bloc: authCubit,
             builder: (context, authState) {
               final mustChange =
-                  authState.mustChangePin || cardState.mustChangePin;
+                  authState.mustChangePin ||
+                  cardState.mustChangePin ||
+                  sl<SessionStore>().mustChangePin;
               return AbsorbPointer(
                 absorbing: mustChange,
                 child: Scaffold(

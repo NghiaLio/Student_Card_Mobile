@@ -40,6 +40,14 @@ class CardCubit extends Cubit<CardState> {
     applyEntity(result.data!);
   }
 
+  String? get activeCardPinSession =>
+      _sessionStore.getValidCardPinSession(state.cardId);
+
+  Duration? get cardPinSessionRemaining =>
+      _sessionStore.getCardPinSessionRemaining(state.cardId);
+
+  void clearCardPinSession() => _sessionStore.clearCardPinSession();
+
   void clearError() {
     if (state.errorMessage != null) {
       emit(state.copyWith(clearError: true));
@@ -109,6 +117,7 @@ class CardCubit extends Cubit<CardState> {
       final outcome = await _repository.verifyPin(pin);
       if (isClosed) return false;
       if (outcome.verified) {
+        _sessionStore.saveCardPinSession(cardId: state.cardId, pin: pin);
         emit(
           state.copyWith(
             remainingPinAttempts: 9,
@@ -120,9 +129,11 @@ class CardCubit extends Cubit<CardState> {
         return true;
       }
       if (outcome.mustChangePin) {
+        _sessionStore.clearCardPinSession();
         markMustChangePin(errorCode: outcome.errorCode ?? '9A0D');
         return false;
       }
+      _sessionStore.clearCardPinSession();
       handlePinErrorCode(
         outcome.errorCode ?? 'INVALID_PIN',
         remainingAttempts: outcome.remainingAttempts,
@@ -135,6 +146,7 @@ class CardCubit extends Cubit<CardState> {
       return false;
     }
     if (pin == state.currentPin) {
+      _sessionStore.saveCardPinSession(cardId: state.cardId, pin: pin);
       emit(
         state.copyWith(
           remainingPinAttempts: 9,
@@ -144,6 +156,7 @@ class CardCubit extends Cubit<CardState> {
       );
       return true;
     }
+    _sessionStore.clearCardPinSession();
     final nextAttempts = (state.remainingPinAttempts - 1).clamp(0, 9);
     final lockMinutes = nextAttempts == 6
         ? 5
@@ -183,7 +196,9 @@ class CardCubit extends Cubit<CardState> {
       }
     }
 
-    _sessionStore.setMustChangePin(value: false);
+    _sessionStore
+      ..setMustChangePin(value: false)
+      ..saveCardPinSession(cardId: state.cardId, pin: newPin);
     emit(
       state.copyWith(
         currentPin: newPin,
@@ -223,6 +238,7 @@ class CardCubit extends Cubit<CardState> {
       );
       if (isClosed) return null;
       if (!result.isSuccess) {
+        _sessionStore.clearCardPinSession();
         return result.errorMessage ?? 'Không thể cập nhật hồ sơ thẻ.';
       }
     }
@@ -255,6 +271,7 @@ class CardCubit extends Cubit<CardState> {
       );
       if (isClosed) return null;
       if (!result.isSuccess) {
+        _sessionStore.clearCardPinSession();
         return result.errorMessage ?? 'Không thể cập nhật ảnh thẻ.';
       }
       if ((result.data ?? 0) > 0) {
@@ -281,6 +298,7 @@ class CardCubit extends Cubit<CardState> {
       final result = await _repository.deletePhoto(pin: pin);
       if (isClosed) return null;
       if (!result.isSuccess) {
+        _sessionStore.clearCardPinSession();
         return result.errorMessage ?? 'Không thể xóa ảnh thẻ.';
       }
     }

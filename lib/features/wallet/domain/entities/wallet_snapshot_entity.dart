@@ -7,6 +7,7 @@ class WalletSnapshotEntity {
     required this.nextTxCounter,
     required this.walletTransactions,
     required this.cardPayments,
+    this.walletStatus = 'ACTIVE',
   });
 
   final int balance;
@@ -14,4 +15,5 @@ class WalletSnapshotEntity {
   final int nextTxCounter;
   final List<WalletTxItem> walletTransactions;
   final List<WalletTxItem> cardPayments;
+  final String walletStatus;
 }

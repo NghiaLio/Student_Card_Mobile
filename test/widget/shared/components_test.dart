@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -22,6 +24,11 @@ void main() {
             const AppButton(
               label: 'Xóa',
               variant: AppButtonVariant.destructive,
+            ),
+            const AppButton(
+              label: 'Liên kết',
+              variant: AppButtonVariant.text,
+              compact: true,
             ),
             AppButton(
               label: 'Quẹt thẻ',
@@ -54,6 +61,41 @@ void main() {
     await tester.pump();
     expect(taps, 1);
   });
+
+  testWidgets(
+    'AppButton onPressedAsync shows loading and blocks duplicate taps',
+    (tester) async {
+      final completer = Completer<void>();
+      var calls = 0;
+
+      await tester.pumpWidget(
+        wrap(
+          AppButton(
+            label: 'Lưu',
+            onPressedAsync: () {
+              calls += 1;
+              return completer.future;
+            },
+          ),
+        ),
+      );
+
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+
+      await tester.tap(find.text('Lưu'));
+      await tester.pump();
+      expect(calls, 1);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      await tester.tap(find.text('Lưu'));
+      await tester.pump();
+      expect(calls, 1);
+
+      completer.complete();
+      await tester.pumpAndSettle();
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    },
+  );
 
   testWidgets('AppBadge renders label with dot', (tester) async {
     await tester.pumpWidget(

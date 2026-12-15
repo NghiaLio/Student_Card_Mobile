@@ -5,9 +5,9 @@ import 'package:student_card_mobile/core/config/api_config.dart';
 import 'package:student_card_mobile/core/network/session_store.dart';
 import 'package:student_card_mobile/core/utils/formatters.dart';
 import 'package:student_card_mobile/features/wallet/data/repositories/wallet_repository_impl.dart';
+import 'package:student_card_mobile/features/wallet/data/wallet_mock_resolver.dart';
 import 'package:student_card_mobile/features/wallet/domain/entities/wallet_snapshot_entity.dart';
 import 'package:student_card_mobile/features/wallet/domain/repositories/wallet_repository.dart';
-import 'package:student_card_mobile/features/wallet/presentation/cubit/payment_receipt.dart';
 import 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_state.dart';
 import 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_tx_item.dart';
 import 'package:student_card_mobile/features/wallet/strings/wallet_strings.dart';
@@ -42,6 +42,7 @@ class WalletCubit extends Cubit<WalletState> {
     emit(
       state.copyWith(
         balance: snapshot.balance,
+        walletStatus: snapshot.walletStatus,
         hideBalance: snapshot.hideBalance,
         nextTxCounter: snapshot.nextTxCounter,
         walletTransactions: snapshot.walletTransactions,
@@ -55,6 +56,7 @@ class WalletCubit extends Cubit<WalletState> {
       _repository.saveCachedSnapshot(
         WalletSnapshotEntity(
           balance: state.balance,
+          walletStatus: state.walletStatus,
           hideBalance: state.hideBalance,
           nextTxCounter: state.nextTxCounter,
           walletTransactions: state.walletTransactions,
@@ -90,10 +92,14 @@ class WalletCubit extends Cubit<WalletState> {
           (!txs.isSuccess ? txs.errorMessage : null) ??
           (!cardPays.isSuccess ? cardPays.errorMessage : null);
       final balance = (summary.data?['balance'] as num?)?.toInt();
+      final rawStatus = summary.data?['status']?.toString().trim();
       emit(
         state.copyWith(
           isRefreshing: false,
           balance: balance ?? state.balance,
+          walletStatus: rawStatus != null && rawStatus.isNotEmpty
+              ? rawStatus.toUpperCase()
+              : state.walletStatus,
           walletTransactions: txs.isSuccess && txs.data != null
               ? txs.data
               : state.walletTransactions,
@@ -159,6 +165,19 @@ class WalletCubit extends Cubit<WalletState> {
     return result.isSuccess ? result.data : null;
   }
 
+  Future<Map<String, dynamic>?> checkTopUpStatus(String txCode) async {
+    if (ApiConfig.useMockApi) return null;
+    final result = await _repository.getTopUpStatus(txCode);
+    if (!result.isSuccess || result.data == null) return null;
+    final status = (result.data!['status'] ?? '').toString().toUpperCase();
+    if (status == 'COMPLETED') {
+      await refresh(skipDelay: true);
+    }
+    return result.data;
+  }
+
+  Future<void> onTopUpCompletedRealtime() => refresh(skipDelay: true);
+
   void completeTopUp({required int amount, required String methodLabel}) {
     final now = DateTime.now();
     final timeStr =
@@ -190,6 +209,7 @@ class WalletCubit extends Cubit<WalletState> {
       emit(
         state.copyWith(
           pendingPayment: result.data,
+          pendingPaymentIdempotencyKey: _uuid.v4(),
           clearFailure: true,
         ),
       );
@@ -211,10 +231,13 @@ class WalletCubit extends Cubit<WalletState> {
   }) async {
     final payment = state.pendingPayment;
     if (!ApiConfig.useMockApi) {
+      final idemKey =
+          state.pendingPaymentIdempotencyKey ??
+          (payment.orderId.isNotEmpty ? payment.orderId : _uuid.v4());
       final result = await _repository.executePayment(
         posCode: payment.posCode,
         amount: payment.amount,
-        idempotencyKey: payment.orderId,
+        idempotencyKey: idemKey,
         pin: pin,
       );
       if (isClosed) return false;
@@ -223,10 +246,16 @@ class WalletCubit extends Cubit<WalletState> {
             result.errorCode == 'MUST_CHANGE_PIN') {
           _sessionStore.setMustChangePin(value: true);
         }
+        final keepKey = result.statusCode == 503;
         emit(
           state.copyWith(
-            lastFailureReason:
-                result.errorMessage ?? WalletStrings.payFailureReasonBody,
+            pendingPaymentIdempotencyKey: keepKey ? idemKey : null,
+            clearPendingIdempotencyKey: !keepKey,
+            lastFailureStatusCode: result.statusCode,
+            lastFailureCode: result.errorCode,
+            lastFailureReason: result.statusCode == 503
+                ? (result.errorMessage ?? WalletStrings.payResumePendingBody)
+                : (result.errorMessage ?? WalletStrings.payFailureReasonBody),
           ),
         );
         return false;
@@ -236,6 +265,7 @@ class WalletCubit extends Cubit<WalletState> {
         state.copyWith(
           balance: receipt.balanceAfter,
           nextTxCounter: receipt.txCounter + 1,
+          clearPendingIdempotencyKey: true,
           lastReceipt: receipt,
           clearFailure: true,
         ),
@@ -244,63 +274,14 @@ class WalletCubit extends Cubit<WalletState> {
       return true;
     }
 
-    if (state.balance < payment.amount) {
-      emit(
-        state.copyWith(
-          lastFailureReason: WalletStrings.payFailureReasonBody,
-        ),
-      );
+    final nextState = WalletMockResolver.executeMockPayment(
+      state,
+      chipTxCounter: chipTxCounter,
+    );
+    emit(nextState);
+    if (nextState.lastFailureReason != null) {
       return false;
     }
-    final newBalance = state.balance - payment.amount;
-    final txNum = chipTxCounter ?? state.nextTxCounter;
-    final now = DateTime.now();
-    final timeStr =
-        '${AppFormatters.formatDateVi(now)} · '
-        '${now.hour.toString().padLeft(2, '0')}:'
-        '${now.minute.toString().padLeft(2, '0')}';
-
-    final walletTx = WalletTxItem(
-      id: 'w-${now.millisecondsSinceEpoch}',
-      title: payment.merchantName,
-      meta: '$timeStr · ${payment.posCode}',
-      amount: payment.amount,
-      isCredit: false,
-      isCardPayment: false,
-      orderId: payment.orderId,
-    );
-    final cardTx = WalletTxItem(
-      id: 'c-${now.millisecondsSinceEpoch}',
-      title: '${payment.posCode} · TX #$txNum',
-      meta: '${payment.orderId} · COMPLETED',
-      amount: payment.amount,
-      isCredit: false,
-      isCardPayment: true,
-      orderId: payment.orderId,
-      txNumber: txNum,
-    );
-    final receipt = PaymentReceipt(
-      orderId: payment.orderId,
-      merchantLine: payment.merchantLine,
-      amount: payment.amount,
-      balanceAfter: newBalance,
-      txCounter: txNum,
-      timeLabel: timeStr,
-    );
-
-    emit(
-      state.copyWith(
-        balance: newBalance,
-        walletTransactions: <WalletTxItem>[
-          walletTx,
-          ...state.walletTransactions,
-        ],
-        cardPayments: <WalletTxItem>[cardTx, ...state.cardPayments],
-        nextTxCounter: txNum + 1,
-        lastReceipt: receipt,
-        clearFailure: true,
-      ),
-    );
     _persist();
     return true;
   }

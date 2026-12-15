@@ -11,13 +11,11 @@ class CardManagementCard extends StatelessWidget {
   const CardManagementCard({
     this.onChangePin,
     this.onEditProfile,
-    this.onEditPhoto,
     super.key,
   });
 
   final VoidCallback? onChangePin;
   final VoidCallback? onEditProfile;
-  final VoidCallback? onEditPhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -39,14 +37,6 @@ class CardManagementCard extends StatelessWidget {
             title: CardStrings.editProfileTitle,
             subtitle: CardStrings.editProfileSubtitle,
             onTap: onEditProfile,
-          ),
-          const Divider(height: AppDimensions.outlineWidth),
-          _ManagementRow(
-            key: const ValueKey<String>(CardKeys.editPhotoRow),
-            icon: Icons.photo_camera_outlined,
-            title: CardStrings.editPhotoTitle,
-            subtitle: CardStrings.editPhotoSubtitle,
-            onTap: onEditPhoto,
           ),
         ],
       ),

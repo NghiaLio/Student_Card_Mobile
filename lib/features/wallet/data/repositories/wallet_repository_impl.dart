@@ -36,7 +36,11 @@ class WalletRepositoryImpl implements WalletRepository {
           await _remote.getWalletSummary(),
         );
       } on ApiException catch (e) {
-        return ApiResult<Map<String, dynamic>>.failure(e.message, code: e.code);
+        return ApiResult<Map<String, dynamic>>.failure(
+          e.message,
+          code: e.code,
+          statusCode: e.statusCode,
+        );
       }
     }
     return const ApiResult<Map<String, dynamic>>.failure(
@@ -53,7 +57,11 @@ class WalletRepositoryImpl implements WalletRepository {
           await _remote.getTopUpConfig(),
         );
       } on ApiException catch (e) {
-        return ApiResult<Map<String, dynamic>>.failure(e.message, code: e.code);
+        return ApiResult<Map<String, dynamic>>.failure(
+          e.message,
+          code: e.code,
+          statusCode: e.statusCode,
+        );
       }
     }
     return const ApiResult<Map<String, dynamic>>.failure(
@@ -72,7 +80,11 @@ class WalletRepositoryImpl implements WalletRepository {
           await _remote.getWalletTransactions(limit: limit),
         );
       } on ApiException catch (e) {
-        return ApiResult<List<WalletTxItem>>.failure(e.message, code: e.code);
+        return ApiResult<List<WalletTxItem>>.failure(
+          e.message,
+          code: e.code,
+          statusCode: e.statusCode,
+        );
       }
     }
     return const ApiResult<List<WalletTxItem>>.failure(
@@ -91,7 +103,11 @@ class WalletRepositoryImpl implements WalletRepository {
           await _remote.getCardPayments(limit: limit),
         );
       } on ApiException catch (e) {
-        return ApiResult<List<WalletTxItem>>.failure(e.message, code: e.code);
+        return ApiResult<List<WalletTxItem>>.failure(
+          e.message,
+          code: e.code,
+          statusCode: e.statusCode,
+        );
       }
     }
     return const ApiResult<List<WalletTxItem>>.failure(
@@ -116,7 +132,11 @@ class WalletRepositoryImpl implements WalletRepository {
           ),
         );
       } on ApiException catch (e) {
-        return ApiResult<Map<String, dynamic>>.failure(e.message, code: e.code);
+        return ApiResult<Map<String, dynamic>>.failure(
+          e.message,
+          code: e.code,
+          statusCode: e.statusCode,
+        );
       }
     }
     return const ApiResult<Map<String, dynamic>>.failure(
@@ -133,7 +153,11 @@ class WalletRepositoryImpl implements WalletRepository {
           await _remote.getTopUpStatus(txCode),
         );
       } on ApiException catch (e) {
-        return ApiResult<Map<String, dynamic>>.failure(e.message, code: e.code);
+        return ApiResult<Map<String, dynamic>>.failure(
+          e.message,
+          code: e.code,
+          statusCode: e.statusCode,
+        );
       }
     }
     return const ApiResult<Map<String, dynamic>>.failure(
@@ -150,7 +174,11 @@ class WalletRepositoryImpl implements WalletRepository {
           await _remote.confirmTopUp(txCode),
         );
       } on ApiException catch (e) {
-        return ApiResult<Map<String, dynamic>>.failure(e.message, code: e.code);
+        return ApiResult<Map<String, dynamic>>.failure(
+          e.message,
+          code: e.code,
+          statusCode: e.statusCode,
+        );
       }
     }
     return const ApiResult<Map<String, dynamic>>.failure(
@@ -169,7 +197,11 @@ class WalletRepositoryImpl implements WalletRepository {
           await _remote.regenerateTopUpQr(txCode),
         );
       } on ApiException catch (e) {
-        return ApiResult<Map<String, dynamic>>.failure(e.message, code: e.code);
+        return ApiResult<Map<String, dynamic>>.failure(
+          e.message,
+          code: e.code,
+          statusCode: e.statusCode,
+        );
       }
     }
     return const ApiResult<Map<String, dynamic>>.failure(
@@ -186,7 +218,11 @@ class WalletRepositoryImpl implements WalletRepository {
           await _remote.resolvePayment(rawCode),
         );
       } on ApiException catch (e) {
-        return ApiResult<PendingPayment>.failure(e.message, code: e.code);
+        return ApiResult<PendingPayment>.failure(
+          e.message,
+          code: e.code,
+          statusCode: e.statusCode,
+        );
       }
     }
     return ApiResult<PendingPayment>.success(
@@ -212,7 +248,11 @@ class WalletRepositoryImpl implements WalletRepository {
           ),
         );
       } on ApiException catch (e) {
-        return ApiResult<PaymentReceipt>.failure(e.message, code: e.code);
+        return ApiResult<PaymentReceipt>.failure(
+          e.message,
+          code: e.code,
+          statusCode: e.statusCode,
+        );
       }
     }
     return const ApiResult<PaymentReceipt>.failure(

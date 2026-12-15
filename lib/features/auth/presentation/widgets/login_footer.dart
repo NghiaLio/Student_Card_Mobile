@@ -81,17 +81,12 @@ class LoginFooter extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppDimensions.spacingXs),
-        TextButton(
+        AppButton(
           key: const ValueKey<String>(AuthKeys.supportLink),
+          label: AppStrings.loginSupportLink,
+          variant: AppButtonVariant.text,
+          compact: true,
           onPressed: () => _openSupportSheet(context),
-          style: TextButton.styleFrom(
-            foregroundColor: AppColors.onPrimaryContainer,
-            textStyle: AppTextStyles.labelSm,
-            padding: EdgeInsets.zero,
-            minimumSize: Size.zero,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
-          child: const Text(AppStrings.loginSupportLink),
         ),
       ],
     );

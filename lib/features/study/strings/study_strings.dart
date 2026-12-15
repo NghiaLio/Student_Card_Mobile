@@ -122,6 +122,14 @@ abstract final class StudyStrings {
   static const String aiImportPreviewSemanticLabel = 'Dữ liệu nhận diện';
   static const String aiImportCancel = 'Hủy';
   static const String aiImportConfirm = 'Xác nhận lưu 3 môn';
+  static const String aiImportPickerError =
+      'Không thể mở trình chọn file trên thiết bị này.';
+  static const String aiImportUploadError =
+      'Không thể phân tích file đã chọn. Vui lòng thử lại.';
+  static const String aiImportCommitError =
+      'Không thể lưu thời khóa biểu đã trích xuất.';
+  static const String aiImportEmptyRows =
+      'Không tìm thấy lịch học hợp lệ trong file.';
 
   static const String scheduleFormTitle = 'Thêm lịch mới';
   static const String scheduleFormEditTitle = 'Chỉnh sửa lịch';

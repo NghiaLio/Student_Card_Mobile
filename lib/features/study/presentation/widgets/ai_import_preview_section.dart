@@ -12,34 +12,40 @@ class AiImportPreviewSection extends StatelessWidget {
   const AiImportPreviewSection({
     required this.selectedRows,
     required this.onToggle,
+    this.rows,
     super.key,
   });
 
   final Set<int> selectedRows;
   final ValueChanged<int> onToggle;
+  final List<AiImportPreviewRecord>? rows;
 
   @override
   Widget build(BuildContext context) {
+    final items = rows ?? StudyAiImportData.rows;
+    final title = rows == null
+        ? StudyAiImportData.previewTitle
+        : 'Dữ liệu nhận diện (${items.length})';
     return Semantics(
       container: true,
       label: StudyStrings.aiImportPreviewSemanticLabel,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          const Row(
+          Row(
             children: <Widget>[
               Expanded(
                 child: Text(
-                  StudyAiImportData.previewTitle,
+                  title,
                   style: AppTextStyles.titleLg,
                 ),
               ),
-              AppBadge(label: StudyAiImportData.validBadge),
+              const AppBadge(label: StudyAiImportData.validBadge),
             ],
           ),
           const SizedBox(height: AppDimensions.spacingMd),
           for (final (int index, AiImportPreviewRecord row)
-              in StudyAiImportData.rows.indexed) ...<Widget>[
+              in items.indexed) ...<Widget>[
             _PreviewRowCard(
               rowKey: ValueKey<String>(
                 '${StudyKeys.aiImportRowCheckbox}$index',
@@ -48,7 +54,7 @@ class AiImportPreviewSection extends StatelessWidget {
               checked: selectedRows.contains(index),
               onToggle: () => onToggle(index),
             ),
-            if (index < StudyAiImportData.rows.length - 1)
+            if (index < items.length - 1)
               const SizedBox(height: AppDimensions.spacingSm),
           ],
         ],

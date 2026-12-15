@@ -27,9 +27,10 @@ abstract final class CardStrings {
   static const String manageTitle = 'Quản lý thẻ (Yêu cầu PIN)';
   static const String changePinTitle = 'Đổi mã PIN 6 số';
   static const String changePinSubtitle = 'Không trùng PIN cũ hoặc PIN yếu';
-  static const String editProfileTitle = 'Cập nhật hồ sơ thẻ';
-  static const String editProfileSubtitle = 'Email, lớp sinh hoạt trên chip';
-  static const String editPhotoTitle = 'Đổi / Xóa ảnh thẻ';
+  static const String editProfileTitle = 'Cập nhật hồ sơ & ảnh thẻ';
+  static const String editProfileSubtitle =
+      'Email, lớp, chuyên ngành & ảnh trên chip';
+  static const String editPhotoTitle = 'Ảnh thẻ sinh viên';
   static const String editPhotoSubtitle = 'Tự động nén JPEG ≤ 15 KB';
 
   static const String dialogTitle = 'Mã quét thẻ sinh viên';
@@ -113,7 +114,12 @@ abstract final class CardStrings {
   static const String photoDelete = 'Xóa ảnh';
   static const String photoUpdate = 'Cập nhật ảnh';
 
-  static const String profileSubtitle = 'Tự động giữ lại các trường không đổi';
+  static const String profileSubtitle =
+      'Cập nhật thông tin & ảnh trên chip thẻ';
+  static const String profileSessionHint =
+      'Xác thực mã PIN qua hộp thoại (phiên thẻ có hiệu lực 5 phút).';
+  static const String pinDialogSessionNote =
+      'Phiên xác thực thẻ có hiệu lực trong 5 phút.';
   static const String profileFixedMeta = 'SV20260001 · CNTT';
   static const String profileFixedLabel = 'Cố định';
   static const String profileEmailLabel = 'Email sinh viên';

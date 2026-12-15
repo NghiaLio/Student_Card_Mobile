@@ -4,6 +4,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:logger/logger.dart';
 
+import 'package:student_card_mobile/core/config/api_config.dart';
+import 'package:student_card_mobile/core/network/session_store.dart';
 import 'package:student_card_mobile/core/storage/app_cache_storage.dart';
 import 'package:student_card_mobile/core/theme/app_theme.dart';
 import 'package:student_card_mobile/di/service_locator.dart';
@@ -25,6 +27,14 @@ Future<void> main() async {
     sl<WalletCubit>().restoreFromCache(),
     sl<StudyCubit>().restoreFromCache(),
   ]);
+  if (!ApiConfig.useMockApi &&
+      sl<AuthCubit>().state.isAuthenticated &&
+      (sl<SessionStore>().cardId?.isNotEmpty ?? false)) {
+    await sl<CardCubit>().loadCard().timeout(
+      const Duration(seconds: 3),
+      onTimeout: () {},
+    );
+  }
   runApp(const SmartStudentCardApp());
 }
 

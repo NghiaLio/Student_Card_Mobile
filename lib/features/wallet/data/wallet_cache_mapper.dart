@@ -10,6 +10,7 @@ abstract final class WalletCacheMapper {
     'balance': state.balance,
     'hide_balance': state.hideBalance,
     'next_tx_counter': state.nextTxCounter,
+    'wallet_status': state.walletStatus,
     'wallet_transactions': state.walletTransactions.map(_txToJson).toList(),
     'card_payments': state.cardPayments.map(_txToJson).toList(),
   };
@@ -26,6 +27,10 @@ abstract final class WalletCacheMapper {
       nextTxCounter:
           JsonValueParser.asInt(json['next_tx_counter']) ??
           current.nextTxCounter,
+      walletStatus: JsonValueParser.asString(
+        json['wallet_status'],
+        defaultValue: current.walletStatus,
+      ),
       walletTransactions: rawWalletTx is List
           ? rawWalletTx
                 .whereType<Map<dynamic, dynamic>>()

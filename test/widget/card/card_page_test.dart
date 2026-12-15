@@ -29,7 +29,7 @@ void main() {
     expect(find.text(CardStrings.pinAttemptsLabel), findsOneWidget);
     expect(find.text(CardStrings.ecdsaKeyLabel), findsOneWidget);
     expect(find.text(CardStrings.changePinTitle), findsOneWidget);
-    expect(find.text(CardStrings.editPhotoTitle), findsOneWidget);
+    expect(find.text(CardStrings.editProfileTitle), findsOneWidget);
   });
 
   testWidgets('CardPage opens code dialog with real QR, Barcode and timer', (
