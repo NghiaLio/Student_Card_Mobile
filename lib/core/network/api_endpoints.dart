@@ -37,6 +37,7 @@ class ApiEndpoints {
   String get walletTransactions => '/api/wallets/$_walletId/transactions';
   String get walletCardPayments => '/api/payments/student/$_studentId';
   String get walletTopUps => '/api/wallets/$_walletId/top-ups';
+  String get walletActiveTopUp => '/api/wallets/$_walletId/top-ups/active';
   String walletTopUpStatus(String txCode) =>
       '/api/wallets/top-ups/$txCode/status';
   String walletTopUpConfirm(String txCode) =>

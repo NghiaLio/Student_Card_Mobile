@@ -16,6 +16,7 @@ abstract final class AppRoutes {
   static const String wallet = '/wallet';
   static const String walletTopUp = '/wallet/top-up';
   static const String walletVietQr = '/wallet/vietqr';
+  static const String walletCounterTopUp = '/wallet/counter-top-up';
   static const String qrScan = '/wallet/qr-scan';
   static const String payConfirm = '/wallet/pay-confirm';
   static const String paySuccess = '/wallet/pay-success';

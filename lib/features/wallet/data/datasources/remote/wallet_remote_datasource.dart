@@ -78,6 +78,10 @@ class WalletRemoteDataSource {
     return _apiClient.getMap(_endpoints.walletTopUpStatus(txCode));
   }
 
+  Future<Map<String, dynamic>> getActiveTopUp() {
+    return _apiClient.getMap(_endpoints.walletActiveTopUp);
+  }
+
   Future<Map<String, dynamic>> confirmTopUp(String txCode) {
     return _apiClient.postMap(
       _endpoints.walletTopUpConfirm(txCode),

@@ -92,6 +92,17 @@ class SessionStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  void updateTokens({
+    required String accessToken,
+    String? refreshToken,
+  }) {
+    this.accessToken = accessToken;
+    if (refreshToken != null && refreshToken.isNotEmpty) {
+      this.refreshToken = refreshToken;
+    }
+    notifyListeners();
+  }
+
   void clear() {
     studentId = null;
     cardId = null;

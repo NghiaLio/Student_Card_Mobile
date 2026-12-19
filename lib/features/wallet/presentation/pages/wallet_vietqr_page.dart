@@ -16,9 +16,12 @@ import 'package:student_card_mobile/features/wallet/analytics/wallet_keys.dart';
 import 'package:student_card_mobile/features/wallet/domain/entities/top_up_order_entity.dart';
 import 'package:student_card_mobile/features/wallet/domain/vietqr_emvco_builder.dart';
 import 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_cubit.dart';
+import 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_realtime_controller.dart';
+import 'package:student_card_mobile/features/wallet/presentation/widgets/vietqr_bottom_bar.dart';
 import 'package:student_card_mobile/features/wallet/presentation/widgets/vietqr_code_card.dart';
 import 'package:student_card_mobile/features/wallet/presentation/widgets/vietqr_manual_transfer_card.dart';
 import 'package:student_card_mobile/features/wallet/strings/wallet_strings.dart';
+import 'package:student_card_mobile/routes/app_routes.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
 
 class WalletVietQrPage extends StatelessWidget {
@@ -45,7 +48,8 @@ class _WalletVietQrView extends StatefulWidget {
   State<_WalletVietQrView> createState() => _WalletVietQrViewState();
 }
 
-class _WalletVietQrViewState extends State<_WalletVietQrView> {
+class _WalletVietQrViewState extends State<_WalletVietQrView>
+    with WidgetsBindingObserver {
   static const int _initialCountdownSeconds = 14 * 60 + 52;
 
   Timer? _copyTimer;
@@ -65,6 +69,7 @@ class _WalletVietQrViewState extends State<_WalletVietQrView> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _startExpiryCountdown();
     if (_isLiveOrder) {
       _startRealtimeWatch(_order!.txCode);
@@ -73,6 +78,7 @@ class _WalletVietQrViewState extends State<_WalletVietQrView> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _copyTimer?.cancel();
     _expiryTimer?.cancel();
     _pollTimer?.cancel();
@@ -80,19 +86,25 @@ class _WalletVietQrViewState extends State<_WalletVietQrView> {
     super.dispose();
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _isLiveOrder && !_completed) {
+      unawaited(_stompClient?.reconnectIfNeeded());
+      unawaited(_pollOnce(silent: true));
+    }
+  }
+
   void _startRealtimeWatch(String txCode) {
-    final topic = '/topic/sepay/${txCode.trim().toUpperCase()}';
+    if (!sl.isRegistered<StompWsClient>() ||
+        !sl.isRegistered<WalletRealtimeController>()) {
+      return;
+    }
     _stompClient = sl<StompWsClient>();
     unawaited(
-      _stompClient!.connectAndSubscribe(
-        destination: topic,
-        onMessage: (payload) {
-          final paid = payload['paid'] == true;
-          final status = (payload['status'] ?? '').toString().toUpperCase();
-          if (paid || status == 'MATCHED' || status == 'COMPLETED') {
-            unawaited(_handleMatched());
-          }
-        },
+      sl<WalletRealtimeController>().watchTopUpOrder(
+        _stompClient!,
+        txCode: txCode,
+        onMatched: () => unawaited(_handleMatched()),
       ),
     );
     _pollTimer?.cancel();
@@ -118,16 +130,28 @@ class _WalletVietQrViewState extends State<_WalletVietQrView> {
     }
   }
 
+  void _finishWithSuccess(String message) {
+    if (!mounted) return;
+    if (context.canPop()) {
+      context.pop<String>(message);
+      return;
+    }
+    showAppSnackBar(context, message, isSuccess: true);
+    context.go(AppRoutes.wallet);
+  }
+
   Future<void> _handleMatched() async {
     if (_completed || !mounted) return;
     _completed = true;
     _pollTimer?.cancel();
+    final txCode = _order?.txCode ?? '';
+    if (txCode.isNotEmpty && sl.isRegistered<WalletRealtimeController>()) {
+      sl<WalletRealtimeController>().markNotified(txCode);
+    }
     final walletCubit = context.read<WalletCubit>();
     await _stompClient?.disconnect();
     await walletCubit.onTopUpCompletedRealtime();
-    if (!mounted) return;
-    showAppSnackBar(context, WalletStrings.vietqrMatchedToast, isSuccess: true);
-    context.pop();
+    _finishWithSuccess(WalletStrings.vietqrMatchedToast);
   }
 
   void _startExpiryCountdown() {
@@ -204,12 +228,9 @@ class _WalletVietQrViewState extends State<_WalletVietQrView> {
       amount: amount,
       methodLabel: WalletStrings.vietqrTitle,
     );
-    showAppSnackBar(
-      context,
+    _finishWithSuccess(
       'Đã ghi nhận nạp ${AppFormatters.formatVnd(amount)} vào ví',
-      isSuccess: true,
     );
-    context.pop();
   }
 
   @override
@@ -284,33 +305,11 @@ class _WalletVietQrViewState extends State<_WalletVietQrView> {
           ),
         ],
       ),
-      bottomNavigationBar: AppBottomBar(
-        child: Row(
-          children: <Widget>[
-            Expanded(
-              child: AppButton(
-                key: const ValueKey<String>(WalletKeys.vietqrCancelButton),
-                label: WalletStrings.payCancel,
-                variant: AppButtonVariant.secondary,
-                expanded: true,
-                onPressed: _onCancel,
-              ),
-            ),
-            const SizedBox(width: AppDimensions.spacingSm),
-            Expanded(
-              flex: 2,
-              child: AppButton(
-                key: const ValueKey<String>(WalletKeys.vietqrDoneButton),
-                label: _isLiveOrder
-                    ? WalletStrings.vietqrCheckStatus
-                    : WalletStrings.vietqrDone,
-                icon: _isLiveOrder ? Icons.refresh : Icons.check_circle,
-                expanded: true,
-                onPressedAsync: _secondsLeft > 0 ? () => _onDone(amount) : null,
-              ),
-            ),
-          ],
-        ),
+      bottomNavigationBar: VietQrBottomBar(
+        isLiveOrder: _isLiveOrder,
+        canCheck: _secondsLeft > 0,
+        onCancel: _onCancel,
+        onDone: () => _onDone(amount),
       ),
     );
   }

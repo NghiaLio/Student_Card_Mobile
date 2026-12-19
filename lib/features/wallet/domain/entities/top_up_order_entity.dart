@@ -13,6 +13,12 @@ class TopUpOrderEntity extends Equatable {
     required this.accountNumber,
     required this.accountHolder,
     required this.transferContent,
+    this.method = 'vietqr',
+    this.cardSerial = '',
+    this.studentCode = '',
+    this.holderName = '',
+    this.depositCode = '',
+    this.actualAmount,
   });
 
   factory TopUpOrderEntity.fromJson(Map<String, dynamic> json) {
@@ -56,6 +62,15 @@ class TopUpOrderEntity extends Equatable {
         bank['transfer_content'],
         defaultValue: pipeContent,
       ),
+      method: JsonValueParser.asString(
+        json['method'],
+        defaultValue: qrPayload.startsWith('SC_TOPUP|') ? 'counter' : 'vietqr',
+      ),
+      cardSerial: JsonValueParser.asString(json['card_serial']),
+      studentCode: JsonValueParser.asString(json['student_code']),
+      holderName: JsonValueParser.asString(json['holder_name']),
+      depositCode: JsonValueParser.asString(json['deposit_code']),
+      actualAmount: JsonValueParser.asInt(json['actual_amount']),
     );
   }
 
@@ -69,6 +84,12 @@ class TopUpOrderEntity extends Equatable {
   final String accountNumber;
   final String accountHolder;
   final String transferContent;
+  final String method;
+  final String cardSerial;
+  final String studentCode;
+  final String holderName;
+  final String depositCode;
+  final int? actualAmount;
 
   TopUpOrderEntity copyWith({
     String? txCode,
@@ -81,6 +102,12 @@ class TopUpOrderEntity extends Equatable {
     String? accountNumber,
     String? accountHolder,
     String? transferContent,
+    String? method,
+    String? cardSerial,
+    String? studentCode,
+    String? holderName,
+    String? depositCode,
+    int? actualAmount,
   }) {
     return TopUpOrderEntity(
       txCode: txCode ?? this.txCode,
@@ -93,6 +120,12 @@ class TopUpOrderEntity extends Equatable {
       accountNumber: accountNumber ?? this.accountNumber,
       accountHolder: accountHolder ?? this.accountHolder,
       transferContent: transferContent ?? this.transferContent,
+      method: method ?? this.method,
+      cardSerial: cardSerial ?? this.cardSerial,
+      studentCode: studentCode ?? this.studentCode,
+      holderName: holderName ?? this.holderName,
+      depositCode: depositCode ?? this.depositCode,
+      actualAmount: actualAmount ?? this.actualAmount,
     );
   }
 
@@ -108,5 +141,11 @@ class TopUpOrderEntity extends Equatable {
     accountNumber,
     accountHolder,
     transferContent,
+    method,
+    cardSerial,
+    studentCode,
+    holderName,
+    depositCode,
+    actualAmount,
   ];
 }

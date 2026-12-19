@@ -95,12 +95,9 @@ abstract final class WalletStrings {
   static const String topUpMethodVietqrTitle = 'Chuyển khoản VietQR 24/7';
   static const String topUpMethodVietqrSubtitle =
       'Miễn phí · Cộng số dư tức thì';
-  static const String topUpMethodEwalletTitle = 'Ví MoMo / ZaloPay';
-  static const String topUpMethodEwalletSubtitle =
-      'Miễn phí · Xác nhận qua app';
-  static const String topUpMethodCounterTitle = 'Quầy tài chính trường';
+  static const String topUpMethodCounterTitle = 'Nạp tại quầy / POS căng-tin';
   static const String topUpMethodCounterSubtitle =
-      'Nạp tiền mặt trực tiếp · Tạo mã nộp';
+      'Trả tiền mặt hoặc chuyển khoản tại quầy · Tạo mã phiếu';
   static const String topUpFeeLabel = 'Phí giao dịch';
   static const String topUpFeeValue = 'Miễn phí (0 đ)';
   static const String topUpBalanceAfterLabel = 'Số dư sau nạp';
@@ -172,4 +169,26 @@ abstract final class WalletStrings {
       'Không thể tạo đơn nạp tiền. Vui lòng thử lại.';
   static const String vietqrExpiredError =
       'Mã QR đã hết hạn, vui lòng tạo mã mới.';
+  static const String topUpActivePendingTitle =
+      'Bạn có giao dịch nạp đang chờ';
+  static const String topUpActivePendingAction = 'Tiếp tục nạp';
+  static const String topUpCompletedRealtimeToast =
+      'Nạp tiền vào ví thành công!';
+  static const String counterTopUpTitle = 'Phiếu nạp tại quầy';
+  static const String counterTopUpSubtitle =
+      'Đưa mã phiếu cho thu ngân / POS căng-tin';
+  static const String counterTopUpQrSemanticLabel =
+      'Mã QR phiếu nạp tiền tại quầy';
+  static const String counterTopUpNotice =
+      'Đưa mã QR hoặc mã phiếu này cho thu ngân / quầy căng-tin. Số dư ví sẽ tự động cập nhật ngay khi quầy xác nhận.';
+  static const String counterTopUpTxCodeLabel = 'Mã phiếu nạp';
+  static const String counterTopUpCardSerialLabel = 'Số serial thẻ';
+  static const String counterTopUpStudentCodeLabel = 'Mã sinh viên';
+  static const String counterTopUpCheckStatus = 'Kiểm tra trạng thái';
+  static const String counterTopUpPendingToast =
+      'Phiếu nạp đang chờ thu ngân xác nhận.';
+  static const String counterTopUpMatchedToast =
+      'Đã nạp tiền tại quầy thành công!';
+  static const String counterTopUpExpiredError =
+      'Phiếu nạp đã hết hạn, vui lòng tạo phiếu mới.';
 }

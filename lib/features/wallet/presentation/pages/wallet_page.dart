@@ -4,13 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:student_card_mobile/core/config/api_config.dart';
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
 import 'package:student_card_mobile/core/utils/formatters.dart';
 import 'package:student_card_mobile/di/bloc_scope.dart';
+import 'package:student_card_mobile/di/service_locator.dart';
 import 'package:student_card_mobile/features/wallet/analytics/wallet_keys.dart';
 import 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_cubit.dart';
+import 'package:student_card_mobile/features/wallet/presentation/cubit/wallet_realtime_controller.dart';
 import 'package:student_card_mobile/features/wallet/presentation/widgets/pay_receipt_row.dart';
 import 'package:student_card_mobile/features/wallet/presentation/widgets/wallet_balance_card.dart';
 import 'package:student_card_mobile/features/wallet/presentation/widgets/wallet_header.dart';
@@ -37,8 +40,74 @@ class _WalletView extends StatefulWidget {
   State<_WalletView> createState() => _WalletViewState();
 }
 
-class _WalletViewState extends State<_WalletView> {
+class _WalletViewState extends State<_WalletView> with WidgetsBindingObserver {
   int _tabIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(_ensureRealtime());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && !ApiConfig.useMockApi) {
+      unawaited(_ensureRealtime(reconnect: true));
+    }
+  }
+
+  Future<void> _ensureRealtime({bool reconnect = false}) async {
+    if (ApiConfig.useMockApi ||
+        !sl.isRegistered<WalletRealtimeController>()) {
+      return;
+    }
+    final rt = sl<WalletRealtimeController>();
+    if (reconnect) {
+      await rt.reconnectIfNeeded();
+      if (mounted) {
+        unawaited(context.read<WalletCubit>().refresh(skipDelay: true));
+      }
+    }
+    await rt.ensureConnected(
+      onWalletUpdated: () {
+        if (mounted) {
+          unawaited(context.read<WalletCubit>().onTopUpCompletedRealtime());
+        }
+      },
+      onTopUpCompleted: (payload) {
+        if (!mounted) return;
+        final txCode = (payload['tx_code'] ?? payload['entry_id'] ?? '').toString();
+        if (txCode.isNotEmpty && !rt.markNotified(txCode)) return;
+        showAppSnackBar(
+          context,
+          WalletStrings.topUpCompletedRealtimeToast,
+          isSuccess: true,
+        );
+      },
+    );
+  }
+
+  Future<void> _openTopUp() async {
+    final walletState = context.read<WalletCubit>().state;
+    if (walletState.isFrozen) {
+      showAppSnackBar(context, WalletStrings.frozenBannerBody, isError: true);
+      return;
+    }
+    final msg = await context.push<String>(AppRoutes.walletTopUp);
+    if (!mounted) return;
+    unawaited(_ensureRealtime());
+    if (msg != null && msg.isNotEmpty) {
+      unawaited(context.read<WalletCubit>().onTopUpCompletedRealtime());
+      showAppSnackBar(context, msg, isSuccess: true);
+    }
+  }
 
   void _openTxDetail(WalletTxItem item) {
     showModalBottomSheet<void>(
@@ -152,17 +221,7 @@ class _WalletViewState extends State<_WalletView> {
                         }
                         unawaited(context.push(AppRoutes.qrScan));
                       },
-                      onTopUp: () {
-                        if (walletState.isFrozen) {
-                          showAppSnackBar(
-                            context,
-                            WalletStrings.frozenBannerBody,
-                            isError: true,
-                          );
-                          return;
-                        }
-                        unawaited(context.push(AppRoutes.walletTopUp));
-                      },
+                      onTopUp: () => unawaited(_openTopUp()),
                     ),
                     const SizedBox(height: AppDimensions.spacingXl),
                     AppSegmentedTab<String>(

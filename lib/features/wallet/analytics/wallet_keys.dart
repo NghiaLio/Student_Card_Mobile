@@ -27,4 +27,9 @@ abstract final class WalletKeys {
   static const String vietqrCopyContentButton = 'wa.button.vietqr_copy_content';
   static const String vietqrCancelButton = 'wa.button.vietqr_cancel';
   static const String vietqrDoneButton = 'wa.button.vietqr_done';
+  static const String topUpActiveBanner = 'wa.banner.top_up_active';
+  static const String topUpResumeButton = 'wa.button.top_up_resume';
+  static const String counterTopUpScreen = 'wa.screen.counter_top_up';
+  static const String counterTopUpCheckButton = 'wa.button.counter_check';
+  static const String counterTopUpCancelButton = 'wa.button.counter_cancel';
 }

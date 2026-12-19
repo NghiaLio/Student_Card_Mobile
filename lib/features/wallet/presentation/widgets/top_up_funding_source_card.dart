@@ -25,11 +25,6 @@ class TopUpFundingSourceCard extends StatelessWidget {
           icon: Icons.qr_code_2,
         ),
         (
-          title: WalletStrings.topUpMethodEwalletTitle,
-          subtitle: WalletStrings.topUpMethodEwalletSubtitle,
-          icon: Icons.account_balance_wallet,
-        ),
-        (
           title: WalletStrings.topUpMethodCounterTitle,
           subtitle: WalletStrings.topUpMethodCounterSubtitle,
           icon: Icons.storefront,

@@ -167,6 +167,27 @@ class WalletRepositoryImpl implements WalletRepository {
   }
 
   @override
+  Future<ApiResult<Map<String, dynamic>>> getActiveTopUp() async {
+    if (!ApiConfig.useMockApi && _remote != null) {
+      try {
+        return ApiResult<Map<String, dynamic>>.success(
+          await _remote.getActiveTopUp(),
+        );
+      } on ApiException catch (e) {
+        return ApiResult<Map<String, dynamic>>.failure(
+          e.message,
+          code: e.code,
+          statusCode: e.statusCode,
+        );
+      }
+    }
+    return const ApiResult<Map<String, dynamic>>.failure(
+      'Mock mode',
+      code: 'MOCK_MODE',
+    );
+  }
+
+  @override
   Future<ApiResult<Map<String, dynamic>>> confirmTopUp(String txCode) async {
     if (!ApiConfig.useMockApi && _remote != null) {
       try {

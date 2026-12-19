@@ -34,6 +34,9 @@ abstract class WalletRepository {
   /// Checks status of a pending top-up [txCode].
   Future<ApiResult<Map<String, dynamic>>> getTopUpStatus(String txCode);
 
+  /// Fetches active pending or recently completed top-up order for recovery.
+  Future<ApiResult<Map<String, dynamic>>> getActiveTopUp();
+
   /// Confirms completion of top-up [txCode].
   Future<ApiResult<Map<String, dynamic>>> confirmTopUp(String txCode);
 

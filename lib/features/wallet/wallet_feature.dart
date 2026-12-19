@@ -5,6 +5,7 @@ export 'package:student_card_mobile/features/wallet/presentation/pages/payment_c
 export 'package:student_card_mobile/features/wallet/presentation/pages/payment_failure_page.dart';
 export 'package:student_card_mobile/features/wallet/presentation/pages/payment_success_page.dart';
 export 'package:student_card_mobile/features/wallet/presentation/pages/qr_scan_page.dart';
+export 'package:student_card_mobile/features/wallet/presentation/pages/wallet_counter_top_up_page.dart';
 export 'package:student_card_mobile/features/wallet/presentation/pages/wallet_page.dart';
 export 'package:student_card_mobile/features/wallet/presentation/pages/wallet_top_up_page.dart';
 export 'package:student_card_mobile/features/wallet/presentation/pages/wallet_vietqr_page.dart';

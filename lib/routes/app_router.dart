@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:student_card_mobile/core/config/api_config.dart';
 import 'package:student_card_mobile/core/network/session_store.dart';
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
@@ -34,15 +35,19 @@ abstract final class AppRouter {
       refreshListenable: sl<SessionStore>(),
       observers: <NavigatorObserver>[AppRouteObserver()],
       redirect: (context, state) {
+        final loc = state.matchedLocation;
+        final session = sl<SessionStore>();
+        if (!ApiConfig.useMockApi && !session.hasSession) {
+          return loc == AppRoutes.login ? null : AppRoutes.login;
+        }
         final auth = sl<AuthCubit>().state;
         final card = sl<CardCubit>().state;
         final mustChange =
             auth.isAuthenticated &&
             (auth.mustChangePin ||
                 card.mustChangePin ||
-                sl<SessionStore>().mustChangePin);
+                session.mustChangePin);
         if (!mustChange) return null;
-        final loc = state.matchedLocation;
         if (loc == AppRoutes.pinChange ||
             loc == AppRoutes.login ||
             loc == AppRoutes.dashboard) {
@@ -225,6 +230,23 @@ abstract final class AppRouter {
                 ? extra
                 : (order != null && order.amount > 0 ? order.amount : null);
             return WalletVietQrPage(amount: amount, order: order);
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.walletCounterTopUp,
+          builder: (context, state) {
+            final extra = state.extra;
+            final order = extra is TopUpOrderEntity
+                ? extra
+                : (extra is Map<dynamic, dynamic>
+                      ? TopUpOrderEntity.fromJson(
+                          Map<String, dynamic>.from(extra),
+                        )
+                      : null);
+            final amount = extra is int
+                ? extra
+                : (order != null && order.amount > 0 ? order.amount : null);
+            return WalletCounterTopUpPage(amount: amount, order: order);
           },
         ),
         GoRoute(

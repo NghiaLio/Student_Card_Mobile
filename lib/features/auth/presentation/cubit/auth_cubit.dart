@@ -25,6 +25,47 @@ class AuthCubit extends Cubit<AuthState> {
 
   void _onSessionStoreChanged() {
     if (isClosed) return;
+    if (state.isAuthenticated && !_sessionStore.hasSession) {
+      unawaited(_repository.logout(null));
+      emit(
+        state.copyWith(
+          isAuthenticated: false,
+          clearSession: true,
+          clearError: true,
+        ),
+      );
+      return;
+    }
+    if (state.isAuthenticated &&
+        _sessionStore.hasSession &&
+        (state.accessToken != _sessionStore.accessToken ||
+            state.refreshToken != _sessionStore.refreshToken)) {
+      final nextAccess = _sessionStore.accessToken ?? '';
+      final nextRefresh = _sessionStore.refreshToken ?? '';
+      emit(
+        state.copyWith(
+          accessToken: nextAccess,
+          refreshToken: nextRefresh,
+          mustChangePin: _sessionStore.mustChangePin,
+        ),
+      );
+      unawaited(
+        _repository.saveSession(
+          AuthSessionEntity(
+            accessToken: nextAccess,
+            refreshToken: nextRefresh,
+            studentId: _sessionStore.studentId ?? state.resolvedStudentId ?? '',
+            cardId: _sessionStore.cardId ?? state.cardId ?? '',
+            walletId: _sessionStore.walletId ?? state.walletId ?? '',
+            studentName: state.studentName,
+            mustChangePin: _sessionStore.mustChangePin,
+            loginIdentifier: state.studentId,
+            rememberDevice: state.rememberDevice,
+          ),
+        ),
+      );
+      return;
+    }
     if (state.mustChangePin != _sessionStore.mustChangePin) {
       unawaited(
         _repository.writeMustChangePin(value: _sessionStore.mustChangePin),

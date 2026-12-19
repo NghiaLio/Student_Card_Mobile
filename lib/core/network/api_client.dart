@@ -1,11 +1,10 @@
-import 'dart:convert';
-
 import 'package:dio/dio.dart';
 import 'package:logger/logger.dart';
 
 import 'package:student_card_mobile/core/config/api_config.dart';
 import 'package:student_card_mobile/core/error/api_exception.dart';
 import 'package:student_card_mobile/core/logging/app_logger.dart';
+import 'package:student_card_mobile/core/network/api_log_formatter.dart';
 import 'package:student_card_mobile/core/network/session_store.dart';
 import 'package:student_card_mobile/shared/strings/app_strings.dart';
 import 'package:uuid/uuid.dart';
@@ -39,36 +38,36 @@ class ApiClient {
           }
           options.headers.putIfAbsent('X-Request-Id', _uuid.v4);
           options.extra['_startMs'] = DateTime.now().millisecondsSinceEpoch;
-          final reqBody = _formatPayload(options.data);
+          final reqBody = ApiLogFormatter.formatPayload(options.data);
           _log.d(
             reqBody.isEmpty
-                ? '→ ${options.method} ${_shortPath(options.uri)}'
-                : '→ ${options.method} ${_shortPath(options.uri)}\n  req: $reqBody',
+                ? '→ ${options.method} ${ApiLogFormatter.shortPath(options.uri)}'
+                : '→ ${options.method} ${ApiLogFormatter.shortPath(options.uri)}\n  req: $reqBody',
           );
           handler.next(options);
         },
         onResponse: (response, handler) {
-          final ms = _elapsedMs(response.requestOptions);
-          final resBody = _formatPayload(response.data);
+          final ms = ApiLogFormatter.elapsedMs(response.requestOptions);
+          final resBody = ApiLogFormatter.formatPayload(response.data);
           _log.i(
             resBody.isEmpty
                 ? '← ${response.statusCode} ${response.requestOptions.method} '
-                      '${_shortPath(response.requestOptions.uri)} (${ms}ms)'
+                      '${ApiLogFormatter.shortPath(response.requestOptions.uri)} (${ms}ms)'
                 : '← ${response.statusCode} ${response.requestOptions.method} '
-                      '${_shortPath(response.requestOptions.uri)} (${ms}ms)\n  res: $resBody',
+                      '${ApiLogFormatter.shortPath(response.requestOptions.uri)} (${ms}ms)\n  res: $resBody',
           );
           handler.next(response);
         },
         onError: (error, handler) async {
-          final ms = _elapsedMs(error.requestOptions);
+          final ms = ApiLogFormatter.elapsedMs(error.requestOptions);
           final code = error.response?.statusCode ?? error.type.name;
-          final errBody = _formatPayload(error.response?.data);
+          final errBody = ApiLogFormatter.formatPayload(error.response?.data);
           _log.w(
             errBody.isEmpty
                 ? '✖ $code ${error.requestOptions.method} '
-                      '${_shortPath(error.requestOptions.uri)} (${ms}ms)'
+                      '${ApiLogFormatter.shortPath(error.requestOptions.uri)} (${ms}ms)'
                 : '✖ $code ${error.requestOptions.method} '
-                      '${_shortPath(error.requestOptions.uri)} (${ms}ms)\n  res: $errBody',
+                      '${ApiLogFormatter.shortPath(error.requestOptions.uri)} (${ms}ms)\n  res: $errBody',
           );
           if (await _tryRefreshAndRetry(error, handler)) {
             return;
@@ -83,68 +82,7 @@ class ApiClient {
   final Dio _dio;
   final Uuid _uuid = const Uuid();
   final Logger _log = AppLogger.tagged('API');
-  bool _isRefreshing = false;
-
-  String _shortPath(Uri uri) =>
-      uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path;
-
-  int _elapsedMs(RequestOptions options) {
-    final start = options.extra['_startMs'];
-    if (start is int) {
-      return DateTime.now().millisecondsSinceEpoch - start;
-    }
-    return 0;
-  }
-
-  String _formatPayload(Object? data) {
-    if (data == null) return '';
-    if (data is FormData) {
-      return 'FormData(files: ${data.files.length}, fields: ${data.fields.length})';
-    }
-    try {
-      final sanitized = _sanitize(data);
-      final encoded = jsonEncode(sanitized);
-      if (encoded == '{}' || encoded == '[]' || encoded == '""') return '';
-      return encoded.length > 600
-          ? '${encoded.substring(0, 600)}...(${encoded.length} chars)'
-          : encoded;
-    } on Object {
-      return data.toString();
-    }
-  }
-
-  Object? _sanitize(Object? value) {
-    if (value is Map) {
-      return <String, Object?>{
-        for (final entry in value.entries)
-          entry.key.toString(): _sanitizeField(
-            entry.key.toString(),
-            entry.value,
-          ),
-      };
-    }
-    if (value is List) {
-      return value.map(_sanitize).toList();
-    }
-    if (value is String && value.length > 300) {
-      return '${value.substring(0, 120)}...(${value.length} chars)';
-    }
-    return value;
-  }
-
-  Object? _sanitizeField(String key, Object? value) {
-    final lower = key.toLowerCase();
-    if (lower == 'password' ||
-        lower == 'pin' ||
-        lower == 'old_pin' ||
-        lower == 'new_pin') {
-      return '***';
-    }
-    if (lower == 'photo_base64' && value is String && value.length > 40) {
-      return 'base64(${value.length} chars)';
-    }
-    return _sanitize(value);
-  }
+  Future<String?>? _refreshFuture;
 
   Future<bool> _tryRefreshAndRetry(
     DioException error,
@@ -152,18 +90,38 @@ class ApiClient {
   ) async {
     final status = error.response?.statusCode;
     final path = error.requestOptions.path;
-    final refreshToken = _session.refreshToken;
-    if (status != 401 ||
-        _isRefreshing ||
-        refreshToken == null ||
-        refreshToken.isEmpty ||
-        path.contains('/auth/login') ||
+    final isAuthEndpoint = path.contains('/auth/login') ||
         path.contains('/auth/refresh') ||
-        path.contains('/verify-pin')) {
+        path.contains('/verify-pin');
+    if (status != 401 ||
+        isAuthEndpoint ||
+        error.requestOptions.extra['_retriedAfterRefresh'] == true) {
       return false;
     }
 
-    _isRefreshing = true;
+    final refreshToken = _session.refreshToken;
+    if (refreshToken == null || refreshToken.isEmpty) {
+      if (_session.hasSession) _session.clear();
+      return false;
+    }
+
+    final future = _refreshFuture ??= _performRefresh(refreshToken);
+    final newAccess = await future;
+    if (newAccess == null || newAccess.isEmpty) return false;
+
+    try {
+      final retriedOptions = error.requestOptions;
+      retriedOptions.extra['_retriedAfterRefresh'] = true;
+      retriedOptions.headers['Authorization'] = 'Bearer $newAccess';
+      final retried = await _dio.fetch<dynamic>(retriedOptions);
+      handler.resolve(retried);
+      return true;
+    } on Object {
+      return false;
+    }
+  }
+
+  Future<String?> _performRefresh(String refreshToken) async {
     try {
       final refreshRes = await _dio.post<dynamic>(
         '/api/auth/refresh',
@@ -172,23 +130,16 @@ class ApiClient {
       final body = _asMap(refreshRes.data);
       final newAccess = body['access_token']?.toString();
       final newRefresh = body['refresh_token']?.toString();
-      if (newAccess == null || newAccess.isEmpty) {
-        return false;
-      }
-      _session.accessToken = newAccess;
-      if (newRefresh != null && newRefresh.isNotEmpty) {
-        _session.refreshToken = newRefresh;
-      }
-
-      final retriedOptions = error.requestOptions;
-      retriedOptions.headers['Authorization'] = 'Bearer $newAccess';
-      final retried = await _dio.fetch<dynamic>(retriedOptions);
-      handler.resolve(retried);
-      return true;
+      if (newAccess == null || newAccess.isEmpty) return null;
+      _session.updateTokens(accessToken: newAccess, refreshToken: newRefresh);
+      return newAccess;
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) _session.clear();
+      return null;
     } on Object {
-      return false;
+      return null;
     } finally {
-      _isRefreshing = false;
+      _refreshFuture = null;
     }
   }
 
