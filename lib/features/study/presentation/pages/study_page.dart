@@ -1,12 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:student_card_mobile/core/storage/app_cache_storage.dart';
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
 import 'package:student_card_mobile/core/utils/formatters.dart';
 import 'package:student_card_mobile/di/bloc_scope.dart';
+import 'package:student_card_mobile/di/service_locator.dart';
 import 'package:student_card_mobile/features/study/analytics/study_keys.dart';
 import 'package:student_card_mobile/features/study/presentation/cubit/study_cubit.dart';
 import 'package:student_card_mobile/features/study/presentation/widgets/month_calendar_card.dart';
@@ -39,10 +43,46 @@ class _StudyView extends StatefulWidget {
 }
 
 class _StudyViewState extends State<_StudyView> {
+  static const String _viewModeCacheKey = 'study_view_mode';
+
   int _viewIndex = 0;
   int _tabIndex = 0;
   DateTime _focusedDay = DateTime.now();
   DateTime _selectedDay = DateTime.now();
+
+  AppCacheStorage? get _cache =>
+      sl.isRegistered<AppCacheStorage>() ? sl<AppCacheStorage>() : null;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_restoreViewMode());
+  }
+
+  Future<void> _restoreViewMode() async {
+    final cache = _cache;
+    if (cache == null) return;
+    final data = await cache.readJson(_viewModeCacheKey);
+    final saved = data?['view_index'];
+    if (!mounted || saved is! int || (saved != 0 && saved != 1)) return;
+    if (saved != _viewIndex) {
+      setState(() => _viewIndex = saved);
+    }
+  }
+
+  void _setViewMode(int index) {
+    if (_viewIndex == index) return;
+    setState(() => _viewIndex = index);
+    final cache = _cache;
+    if (cache != null) {
+      unawaited(
+        cache.writeJson(
+          _viewModeCacheKey,
+          <String, dynamic>{'view_index': index},
+        ),
+      );
+    }
+  }
 
   String _daySectionTitle(DateTime day) {
     final now = DateTime.now();
@@ -115,7 +155,7 @@ class _StudyViewState extends State<_StudyView> {
             ],
             selectedIndex: _viewIndex,
             labelTextStyle: AppTextStyles.labelSm,
-            onChanged: (index) => setState(() => _viewIndex = index),
+            onChanged: _setViewMode,
           ),
         ),
         const SizedBox(width: AppDimensions.spacingSm),
@@ -221,7 +261,7 @@ class _StudyViewState extends State<_StudyView> {
             for (final item in grouped[day]!)
               StudySlotCard(
                 time: item.timeRange,
-                timeColor: item.highlight ? null : AppColors.onSurfaceVariant,
+                timeColor: AppColors.success,
                 badgeLabel: item.highlight ? item.periodBadge : null,
                 trailingLabel: item.highlight ? null : item.periodBadge,
                 title: item.subjectName,
@@ -252,7 +292,7 @@ class _StudyViewState extends State<_StudyView> {
       for (final (int idx, exam) in exams.indexed) ...<Widget>[
         StudySlotCard(
           time: '${AppFormatters.formatDateVi(exam.date)} · ${exam.startTime}',
-          timeColor: exam.highlight ? null : AppColors.onSurfaceVariant,
+          timeColor: AppColors.warning,
           badgeLabel: exam.highlight ? exam.periodBadge : null,
           badgeTone: AppBadgeTone.warning,
           trailingLabel: exam.highlight ? null : exam.periodBadge,

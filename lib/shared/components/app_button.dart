@@ -130,12 +130,38 @@ class _AppButtonState extends State<AppButton> {
                     ? AppDimensions.spacingSm
                     : AppDimensions.spacingMd,
               ),
-              child: Row(
-                mainAxisSize:
-                    widget.expanded ? MainAxisSize.max : MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
+              child: Stack(
+                alignment: Alignment.center,
                 children: <Widget>[
-                  if (effectiveLoading) ...<Widget>[
+                  Opacity(
+                    opacity: effectiveLoading ? 0 : 1,
+                    child: Row(
+                      mainAxisSize:
+                          widget.expanded ? MainAxisSize.max : MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        if (widget.icon != null) ...<Widget>[
+                          Icon(
+                            widget.icon,
+                            size: AppDimensions.iconSize,
+                            color: effectiveForeground,
+                          ),
+                          const SizedBox(width: AppDimensions.spacingXs),
+                        ],
+                        Flexible(
+                          child: Text(
+                            widget.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.labelLg.copyWith(
+                              color: effectiveForeground,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (effectiveLoading)
                     SizedBox.square(
                       dimension: AppDimensions.iconSizeSm,
                       child: CircularProgressIndicator(
@@ -143,25 +169,6 @@ class _AppButtonState extends State<AppButton> {
                         color: effectiveForeground,
                       ),
                     ),
-                    const SizedBox(width: AppDimensions.spacingSm),
-                  ] else if (widget.icon != null) ...<Widget>[
-                    Icon(
-                      widget.icon,
-                      size: AppDimensions.iconSize,
-                      color: effectiveForeground,
-                    ),
-                    const SizedBox(width: AppDimensions.spacingXs),
-                  ],
-                  Flexible(
-                    child: Text(
-                      widget.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.labelLg.copyWith(
-                        color: effectiveForeground,
-                      ),
-                    ),
-                  ),
                 ],
               ),
             ),

@@ -50,6 +50,7 @@ class _CardProfileViewState extends State<_CardProfileView> {
   Uint8List? _draftPhotoBytes;
   double? _draftSizeKb;
   bool _saving = false;
+  String? _savingLabel;
   Timer? _sessionTicker;
 
   @override
@@ -200,7 +201,12 @@ class _CardProfileViewState extends State<_CardProfileView> {
     );
     if (pin == null || !mounted) return;
 
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _savingLabel = _draftPhotoBase64 != null
+          ? 'Đang lưu ảnh lên chip thẻ...'
+          : 'Đang cập nhật hồ sơ lên chip thẻ...';
+    });
     try {
       final cardCubit = context.read<CardCubit>();
       var photoSaved = false;
@@ -217,6 +223,7 @@ class _CardProfileViewState extends State<_CardProfileView> {
           return;
         }
         photoSaved = true;
+        setState(() => _savingLabel = 'Đang cập nhật hồ sơ lên chip thẻ...');
       }
 
       final profileError = await cardCubit.updateProfile(
@@ -257,7 +264,10 @@ class _CardProfileViewState extends State<_CardProfileView> {
       }
     } finally {
       if (mounted) {
-        setState(() => _saving = false);
+        setState(() {
+          _saving = false;
+          _savingLabel = null;
+        });
       }
     }
   }
@@ -277,18 +287,20 @@ class _CardProfileViewState extends State<_CardProfileView> {
         ? '${_draftSizeKb!.toStringAsFixed(1)} KB / 15 KB'
         : cardState.photoSizeLabel;
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: GestureDetector(
-        onTap: () => FocusScope.of(context).unfocus(),
-        child: Column(
-          children: <Widget>[
-            AppScreenHeader(
-              key: const ValueKey<String>(CardKeys.profileScreen),
-              title: CardStrings.editProfileTitle,
-              subtitle: CardStrings.profileSubtitle,
-              onBack: _onCancel,
-            ),
+    return Stack(
+      children: <Widget>[
+        Scaffold(
+          backgroundColor: AppColors.background,
+          body: GestureDetector(
+            onTap: () => FocusScope.of(context).unfocus(),
+            child: Column(
+              children: <Widget>[
+                AppScreenHeader(
+                  key: const ValueKey<String>(CardKeys.profileScreen),
+                  title: CardStrings.editProfileTitle,
+                  subtitle: CardStrings.profileSubtitle,
+                  onBack: _saving ? null : _onCancel,
+                ),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(
@@ -343,7 +355,7 @@ class _CardProfileViewState extends State<_CardProfileView> {
                 label: CardStrings.profileCancel,
                 variant: AppButtonVariant.secondary,
                 expanded: true,
-                onPressed: _onCancel,
+                onPressed: _saving ? null : _onCancel,
               ),
             ),
             const SizedBox(width: AppDimensions.spacingSm),
@@ -353,12 +365,46 @@ class _CardProfileViewState extends State<_CardProfileView> {
                 key: const ValueKey<String>(CardKeys.profileSaveButton),
                 label: CardStrings.profileSave,
                 expanded: true,
+                isLoading: _saving,
                 onPressed: _saving ? null : () => unawaited(_onSave()),
               ),
             ),
           ],
         ),
       ),
+    ),
+        if (_saving)
+          Positioned.fill(
+            child: ColoredBox(
+              color: AppColors.onBackground.withValues(alpha: 0.35),
+              child: Center(
+                child: Material(
+                  color: Colors.transparent,
+                  child: AppCard(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const SizedBox.square(
+                          dimension: AppDimensions.iconSizeLg,
+                          child: CircularProgressIndicator(
+                            strokeWidth: AppDimensions.loaderStrokeWidth,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        const SizedBox(height: AppDimensions.spacingMd),
+                        Text(
+                          _savingLabel ?? 'Đang lưu thay đổi...',
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.labelLg,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

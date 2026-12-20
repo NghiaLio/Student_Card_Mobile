@@ -120,7 +120,7 @@ class MonthCalendarCard extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      if (hasClass) const _LegendDot(color: AppColors.primary),
+                      if (hasClass) const _LegendDot(color: AppColors.success),
                       if (hasClass && hasExam)
                         const SizedBox(width: AppDimensions.spacingXs),
                       if (hasExam) const _LegendDot(color: AppColors.warning),
@@ -137,7 +137,7 @@ class MonthCalendarCard extends StatelessWidget {
           const SizedBox(height: AppDimensions.spacingSm),
           Row(
             children: <Widget>[
-              const _LegendDot(color: AppColors.primary),
+              const _LegendDot(color: AppColors.success),
               const SizedBox(width: AppDimensions.spacingXs),
               Text(
                 StudyStrings.legendClass,

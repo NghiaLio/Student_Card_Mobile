@@ -12,6 +12,7 @@ class AgendaSlotCard extends StatelessWidget {
     required this.title,
     required this.meta,
     this.highlight = false,
+    this.isExam = false,
     super.key,
   });
 
@@ -20,9 +21,11 @@ class AgendaSlotCard extends StatelessWidget {
   final String title;
   final String meta;
   final bool highlight;
+  final bool isExam;
 
   @override
   Widget build(BuildContext context) {
+    final accent = isExam ? AppColors.warning : AppColors.success;
     return AppCard(
       padding: const EdgeInsets.all(AppDimensions.spacingLg),
       child: IntrinsicHeight(
@@ -35,9 +38,7 @@ class AgendaSlotCard extends StatelessWidget {
                 Text(
                   start,
                   style: AppTextStyles.monoMd.copyWith(
-                    color: highlight
-                        ? AppColors.primary
-                        : AppColors.onSurfaceVariant,
+                    color: accent,
                   ),
                 ),
                 Text(
@@ -50,15 +51,31 @@ class AgendaSlotCard extends StatelessWidget {
             ),
             const SizedBox(width: AppDimensions.spacingMd),
             Container(
-              width: AppDimensions.outlineWidth,
-              color: AppColors.outlineVariant,
+              width: 3,
+              decoration: BoxDecoration(
+                color: accent,
+                borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+              ),
             ),
             const SizedBox(width: AppDimensions.spacingMd),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(title, style: AppTextStyles.titleLg),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(title, style: AppTextStyles.titleLg),
+                      ),
+                      const SizedBox(width: AppDimensions.spacingXs),
+                      AppBadge(
+                        label: isExam ? 'Lịch thi' : 'Lịch học',
+                        tone: isExam
+                            ? AppBadgeTone.warning
+                            : AppBadgeTone.success,
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: AppDimensions.spacingXs),
                   Text(
                     meta,

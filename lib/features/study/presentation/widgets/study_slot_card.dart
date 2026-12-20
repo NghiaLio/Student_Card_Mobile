@@ -27,48 +27,72 @@ class StudySlotCard extends StatelessWidget {
   final AppBadgeTone badgeTone;
   final VoidCallback? onTap;
 
+  Color get _accentColor => switch (badgeTone) {
+    AppBadgeTone.warning => AppColors.warning,
+    AppBadgeTone.error => AppColors.error,
+    AppBadgeTone.success => AppColors.success,
+    AppBadgeTone.primary => AppColors.primary,
+    AppBadgeTone.neutral => AppColors.outlineVariant,
+  };
+
   @override
   Widget build(BuildContext context) {
     return AppCard(
       onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  time,
-                  style: AppTextStyles.monoMd.copyWith(
-                    color: timeColor ?? AppColors.onPrimaryContainer,
-                  ),
-                ),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Container(
+              width: 3,
+              decoration: BoxDecoration(
+                color: _accentColor,
+                borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
               ),
-              if (badgeLabel != null)
-                AppBadge(
-                  label: badgeLabel!,
-                  tone: badgeTone,
-                  showDot: badgeTone == AppBadgeTone.success,
-                )
-              else if (trailingLabel != null)
-                Text(
-                  trailingLabel!,
-                  style: AppTextStyles.labelSm.copyWith(
-                    color: AppColors.onSurfaceVariant,
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: AppDimensions.spacingSm),
-          Text(title, style: AppTextStyles.titleLg),
-          const SizedBox(height: AppDimensions.spacingXs),
-          Text(
-            meta,
-            style: AppTextStyles.bodySm.copyWith(
-              color: AppColors.onSurfaceVariant,
             ),
-          ),
-        ],
+            const SizedBox(width: AppDimensions.spacingMd),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Text(
+                          time,
+                          style: AppTextStyles.monoMd.copyWith(
+                            color: timeColor ?? _accentColor,
+                          ),
+                        ),
+                      ),
+                      if (badgeLabel != null)
+                        AppBadge(
+                          label: badgeLabel!,
+                          tone: badgeTone,
+                        )
+                      else if (trailingLabel != null)
+                        Text(
+                          trailingLabel!,
+                          style: AppTextStyles.labelSm.copyWith(
+                            color: AppColors.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: AppDimensions.spacingSm),
+                  Text(title, style: AppTextStyles.titleLg),
+                  const SizedBox(height: AppDimensions.spacingXs),
+                  Text(
+                    meta,
+                    style: AppTextStyles.bodySm.copyWith(
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

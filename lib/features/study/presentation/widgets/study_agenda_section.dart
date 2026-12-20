@@ -22,19 +22,18 @@ class StudyAgendaSection extends StatelessWidget {
   final ValueChanged<ScheduleItem>? onItemTap;
 
   String _dayHeaderTitle() {
-    if (selectedDay.year == 2026 && selectedDay.month == 12) {
-      switch (selectedDay.day) {
-        case 5:
-          return StudyStrings.day5Title;
-        case 6:
-          return StudyStrings.day6Title;
-        case 12:
-          return StudyStrings.day12Title;
-        case 16:
-          return StudyStrings.day16Title;
-      }
-    }
-    return AppFormatters.formatWeekdayDateVi(selectedDay);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final tomorrow = today.add(const Duration(days: 1));
+    final target = DateTime(
+      selectedDay.year,
+      selectedDay.month,
+      selectedDay.day,
+    );
+    final formatted = AppFormatters.formatWeekdayDateVi(selectedDay);
+    if (target == today) return 'Hôm nay · $formatted';
+    if (target == tomorrow) return 'Ngày mai · $formatted';
+    return formatted;
   }
 
   String _countLabel() {
@@ -92,6 +91,7 @@ class StudyAgendaSection extends StatelessWidget {
                       : item.subjectName,
                   meta: item.metaLine,
                   highlight: item.highlight,
+                  isExam: item.isExam,
                 ),
               ),
             ),
