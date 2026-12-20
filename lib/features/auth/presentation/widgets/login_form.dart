@@ -110,38 +110,61 @@ class _LoginFormState extends State<LoginForm> {
             ),
             const SizedBox(height: AppDimensions.spacingSm),
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                Checkbox(
-                  key: const ValueKey<String>(AuthKeys.rememberCheckbox),
-                  value: authState.rememberDevice,
-                  activeColor: AppColors.primary,
-                  onChanged: (value) => context
-                      .read<AuthCubit>()
-                      .toggleRememberDevice(value: value),
-                ),
-                Flexible(
-                  child: GestureDetector(
-                    onTap: () => context.read<AuthCubit>().toggleRememberDevice(
-                      value: !authState.rememberDevice,
-                    ),
-                    child: Text(
-                      AppStrings.loginRememberDevice,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.bodySm.copyWith(
-                        color: AppColors.onSurfaceVariant,
+                Expanded(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Checkbox(
+                        key: const ValueKey<String>(AuthKeys.rememberCheckbox),
+                        value: authState.rememberDevice,
+                        activeColor: AppColors.primary,
+                        visualDensity: const VisualDensity(
+                          horizontal: -4,
+                          vertical: -4,
+                        ),
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        onChanged: (value) => context
+                            .read<AuthCubit>()
+                            .toggleRememberDevice(value: value),
                       ),
-                    ),
+                      const SizedBox(width: AppDimensions.spacingXs),
+                      Flexible(
+                        child: GestureDetector(
+                          onTap: () =>
+                              context.read<AuthCubit>().toggleRememberDevice(
+                                value: !authState.rememberDevice,
+                              ),
+                          child: Text(
+                            AppStrings.loginRememberDevice,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.bodySm.copyWith(
+                              color: AppColors.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(width: AppDimensions.spacingSm),
-                AppButton(
+                TextButton(
                   key: const ValueKey<String>(AuthKeys.forgotPasswordLink),
-                  label: AppStrings.loginForgotPassword,
-                  variant: AppButtonVariant.text,
-                  compact: true,
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
                   onPressed: () => LoginAuthSheets.showForgotPassword(
                     context,
                     initialEmail: _emailController.text,
+                  ),
+                  child: Text(
+                    AppStrings.loginForgotPassword,
+                    style: AppTextStyles.labelSm.copyWith(
+                      color: AppColors.primary,
+                    ),
                   ),
                 ),
               ],
@@ -153,48 +176,6 @@ class _LoginFormState extends State<LoginForm> {
               expanded: true,
               isLoading: authState.isLoading,
               onPressed: _submit,
-            ),
-            const SizedBox(height: AppDimensions.spacingLg),
-            Row(
-              children: <Widget>[
-                const Expanded(
-                  child: Divider(
-                    color: AppColors.outlineVariant,
-                    thickness: AppDimensions.outlineWidth,
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppDimensions.spacingMd,
-                  ),
-                  child: Text(
-                    AppStrings.loginOrDivider,
-                    style: AppTextStyles.bodySm.copyWith(
-                      color: AppColors.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-                const Expanded(
-                  child: Divider(
-                    color: AppColors.outlineVariant,
-                    thickness: AppDimensions.outlineWidth,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppDimensions.spacingLg),
-            AppButton(
-              key: const ValueKey<String>(AuthKeys.nfcButton),
-              label: AppStrings.loginNfcBiometric,
-              icon: Icons.contactless,
-              expanded: true,
-              variant: AppButtonVariant.secondary,
-              onPressed: authState.isLoading
-                  ? null
-                  : () => LoginAuthSheets.showNfcBiometric(
-                      context,
-                      onSuccess: widget.onSuccess,
-                    ),
             ),
           ],
         ),

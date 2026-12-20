@@ -19,7 +19,13 @@ class StudentPhysicalCard extends StatelessWidget {
     return BlocScope<CardCubit>(
       child: BlocBuilder<CardCubit, CardState>(
         builder: (context, state) {
-          return ClipRRect(
+          final cardLabel = state.studentId.isNotEmpty
+              ? 'Thẻ sinh viên ${state.studentName}, mã ${state.studentId}'
+              : 'Thẻ sinh viên';
+          return Semantics(
+            container: true,
+            label: cardLabel,
+            child: ClipRRect(
             borderRadius: BorderRadius.circular(AppDimensions.radiusXl),
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -161,6 +167,7 @@ class StudentPhysicalCard extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
             ),
           );
         },

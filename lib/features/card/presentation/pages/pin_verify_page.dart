@@ -13,8 +13,9 @@ import 'package:student_card_mobile/core/theme/app_text_styles.dart';
 import 'package:student_card_mobile/di/bloc_scope.dart';
 import 'package:student_card_mobile/features/card/analytics/card_keys.dart';
 import 'package:student_card_mobile/features/card/presentation/cubit/card_cubit.dart';
+import 'package:student_card_mobile/features/card/presentation/widgets/forgot_pin_sheet.dart';
 import 'package:student_card_mobile/features/card/presentation/widgets/pin_dots.dart';
-import 'package:student_card_mobile/features/card/presentation/widgets/pin_keypad.dart';
+import 'package:student_card_mobile/features/card/presentation/widgets/pin_virtual_keyboard.dart';
 import 'package:student_card_mobile/features/card/strings/card_strings.dart';
 import 'package:student_card_mobile/routes/app_routes.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
@@ -157,134 +158,121 @@ class _PinVerifyViewState extends State<_PinVerifyView>
             backTooltip: CardStrings.pinCancelEntry,
           ),
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppDimensions.pageMargin,
-                vertical: AppDimensions.spacingXl,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  const Text(
-                    CardStrings.pinVerifyHeadline,
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.headlineMd,
-                  ),
-                  const SizedBox(height: AppDimensions.spacingSm),
-                  Text(
-                    summaryText,
-                    textAlign: TextAlign.center,
-                    style: AppTextStyles.bodySm,
-                  ),
-                  const SizedBox(height: AppDimensions.spacingXl),
-                  AnimatedBuilder(
-                    animation: _shakeController,
-                    builder: (context, child) {
-                      final dx =
-                          math.sin(_shakeController.value * math.pi * 4) * 8;
-                      return Transform.translate(
-                        offset: Offset(dx, 0),
-                        child: child,
-                      );
-                    },
-                    child: Center(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          PinDots(
-                            length: CardStrings.pinDigitCount,
-                            filledCount: _pin.length,
-                            value: _pin,
-                            obscure: _obscurePin,
-                            semanticLabel: CardStrings.pinDotsSemanticLabel
-                                .replaceAll('{filled}', '${_pin.length}')
-                                .replaceAll(
-                                  '{total}',
-                                  '${CardStrings.pinDigitCount}',
-                                ),
-                          ),
-                          const SizedBox(width: AppDimensions.spacingSm),
-                          AppIconButton(
-                            key: const ValueKey<String>(
-                              CardKeys.pinVerifyToggleObscure,
-                            ),
-                            icon: _obscurePin
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
-                            tooltip: _obscurePin
-                                ? CardStrings.pinShowTooltip
-                                : CardStrings.pinHideTooltip,
-                            onPressed: () =>
-                                setState(() => _obscurePin = !_obscurePin),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (ApiConfig.useMockApi) ...<Widget>[
-                    const SizedBox(height: AppDimensions.spacingMd),
-                    Text(
-                      '${CardStrings.pinDemoPrefix}${cardState.currentPin}',
-                      textAlign: TextAlign.center,
-                      style: AppTextStyles.labelSm.copyWith(
-                        color: AppColors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                  if (mustChangePin) ...<Widget>[
-                    const AppNoticeBanner(
-                      icon: Icons.lock_reset,
-                      title: CardStrings.pinMustChange9A0DTitle,
-                      message: CardStrings.pinMustChange9A0DBody,
-                    ),
-                    const SizedBox(height: AppDimensions.spacingMd),
-                    AppButton(
-                      label: CardStrings.pinGoChangeAction,
-                      expanded: true,
-                      onPressed: () => context.push(AppRoutes.pinChange),
-                    ),
-                    const SizedBox(height: AppDimensions.spacingLg),
-                  ],
-                  if (_showError && !mustChangePin) ...<Widget>[
-                    const SizedBox(height: AppDimensions.spacingLg),
-                    AppNoticeBanner(
-                      icon: Icons.warning,
-                      title: errorTitle,
-                      message: CardStrings.pinErrorBody,
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-          DecoratedBox(
-            decoration: const BoxDecoration(
-              color: AppColors.surface,
-              border: Border(
-                top: BorderSide(color: AppColors.outlineVariant),
-              ),
-            ),
-            child: SafeArea(
-              top: false,
-              child: Padding(
+            child: LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppDimensions.pageMargin,
                   vertical: AppDimensions.spacingLg,
                 ),
-                child: Semantics(
-                  label: CardStrings.pinKeypadSemanticLabel,
-                  container: true,
-                  child: PinKeypad(
-                    onDigit: _onDigit,
-                    onBackspace: _onBackspace,
-                    onClear: () => setState(() {
-                      _pin = '';
-                      _showError = false;
-                    }),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: math.max(
+                      0,
+                      constraints.maxHeight - AppDimensions.spacingLg * 2,
+                    ),
+                  ),
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        const Text(
+                          CardStrings.pinVerifyHeadline,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.headlineMd,
+                        ),
+                        const SizedBox(height: AppDimensions.spacingXs),
+                        Text(
+                          summaryText,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.bodySm.copyWith(
+                            color: AppColors.onSurfaceVariant,
+                          ),
+                        ),
+                        const SizedBox(height: AppDimensions.spacingXl),
+                        AnimatedBuilder(
+                          animation: _shakeController,
+                          builder: (context, child) {
+                            final dx =
+                                math.sin(_shakeController.value * math.pi * 4) *
+                                8;
+                            return Transform.translate(
+                              offset: Offset(dx, 0),
+                              child: child,
+                            );
+                          },
+                          child: Center(
+                            child: PinDots(
+                              length: CardStrings.pinDigitCount,
+                              filledCount: _pin.length,
+                              value: _pin,
+                              obscure: _obscurePin,
+                              semanticLabel: CardStrings.pinDotsSemanticLabel
+                                  .replaceAll('{filled}', '${_pin.length}')
+                                  .replaceAll(
+                                    '{total}',
+                                    '${CardStrings.pinDigitCount}',
+                                  ),
+                            ),
+                          ),
+                        ),
+                        if (ApiConfig.useMockApi) ...<Widget>[
+                          const SizedBox(height: AppDimensions.spacingMd),
+                          Text(
+                            '${CardStrings.pinDemoPrefix}${cardState.currentPin}',
+                            textAlign: TextAlign.center,
+                            style: AppTextStyles.labelSm.copyWith(
+                              color: AppColors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: AppDimensions.spacingMd),
+                        Center(
+                          child: TextButton(
+                            onPressed: () => showForgotPinSheet(
+                              context,
+                              initialIdentifier: cardState.studentId,
+                            ),
+                            child: const Text(
+                              'Quên mã PIN? Gửi yêu cầu cấp lại',
+                            ),
+                          ),
+                        ),
+                        if (mustChangePin) ...<Widget>[
+                          const SizedBox(height: AppDimensions.spacingLg),
+                          const AppNoticeBanner(
+                            icon: Icons.lock_reset,
+                            title: CardStrings.pinMustChange9A0DTitle,
+                            message: CardStrings.pinMustChange9A0DBody,
+                          ),
+                          const SizedBox(height: AppDimensions.spacingMd),
+                          AppButton(
+                            label: CardStrings.pinGoChangeAction,
+                            expanded: true,
+                            onPressed: () => context.push(AppRoutes.pinChange),
+                          ),
+                        ],
+                        if (_showError && !mustChangePin) ...<Widget>[
+                          const SizedBox(height: AppDimensions.spacingLg),
+                          AppNoticeBanner(
+                            icon: Icons.warning,
+                            title: errorTitle,
+                            message: CardStrings.pinErrorBody,
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
+          ),
+          PinVirtualKeyboard(
+            onDigit: _onDigit,
+            onBackspace: _onBackspace,
+            obscurePin: _obscurePin,
+            onToggleObscure: () =>
+                setState(() => _obscurePin = !_obscurePin),
           ),
         ],
       ),

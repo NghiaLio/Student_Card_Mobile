@@ -11,11 +11,13 @@ class CardManagementCard extends StatelessWidget {
   const CardManagementCard({
     this.onChangePin,
     this.onEditProfile,
+    this.onForgotPin,
     super.key,
   });
 
   final VoidCallback? onChangePin;
   final VoidCallback? onEditProfile;
+  final VoidCallback? onForgotPin;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +40,15 @@ class CardManagementCard extends StatelessWidget {
             subtitle: CardStrings.editProfileSubtitle,
             onTap: onEditProfile,
           ),
+          if (onForgotPin != null) ...<Widget>[
+            const Divider(height: AppDimensions.outlineWidth),
+            _ManagementRow(
+              icon: Icons.lock_reset,
+              title: 'Quên mã PIN thẻ',
+              subtitle: 'Gửi yêu cầu Admin cấp mã PIN tạm qua email',
+              onTap: onForgotPin,
+            ),
+          ],
         ],
       ),
     );

@@ -41,17 +41,22 @@ class _StudyView extends StatefulWidget {
 class _StudyViewState extends State<_StudyView> {
   int _viewIndex = 0;
   int _tabIndex = 0;
-  DateTime _focusedDay = DateTime(2026, 12, 5);
-  DateTime _selectedDay = DateTime(2026, 12, 5);
+  DateTime _focusedDay = DateTime.now();
+  DateTime _selectedDay = DateTime.now();
 
   String _daySectionTitle(DateTime day) {
-    if (day.year == 2026 && day.month == 12 && day.day == 5) {
-      return StudyStrings.day1Title;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final tomorrow = today.add(const Duration(days: 1));
+    final target = DateTime(day.year, day.month, day.day);
+    final formatted = AppFormatters.formatWeekdayDateVi(day);
+    if (target == today) {
+      return 'Hôm nay · $formatted';
     }
-    if (day.year == 2026 && day.month == 12 && day.day == 6) {
-      return StudyStrings.day2Title;
+    if (target == tomorrow) {
+      return 'Ngày mai · $formatted';
     }
-    return AppFormatters.formatWeekdayDateVi(day);
+    return formatted;
   }
 
   @override
@@ -247,10 +252,10 @@ class _StudyViewState extends State<_StudyView> {
       for (final (int idx, exam) in exams.indexed) ...<Widget>[
         StudySlotCard(
           time: '${AppFormatters.formatDateVi(exam.date)} · ${exam.startTime}',
-          timeColor: exam.id == 'exam-1' ? null : AppColors.onSurfaceVariant,
-          badgeLabel: exam.id == 'exam-1' ? exam.periodBadge : null,
+          timeColor: exam.highlight ? null : AppColors.onSurfaceVariant,
+          badgeLabel: exam.highlight ? exam.periodBadge : null,
           badgeTone: AppBadgeTone.warning,
-          trailingLabel: exam.id == 'exam-1' ? null : exam.periodBadge,
+          trailingLabel: exam.highlight ? null : exam.periodBadge,
           title: exam.subjectName,
           meta: exam.metaLine,
           onTap: () => StudySlotDetailSheet.show(context, exam),

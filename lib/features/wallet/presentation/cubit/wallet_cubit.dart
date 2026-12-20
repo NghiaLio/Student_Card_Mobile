@@ -202,9 +202,9 @@ class WalletCubit extends Cubit<WalletState> {
     _persist();
   }
 
-  Future<void> preparePaymentFromCode(String rawCode) async {
+  Future<bool> preparePaymentFromCode(String rawCode) async {
     final result = await _repository.resolvePayment(rawCode);
-    if (isClosed) return;
+    if (isClosed) return false;
     if (result.isSuccess && result.data != null) {
       emit(
         state.copyWith(
@@ -213,7 +213,7 @@ class WalletCubit extends Cubit<WalletState> {
           clearFailure: true,
         ),
       );
-      return;
+      return true;
     }
     emit(
       state.copyWith(
@@ -223,10 +223,11 @@ class WalletCubit extends Cubit<WalletState> {
             result.errorMessage ?? 'Không thể tra cứu mã thanh toán.',
       ),
     );
+    return false;
   }
 
   Future<bool> executePayment({
-    String pin = '246810',
+    required String pin,
     int? chipTxCounter,
   }) async {
     final payment = state.pendingPayment;

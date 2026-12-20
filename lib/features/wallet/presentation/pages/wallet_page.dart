@@ -109,6 +109,29 @@ class _WalletViewState extends State<_WalletView> with WidgetsBindingObserver {
     }
   }
 
+  Color _txStatusColor(String status) {
+    final normalized = status.trim().toUpperCase();
+    if (normalized.contains('FAIL') ||
+        normalized.contains('REVERSE') ||
+        normalized.contains('CANCEL') ||
+        normalized.contains('THẤT BẠI') ||
+        normalized.contains('HỦY')) {
+      return AppColors.error;
+    }
+    if (normalized.contains('PEND') ||
+        normalized.contains('PROCESS') ||
+        normalized.contains('ĐANG')) {
+      return AppColors.warning;
+    }
+    if (normalized.contains('SUCCEED') ||
+        normalized.contains('COMPLET') ||
+        normalized.contains('SUCCESS') ||
+        normalized.contains('THÀNH CÔNG')) {
+      return AppColors.success;
+    }
+    return AppColors.onSurfaceVariant;
+  }
+
   void _openTxDetail(WalletTxItem item) {
     showModalBottomSheet<void>(
       context: context,
@@ -152,7 +175,7 @@ class _WalletViewState extends State<_WalletView> with WidgetsBindingObserver {
                       label: WalletStrings.payFailureStatusLabel,
                       value: item.status,
                       valueStyle: AppTextStyles.labelSm.copyWith(
-                        color: AppColors.success,
+                        color: _txStatusColor(item.status),
                       ),
                     ),
                   ],
@@ -245,13 +268,20 @@ class _WalletViewState extends State<_WalletView> with WidgetsBindingObserver {
                           AppShimmerBox(height: AppDimensions.shimmerRowHeight),
                         ],
                       )
+                    else if (items.isEmpty &&
+                        walletState.errorMessage != null)
+                      AppStateView(
+                        icon: Icons.error_outline,
+                        isError: true,
+                        title: 'Không tải được giao dịch',
+                        message: walletState.errorMessage!,
+                        actionLabel: 'Thử lại',
+                        onAction: () =>
+                            unawaited(context.read<WalletCubit>().refresh()),
+                      )
                     else if (items.isEmpty)
-                      const AppCard(
-                        child: Text(
-                          WalletStrings.txEmptyMessage,
-                          textAlign: TextAlign.center,
-                          style: AppTextStyles.bodySm,
-                        ),
+                      const AppStateView(
+                        message: WalletStrings.txEmptyMessage,
                       )
                     else
                       AppCard(

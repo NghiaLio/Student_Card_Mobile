@@ -18,6 +18,7 @@ export 'package:student_card_mobile/shared/components/app_segmented_tab_item.dar
 export 'package:student_card_mobile/shared/components/app_select_field.dart';
 export 'package:student_card_mobile/shared/components/app_shimmer_box.dart';
 export 'package:student_card_mobile/shared/components/app_snack_bar.dart';
+export 'package:student_card_mobile/shared/components/app_state_view.dart';
 export 'package:student_card_mobile/shared/components/app_tabs.dart';
 export 'package:student_card_mobile/shared/components/app_text_field.dart';
 export 'package:student_card_mobile/shared/components/app_text_field_type.dart';

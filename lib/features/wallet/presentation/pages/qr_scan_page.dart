@@ -44,6 +44,7 @@ class _QrScanViewState extends State<_QrScanView> {
   MobileScannerController? _scannerController;
   bool _flashlightOn = false;
   bool _handledScan = false;
+  bool _submittingManual = false;
   String? _manualError;
 
   @override
@@ -111,22 +112,46 @@ class _QrScanViewState extends State<_QrScanView> {
     if (_handledScan) return;
     _handledScan = true;
     unawaited(HapticFeedback.mediumImpact());
-    await context.read<WalletCubit>().preparePaymentFromCode(code);
+    final walletCubit = context.read<WalletCubit>();
+    final ok = await walletCubit.preparePaymentFromCode(code);
     if (!mounted) return;
+    if (!ok) {
+      showAppSnackBar(
+        context,
+        walletCubit.state.errorMessage ?? 'Không thể tra cứu mã thanh toán.',
+        isError: true,
+      );
+      _handledScan = false;
+      return;
+    }
     await context.push(AppRoutes.payConfirm);
     if (mounted) _handledScan = false;
   }
 
-  void _onManualSubmit() {
+  Future<void> _onManualSubmit() async {
+    if (_submittingManual) return;
     FocusScope.of(context).unfocus();
     final code = _manualController.text.trim();
     if (code.isEmpty) {
       setState(() => _manualError = 'Vui lòng nhập mã quầy POS');
       return;
     }
-    setState(() => _manualError = null);
-    context.read<WalletCubit>().preparePaymentFromCode(code);
-    context.push(AppRoutes.payConfirm);
+    setState(() {
+      _manualError = null;
+      _submittingManual = true;
+    });
+    final walletCubit = context.read<WalletCubit>();
+    final ok = await walletCubit.preparePaymentFromCode(code);
+    if (!mounted) return;
+    setState(() => _submittingManual = false);
+    if (!ok) {
+      setState(
+        () => _manualError =
+            walletCubit.state.errorMessage ?? 'Không thể tra cứu mã thanh toán.',
+      );
+      return;
+    }
+    await context.push(AppRoutes.payConfirm);
   }
 
   @override

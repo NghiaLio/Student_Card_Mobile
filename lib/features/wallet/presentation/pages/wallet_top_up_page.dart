@@ -166,7 +166,13 @@ class _WalletTopUpViewState extends State<_WalletTopUpView>
     });
   }
 
-  void _onCancel() => context.pop();
+  void _onCancel() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(AppRoutes.wallet);
+    }
+  }
 
   Future<void> _onContinue() async {
     FocusScope.of(context).unfocus();

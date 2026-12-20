@@ -26,7 +26,7 @@ void main() {
     expect(find.text(AppStrings.loginPasswordLabel), findsOneWidget);
     expect(find.text(AppStrings.loginRememberDevice), findsOneWidget);
     expect(find.text(AppStrings.loginSubmit), findsOneWidget);
-    expect(find.text(AppStrings.loginNfcBiometric), findsOneWidget);
+    expect(find.text(AppStrings.loginNfcBiometric), findsNothing);
     expect(find.text(AppStrings.loginSecurityNote), findsOneWidget);
     expect(find.byType(Image), findsOneWidget);
   });

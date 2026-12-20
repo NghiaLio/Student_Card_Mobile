@@ -28,7 +28,25 @@ class ApiClient {
                  'ngrok-skip-browser-warning': 'true',
                },
              ),
-           ) {
+           ),
+       _refreshDio = Dio(
+         BaseOptions(
+           baseUrl: dio?.options.baseUrl ?? ApiConfig.baseUrl,
+           connectTimeout:
+               dio?.options.connectTimeout ?? ApiConfig.connectTimeout,
+           receiveTimeout:
+               dio?.options.receiveTimeout ?? ApiConfig.receiveTimeout,
+           headers: const <String, Object?>{
+             'Content-Type': 'application/json; charset=utf-8',
+             'Accept': 'application/json',
+             'Accept-Language': 'vi-VN',
+             'ngrok-skip-browser-warning': 'true',
+           },
+         ),
+       ) {
+    if (dio != null) {
+      _refreshDio.httpClientAdapter = dio.httpClientAdapter;
+    }
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
@@ -80,9 +98,20 @@ class ApiClient {
 
   final SessionStore _session;
   final Dio _dio;
+  final Dio _refreshDio;
   final Uuid _uuid = const Uuid();
   final Logger _log = AppLogger.tagged('API');
   Future<String?>? _refreshFuture;
+
+  static const List<String> _noRefreshPaths = <String>[
+    '/auth/login',
+    '/auth/refresh',
+    '/auth/forgot-password',
+    '/auth/verify-reset-otp',
+    '/auth/reset-password',
+    '/cards/forgot-pin',
+    '/verify-pin',
+  ];
 
   Future<bool> _tryRefreshAndRetry(
     DioException error,
@@ -90,9 +119,7 @@ class ApiClient {
   ) async {
     final status = error.response?.statusCode;
     final path = error.requestOptions.path;
-    final isAuthEndpoint = path.contains('/auth/login') ||
-        path.contains('/auth/refresh') ||
-        path.contains('/verify-pin');
+    final isAuthEndpoint = _noRefreshPaths.any(path.contains);
     if (status != 401 ||
         isAuthEndpoint ||
         error.requestOptions.extra['_retriedAfterRefresh'] == true) {
@@ -123,7 +150,7 @@ class ApiClient {
 
   Future<String?> _performRefresh(String refreshToken) async {
     try {
-      final refreshRes = await _dio.post<dynamic>(
+      final refreshRes = await _refreshDio.post<dynamic>(
         '/api/auth/refresh',
         data: <String, dynamic>{'refresh_token': refreshToken},
       );
@@ -250,6 +277,29 @@ class ApiClient {
 
   ApiException _mapDioError(DioException error) {
     final status = error.response?.statusCode;
+    if (error.type == DioExceptionType.connectionTimeout ||
+        error.type == DioExceptionType.sendTimeout ||
+        error.type == DioExceptionType.receiveTimeout) {
+      return ApiException(
+        code: 'TIMEOUT',
+        message: 'Kết nối tới máy chủ quá hạn. Vui lòng thử lại.',
+        statusCode: status,
+      );
+    }
+    if (error.type == DioExceptionType.connectionError) {
+      return ApiException(
+        code: 'NETWORK_ERROR',
+        message: 'Không có kết nối mạng. Vui lòng kiểm tra Internet và thử lại.',
+        statusCode: status,
+      );
+    }
+    if (error.type == DioExceptionType.cancel) {
+      return ApiException(
+        code: 'CANCELLED',
+        message: 'Yêu cầu đã bị hủy.',
+        statusCode: status,
+      );
+    }
     if (status == 500) {
       return ApiException(
         code: 'INTERNAL_SERVER_ERROR',
@@ -261,13 +311,22 @@ class ApiClient {
     if (data is Map) {
       return ApiException.fromJson(
         Map<String, dynamic>.from(data),
-        statusCode: error.response?.statusCode,
+        statusCode: status,
       );
     }
+    final fallbackMessage = switch (status) {
+      401 => 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn.',
+      403 => 'Bạn không có quyền thực hiện thao tác này.',
+      404 => 'Không tìm thấy dữ liệu yêu cầu.',
+      408 => 'Kết nối tới máy chủ quá hạn. Vui lòng thử lại.',
+      429 => 'Bạn thao tác quá nhanh. Vui lòng chờ một lát rồi thử lại.',
+      final int code when code >= 500 => AppStrings.systemError,
+      _ => 'Không thể kết nối tới máy chủ. Vui lòng thử lại.',
+    };
     return ApiException(
       code: 'NETWORK_ERROR',
-      message: error.message ?? 'Không thể kết nối tới máy chủ.',
-      statusCode: error.response?.statusCode,
+      message: fallbackMessage,
+      statusCode: status,
     );
   }
 }

@@ -10,6 +10,7 @@ import 'package:student_card_mobile/di/bloc_scope.dart';
 import 'package:student_card_mobile/di/service_locator.dart';
 import 'package:student_card_mobile/features/card/analytics/card_keys.dart';
 import 'package:student_card_mobile/features/card/presentation/cubit/card_cubit.dart';
+import 'package:student_card_mobile/features/card/presentation/widgets/forgot_pin_sheet.dart';
 import 'package:student_card_mobile/features/card/strings/card_strings.dart';
 import 'package:student_card_mobile/routes/app_routes.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
@@ -177,6 +178,17 @@ class _PinChangeViewState extends State<_PinChangeView> {
                               child: Text(
                                 CardStrings.pinChangeRules,
                                 style: AppTextStyles.bodySm,
+                              ),
+                            ),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton(
+                                onPressed: () => showForgotPinSheet(
+                                  context,
+                                  initialIdentifier:
+                                      context.read<CardCubit>().state.studentId,
+                                ),
+                                child: const Text('Quên mã PIN hiện tại?'),
                               ),
                             ),
                           ],

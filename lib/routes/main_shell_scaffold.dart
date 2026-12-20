@@ -7,7 +7,6 @@ import 'package:logger/logger.dart';
 
 import 'package:student_card_mobile/core/config/api_config.dart';
 import 'package:student_card_mobile/core/logging/app_logger.dart';
-import 'package:student_card_mobile/core/network/session_store.dart';
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/di/service_locator.dart';
 import 'package:student_card_mobile/features/auth/auth_feature.dart';
@@ -35,7 +34,6 @@ class _MainShellScaffoldState extends State<MainShellScaffold> {
     AppRoutes.study,
     AppRoutes.wallet,
   ];
-  bool _isDialogOpen = false;
 
   @override
   void initState() {
@@ -43,31 +41,6 @@ class _MainShellScaffoldState extends State<MainShellScaffold> {
     if (!ApiConfig.useMockApi) {
       unawaited(sl<DashboardCubit>().refresh());
     }
-    WidgetsBinding.instance.addPostFrameCallback((_) => _checkMustChangePin());
-  }
-
-  void _checkMustChangePin() {
-    if (!mounted || _isDialogOpen) return;
-    final auth = sl<AuthCubit>().state;
-    final card = sl<CardCubit>().state;
-    final mustChange =
-        auth.mustChangePin ||
-        card.mustChangePin ||
-        sl<SessionStore>().mustChangePin;
-    if (!mustChange) return;
-
-    _isDialogOpen = true;
-    unawaited(
-      MustChangePinDialog.show(
-        context,
-        onConfirm: () {
-          _isDialogOpen = false;
-          if (mounted) {
-            context.go(AppRoutes.pinChange);
-          }
-        },
-      ),
-    );
   }
 
   void _refreshTab(int index) {
@@ -102,12 +75,16 @@ class _MainShellScaffoldState extends State<MainShellScaffold> {
         BlocListener<AuthCubit, AuthState>(
           bloc: authCubit,
           listenWhen: (prev, curr) => !prev.mustChangePin && curr.mustChangePin,
-          listener: (context, state) => _checkMustChangePin(),
+          listener: (context, state) {
+            if (mounted) context.go(AppRoutes.pinChange);
+          },
         ),
         BlocListener<CardCubit, CardState>(
           bloc: cardCubit,
           listenWhen: (prev, curr) => !prev.mustChangePin && curr.mustChangePin,
-          listener: (context, state) => _checkMustChangePin(),
+          listener: (context, state) {
+            if (mounted) context.go(AppRoutes.pinChange);
+          },
         ),
         BlocListener<CardCubit, CardState>(
           bloc: cardCubit,
@@ -134,59 +111,40 @@ class _MainShellScaffoldState extends State<MainShellScaffold> {
               _showErrorSnackBar(state.errorMessage, studyCubit.clearError),
         ),
       ],
-      child: BlocBuilder<CardCubit, CardState>(
-        bloc: cardCubit,
-        builder: (context, cardState) {
-          return BlocBuilder<AuthCubit, AuthState>(
-            bloc: authCubit,
-            builder: (context, authState) {
-              final mustChange =
-                  authState.mustChangePin ||
-                  cardState.mustChangePin ||
-                  sl<SessionStore>().mustChangePin;
-              return AbsorbPointer(
-                absorbing: mustChange,
-                child: Scaffold(
-                  backgroundColor: AppColors.background,
-                  body: widget.navigationShell,
-                  bottomNavigationBar: AppBottomNav(
-                    currentIndex: widget.navigationShell.currentIndex,
-                    items: const <AppBottomNavItem>[
-                      AppBottomNavItem(
-                        label: AppStrings.navHome,
-                        icon: Icons.home,
-                      ),
-                      AppBottomNavItem(
-                        label: AppStrings.navCard,
-                        icon: Icons.credit_card,
-                      ),
-                      AppBottomNavItem(
-                        label: AppStrings.navStudy,
-                        icon: Icons.calendar_today,
-                      ),
-                      AppBottomNavItem(
-                        label: AppStrings.navWallet,
-                        icon: Icons.account_balance_wallet,
-                      ),
-                    ],
-                    onDestinationSelected: (index) {
-                      if (mustChange) return;
-                      if (index >= 0 && index < _tabRoutes.length) {
-                        _routeLog.i('SWITCH TAB → ${_tabRoutes[index]}');
-                      }
-                      _refreshTab(index);
-                      widget.navigationShell.goBranch(
-                        index,
-                        initialLocation:
-                            index == widget.navigationShell.currentIndex,
-                      );
-                    },
-                  ),
-                ),
-              );
-            },
-          );
-        },
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        body: widget.navigationShell,
+        bottomNavigationBar: AppBottomNav(
+          currentIndex: widget.navigationShell.currentIndex,
+          items: const <AppBottomNavItem>[
+            AppBottomNavItem(
+              label: AppStrings.navHome,
+              icon: Icons.home,
+            ),
+            AppBottomNavItem(
+              label: AppStrings.navCard,
+              icon: Icons.credit_card,
+            ),
+            AppBottomNavItem(
+              label: AppStrings.navStudy,
+              icon: Icons.calendar_today,
+            ),
+            AppBottomNavItem(
+              label: AppStrings.navWallet,
+              icon: Icons.account_balance_wallet,
+            ),
+          ],
+          onDestinationSelected: (index) {
+            if (index >= 0 && index < _tabRoutes.length) {
+              _routeLog.i('SWITCH TAB → ${_tabRoutes[index]}');
+            }
+            _refreshTab(index);
+            widget.navigationShell.goBranch(
+              index,
+              initialLocation: index == widget.navigationShell.currentIndex,
+            );
+          },
+        ),
       ),
     );
   }

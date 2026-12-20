@@ -11,6 +11,7 @@ import 'package:student_card_mobile/features/card/presentation/cubit/card_cubit.
 import 'package:student_card_mobile/features/card/presentation/widgets/card_code_dialog.dart';
 import 'package:student_card_mobile/features/card/presentation/widgets/card_header.dart';
 import 'package:student_card_mobile/features/card/presentation/widgets/card_management_card.dart';
+import 'package:student_card_mobile/features/card/presentation/widgets/forgot_pin_sheet.dart';
 import 'package:student_card_mobile/features/card/presentation/widgets/student_physical_card.dart';
 import 'package:student_card_mobile/features/card/strings/card_strings.dart';
 import 'package:student_card_mobile/routes/app_routes.dart';
@@ -63,6 +64,11 @@ class CardPage extends StatelessWidget {
                           onChangePin: () => context.push(AppRoutes.pinChange),
                           onEditProfile: () =>
                               context.push(AppRoutes.cardProfile),
+                          onForgotPin: () => showForgotPinSheet(
+                            context,
+                            initialIdentifier:
+                                context.read<CardCubit>().state.studentId,
+                          ),
                         ),
                       ],
                     ),

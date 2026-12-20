@@ -38,16 +38,11 @@ void main() {
       sl<CardCubit>().markMustChangePin(errorCode: '9A0D');
       await tester.pumpAndSettle();
 
-      // Dialog must appear (cannot be dismissed by tapping outside)
-      expect(find.text(AppStrings.mustChangePinDialogTitle), findsOneWidget);
-      await tester.tapAt(const Offset(5, 5));
-      await tester.pumpAndSettle();
-      expect(find.text(AppStrings.mustChangePinDialogTitle), findsOneWidget);
-
-      // Tap confirm -> navigates straight to PinChangePage
-      await tester.tap(find.text(AppStrings.mustChangePinDialogConfirm));
-      await tester.pumpAndSettle();
+      // Router redirects straight to PinChangePage (single source of truth)
       expect(find.text(CardStrings.pinChangeTitle), findsOneWidget);
+
+      // Trying to leave to another tab stays on PinChangePage
+      expect(find.text(AppStrings.navHome), findsNothing);
 
       // Complete PIN change -> unlocks and navigates to Dashboard
       await tester.enterText(

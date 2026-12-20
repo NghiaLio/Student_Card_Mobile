@@ -12,8 +12,9 @@ import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
 import 'package:student_card_mobile/features/card/analytics/card_keys.dart';
 import 'package:student_card_mobile/features/card/presentation/cubit/card_cubit.dart';
+import 'package:student_card_mobile/features/card/presentation/widgets/forgot_pin_sheet.dart';
 import 'package:student_card_mobile/features/card/presentation/widgets/pin_dots.dart';
-import 'package:student_card_mobile/features/card/presentation/widgets/pin_keypad.dart';
+import 'package:student_card_mobile/features/card/presentation/widgets/pin_virtual_keyboard.dart';
 import 'package:student_card_mobile/features/card/strings/card_strings.dart';
 import 'package:student_card_mobile/routes/app_routes.dart';
 import 'package:student_card_mobile/shared/components/components.dart';
@@ -23,12 +24,18 @@ Future<String?> showPinVerifyDialog(
   String? summary,
 }) {
   final cardCubit = context.read<CardCubit>();
-  return showDialog<String>(
+  return showGeneralDialog<String>(
     context: context,
+    barrierDismissible: true,
+    barrierLabel: CardStrings.pinCancelEntry,
     barrierColor: AppColors.onBackground.withValues(alpha: 0.5),
-    builder: (dialogContext) => BlocProvider<CardCubit>.value(
+    pageBuilder: (dialogContext, _, _) => BlocProvider<CardCubit>.value(
       value: cardCubit,
       child: PinVerifyDialog(summary: summary),
+    ),
+    transitionBuilder: (_, animation, _, child) => FadeTransition(
+      opacity: CurvedAnimation(parent: animation, curve: AppDimensions.motionEaseOut),
+      child: child,
     ),
   );
 }
@@ -53,6 +60,7 @@ class _PinVerifyDialogState extends State<PinVerifyDialog>
   bool _showError = false;
   bool _obscurePin = true;
   bool _submitting = false;
+  bool _keyboardVisible = true;
 
   @override
   void dispose() {
@@ -113,19 +121,59 @@ class _PinVerifyDialogState extends State<PinVerifyDialog>
       mustChangePin: mustChangePin,
     );
 
-    return Dialog(
-      key: const ValueKey<String>(CardKeys.pinVerifyDialog),
-      backgroundColor: AppColors.surface,
-      insetPadding: const EdgeInsets.symmetric(
-        horizontal: AppDimensions.pageMargin,
-        vertical: AppDimensions.spacingLg,
+    return Material(
+      type: MaterialType.transparency,
+      child: Column(
+        children: <Widget>[
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () {
+                if (!_submitting) Navigator.of(context).pop();
+              },
+              child: SafeArea(
+                bottom: false,
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(AppDimensions.pageMargin),
+                    child: GestureDetector(
+                      onTap: () {},
+                      child: _buildDialogCard(cardState, errorTitle, mustChangePin),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          PinVirtualKeyboard(
+            visible: _keyboardVisible,
+            showToolbar: true,
+            elevated: true,
+            obscurePin: _obscurePin,
+            onDigit: _onDigit,
+            onBackspace: _onBackspace,
+            onToggleObscure: () => setState(() => _obscurePin = !_obscurePin),
+            onHide: () => setState(() => _keyboardVisible = false),
+          ),
+        ],
       ),
-      shape: RoundedRectangleBorder(
+    );
+  }
+
+  Widget _buildDialogCard(CardState cardState, String errorTitle, bool mustChangePin) {
+    final dotsLabel = CardStrings.pinDotsSemanticLabel
+        .replaceAll('{filled}', '${_pin.length}')
+        .replaceAll('{total}', '${CardStrings.pinDigitCount}');
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: AppDimensions.dialogMaxWidth),
+      child: Material(
+        key: const ValueKey<String>(CardKeys.pinVerifyDialog),
+        color: AppColors.surface,
+        elevation: AppDimensions.spacingSm,
+        shadowColor: AppColors.onBackground.withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(AppDimensions.radiusXl),
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 400),
-        child: SingleChildScrollView(
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
           padding: const EdgeInsets.all(AppDimensions.spacingLg),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -133,20 +181,13 @@ class _PinVerifyDialogState extends State<PinVerifyDialog>
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  const Expanded(
-                    child: Text(
-                      CardStrings.pinVerifyTitle,
-                      style: AppTextStyles.titleLg,
-                    ),
-                  ),
+                  const Expanded(child: Text(CardStrings.pinVerifyTitle, style: AppTextStyles.titleLg)),
                   AppIconButton(
                     key: const ValueKey<String>(CardKeys.pinDialogCloseButton),
                     icon: Icons.close,
                     tooltip: CardStrings.pinCancelEntry,
                     onPressed: () {
-                      if (!_submitting) {
-                        Navigator.of(context).pop();
-                      }
+                      if (!_submitting) Navigator.of(context).pop();
                     },
                   ),
                 ],
@@ -154,70 +195,50 @@ class _PinVerifyDialogState extends State<PinVerifyDialog>
               const SizedBox(height: AppDimensions.spacingXs),
               Text(
                 widget.summary ?? CardStrings.pinVerifyHeadline,
-                style: AppTextStyles.bodySm.copyWith(
-                  color: AppColors.onSurfaceVariant,
-                ),
+                style: AppTextStyles.bodySm.copyWith(color: AppColors.onSurfaceVariant),
               ),
               const SizedBox(height: AppDimensions.spacingXs),
               Text(
                 CardStrings.pinDialogSessionNote,
-                style: AppTextStyles.labelSm.copyWith(
-                  color: AppColors.primary,
-                ),
+                style: AppTextStyles.labelSm.copyWith(color: AppColors.primary),
               ),
               const SizedBox(height: AppDimensions.spacingLg),
               AnimatedBuilder(
                 animation: _shakeController,
-                builder: (context, child) {
-                  final dx =
-                      math.sin(_shakeController.value * math.pi * 4) * 8;
-                  return Transform.translate(
-                    offset: Offset(dx, 0),
-                    child: child,
-                  );
-                },
-                child: Center(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      PinDots(
-                        length: CardStrings.pinDigitCount,
-                        filledCount: _pin.length,
-                        value: _pin,
-                        obscure: _obscurePin,
-                        semanticLabel: CardStrings.pinDotsSemanticLabel
-                            .replaceAll('{filled}', '${_pin.length}')
-                            .replaceAll(
-                              '{total}',
-                              '${CardStrings.pinDigitCount}',
-                            ),
-                      ),
-                      const SizedBox(width: AppDimensions.spacingSm),
-                      AppIconButton(
-                        key: const ValueKey<String>(
-                          CardKeys.pinVerifyToggleObscure,
-                        ),
-                        icon: _obscurePin
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                        tooltip: _obscurePin
-                            ? CardStrings.pinShowTooltip
-                            : CardStrings.pinHideTooltip,
-                        onPressed: () =>
-                            setState(() => _obscurePin = !_obscurePin),
-                      ),
-                    ],
+                builder: (_, child) => Transform.translate(
+                  offset: Offset(math.sin(_shakeController.value * math.pi * 4) * 8, 0),
+                  child: child,
+                ),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    if (!_keyboardVisible) setState(() => _keyboardVisible = true);
+                  },
+                  child: Center(
+                    child: PinDots(
+                      length: CardStrings.pinDigitCount,
+                      filledCount: _pin.length,
+                      value: _pin,
+                      obscure: _obscurePin,
+                      semanticLabel: dotsLabel,
+                    ),
                   ),
                 ),
               ),
+              if (!_keyboardVisible) ...<Widget>[
+                const SizedBox(height: AppDimensions.spacingSm),
+                Text(
+                  CardStrings.pinTapDotsToType,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.labelSm.copyWith(color: AppColors.onSurfaceVariant),
+                ),
+              ],
               if (ApiConfig.useMockApi) ...<Widget>[
                 const SizedBox(height: AppDimensions.spacingSm),
                 Text(
                   '${CardStrings.pinDemoPrefix}${cardState.currentPin}',
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.labelSm.copyWith(
-                    color: AppColors.onSurfaceVariant,
-                  ),
+                  style: AppTextStyles.labelSm.copyWith(color: AppColors.onSurfaceVariant),
                 ),
               ],
               if (mustChangePin) ...<Widget>[
@@ -239,27 +260,16 @@ class _PinVerifyDialogState extends State<PinVerifyDialog>
               ],
               if (_showError && !mustChangePin) ...<Widget>[
                 const SizedBox(height: AppDimensions.spacingMd),
-                AppNoticeBanner(
-                  icon: Icons.warning,
-                  title: errorTitle,
-                  message: CardStrings.pinErrorBody,
-                ),
+                AppNoticeBanner(icon: Icons.warning, title: errorTitle, message: CardStrings.pinErrorBody),
               ],
-              const SizedBox(height: AppDimensions.spacingLg),
-              Semantics(
-                label: CardStrings.pinKeypadSemanticLabel,
-                container: true,
-                child: PinKeypad(
-                  onDigit: _onDigit,
-                  onBackspace: _onBackspace,
-                  onClear: () {
-                    if (_submitting) return;
-                    setState(() {
-                      _pin = '';
-                      _showError = false;
-                    });
-                  },
-                ),
+              const SizedBox(height: AppDimensions.spacingSm),
+              TextButton(
+                onPressed: () {
+                  final sid = cardState.studentId;
+                  Navigator.of(context).pop();
+                  showForgotPinSheet(context, initialIdentifier: sid);
+                },
+                child: const Text(CardStrings.pinForgotAction),
               ),
             ],
           ),

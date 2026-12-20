@@ -12,12 +12,16 @@ class PinKeypad extends StatelessWidget {
     required this.onDigit,
     required this.onBackspace,
     this.onClear,
+    this.onToggleObscure,
+    this.obscurePin = true,
     super.key,
   });
 
   final ValueChanged<String> onDigit;
   final VoidCallback onBackspace;
   final VoidCallback? onClear;
+  final VoidCallback? onToggleObscure;
+  final bool obscurePin;
 
   @override
   Widget build(BuildContext context) {
@@ -32,12 +36,26 @@ class PinKeypad extends StatelessWidget {
             onDigit(digit);
           },
         ),
-      if (onClear != null)
+      if (onToggleObscure != null)
+        _PinKey(
+          key: const ValueKey<String>(CardKeys.pinVerifyToggleObscure),
+          icon: obscurePin
+              ? Icons.visibility_outlined
+              : Icons.visibility_off_outlined,
+          tooltip: obscurePin
+              ? CardStrings.pinShowTooltip
+              : CardStrings.pinHideTooltip,
+          isHighlighted: !obscurePin,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onToggleObscure!();
+          },
+        )
+      else if (onClear != null)
         _PinKey(
           key: const ValueKey<String>(CardKeys.pinKeypadClear),
           icon: Icons.clear_all,
           tooltip: CardStrings.pinClearTooltip,
-          isAction: true,
           onTap: () {
             HapticFeedback.selectionClick();
             onClear!();
@@ -57,7 +75,6 @@ class PinKeypad extends StatelessWidget {
         key: const ValueKey<String>(CardKeys.pinKeypadBackspace),
         icon: Icons.backspace_outlined,
         tooltip: CardStrings.pinBackspace,
-        isAction: true,
         onTap: () {
           HapticFeedback.selectionClick();
           onBackspace();
@@ -73,8 +90,8 @@ class PinKeypad extends StatelessWidget {
         child: GridView.count(
           crossAxisCount: 3,
           shrinkWrap: true,
-          mainAxisSpacing: AppDimensions.spacingMd,
-          crossAxisSpacing: AppDimensions.spacingMd,
+          mainAxisSpacing: AppDimensions.spacingSm,
+          crossAxisSpacing: AppDimensions.spacingSm,
           childAspectRatio: AppDimensions.pinKeypadAspectRatio,
           physics: const NeverScrollableScrollPhysics(),
           children: keys,
@@ -90,7 +107,7 @@ class _PinKey extends StatelessWidget {
     this.label,
     this.icon,
     this.tooltip,
-    this.isAction = false,
+    this.isHighlighted = false,
     super.key,
   });
 
@@ -98,37 +115,28 @@ class _PinKey extends StatelessWidget {
   final String? label;
   final IconData? icon;
   final String? tooltip;
-  final bool isAction;
+  final bool isHighlighted;
 
   @override
   Widget build(BuildContext context) {
-    final backgroundColor = isAction
-        ? AppColors.surfaceContainer
-        : AppColors.surface;
+    final backgroundColor = isHighlighted
+        ? AppColors.primaryContainer
+        : AppColors.surfaceContainer;
+    final foregroundColor = isHighlighted
+        ? AppColors.primary
+        : (label == null ? AppColors.onSurfaceVariant : AppColors.onSurface);
     final key = DecoratedBox(
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-        border: Border.all(
-          color: isAction ? AppColors.surfaceContainer : AppColors.outlineVariant,
-        ),
-        boxShadow: isAction
-            ? null
-            : <BoxShadow>[
-                BoxShadow(
-                  color: AppColors.onBackground.withValues(alpha: 0.04),
-                  blurRadius: AppDimensions.spacingXs,
-                  offset: const Offset(0, AppDimensions.outlineWidth),
-                ),
-              ],
+        borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
+        borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          splashColor: AppColors.primaryContainer.withValues(alpha: 0.5),
-          highlightColor: AppColors.primaryContainer.withValues(alpha: 0.25),
+          splashColor: AppColors.primaryContainer.withValues(alpha: 0.6),
+          highlightColor: AppColors.primaryContainer.withValues(alpha: 0.3),
           onTap: onTap,
           child: SizedBox(
             height: AppDimensions.pinKeypadHeight,
@@ -137,13 +145,13 @@ class _PinKey extends StatelessWidget {
                   ? Icon(
                       icon,
                       size: AppDimensions.iconSize,
-                      color: AppColors.onSurfaceVariant,
+                      color: foregroundColor,
                     )
                   : Text(
                       label!,
                       style: AppTextStyles.headlineMd.copyWith(
                         fontFamily: AppFonts.monoFallback,
-                        color: AppColors.onSurface,
+                        color: foregroundColor,
                       ),
                     ),
             ),

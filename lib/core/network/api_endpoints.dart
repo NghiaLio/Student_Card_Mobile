@@ -14,6 +14,8 @@ class ApiEndpoints {
   String get refresh => '/api/auth/refresh';
   String get nfcBiometric => '/api/auth/nfc-biometric';
   String get forgotPassword => '/api/auth/forgot-password';
+  String get verifyResetOtp => '/api/auth/verify-reset-otp';
+  String get resetPassword => '/api/auth/reset-password';
   String get logout => '/api/auth/logout';
 
   // Home / Dashboard / Campus Links
@@ -28,6 +30,7 @@ class ApiEndpoints {
   String get cardPinVerify => '/api/cards/$_cardId/verify-pin';
   String get cardDetails => '/api/cards/$_cardId/details';
   String get cardPinChange => '/api/cards/$_cardId/change-pin';
+  String get cardForgotPin => '/api/cards/forgot-pin';
   String get cardProfile => '/api/cards/$_cardId/profile';
   String get cardPhoto => '/api/cards/$_cardId/photo';
 

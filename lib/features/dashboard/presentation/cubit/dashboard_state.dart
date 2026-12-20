@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:equatable/equatable.dart';
 
+import 'package:student_card_mobile/core/config/api_config.dart';
 import 'package:student_card_mobile/core/utils/formatters.dart';
 import 'package:student_card_mobile/features/dashboard/domain/entities/campus_link_entity.dart';
 import 'package:student_card_mobile/features/dashboard/strings/dashboard_strings.dart';
@@ -28,6 +29,31 @@ class DashboardState extends Equatable {
     this.nextExamMeta = DashboardStrings.nextExamMeta,
     this.campusLinks = CampusLinkEntity.defaults,
   });
+
+  const DashboardState.empty()
+    : studentName = '',
+      studentId = '',
+      className = '',
+      email = '',
+      hasPhoto = false,
+      photoPath = null,
+      photoBytes = null,
+      balance = 0,
+      hideBalance = false,
+      txCounterLabel = '—',
+      gpaText = '—',
+      creditsText = '—',
+      nextClassTime = '',
+      nextClassTitle = '',
+      nextClassMeta = '',
+      nextExamTime = '',
+      nextExamTitle = '',
+      nextExamMeta = '',
+      campusLinks = CampusLinkEntity.defaults;
+
+  factory DashboardState.initial() => ApiConfig.useMockApi
+      ? const DashboardState()
+      : const DashboardState.empty();
 
   final String studentName;
   final String studentId;

@@ -197,15 +197,14 @@ class AuthCubit extends Cubit<AuthState> {
   }
 
   void clearMustChangePin() {
+    emit(state.copyWith(mustChangePin: false));
     _sessionStore.setMustChangePin(value: false);
     unawaited(_repository.writeMustChangePin(value: false));
-    emit(state.copyWith(mustChangePin: false));
   }
 
   void logout() {
     final refreshToken = _sessionStore.refreshToken;
     unawaited(_repository.logout(refreshToken));
-    _sessionStore.clear();
     emit(
       state.copyWith(
         isAuthenticated: false,
@@ -214,6 +213,7 @@ class AuthCubit extends Cubit<AuthState> {
         clearSession: true,
       ),
     );
+    _sessionStore.clear();
   }
 
   void _applySession(
@@ -221,14 +221,6 @@ class AuthCubit extends Cubit<AuthState> {
     String? loginIdentifier,
   }) {
     final effectiveLoginId = loginIdentifier ?? state.studentId;
-    _sessionStore.saveFromLogin(
-      studentId: session.studentId,
-      cardId: session.cardId,
-      walletId: session.walletId,
-      accessToken: session.accessToken,
-      refreshToken: session.refreshToken,
-      mustChangePin: session.mustChangePin,
-    );
     emit(
       state.copyWith(
         studentId: effectiveLoginId,
@@ -243,6 +235,14 @@ class AuthCubit extends Cubit<AuthState> {
         isAuthenticated: true,
         clearError: true,
       ),
+    );
+    _sessionStore.saveFromLogin(
+      studentId: session.studentId,
+      cardId: session.cardId,
+      walletId: session.walletId,
+      accessToken: session.accessToken,
+      refreshToken: session.refreshToken,
+      mustChangePin: session.mustChangePin,
     );
   }
 }

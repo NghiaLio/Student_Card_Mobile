@@ -48,9 +48,7 @@ abstract final class AppRouter {
                 card.mustChangePin ||
                 session.mustChangePin);
         if (!mustChange) return null;
-        if (loc == AppRoutes.pinChange ||
-            loc == AppRoutes.login ||
-            loc == AppRoutes.dashboard) {
+        if (loc == AppRoutes.pinChange) {
           return null;
         }
         return AppRoutes.pinChange;
@@ -161,13 +159,19 @@ abstract final class AppRouter {
             return PinVerifyPage(
               transactionSummary: summary,
               onVerifiedWithPin: (pin) async {
-                final txNum = cardCubit.incrementTxCounter();
+                final nextTxNum = cardCubit.state.txCounter + 1;
                 final ok = await walletCubit.executePayment(
                   pin: pin,
-                  chipTxCounter: txNum,
+                  chipTxCounter: nextTxNum,
                 );
-                if (context.mounted) {
-                  context.go(ok ? AppRoutes.paySuccess : AppRoutes.payFailure);
+                if (ok) {
+                  cardCubit.incrementTxCounter();
+                }
+                if (!context.mounted) return;
+                if (ok) {
+                  context.go(AppRoutes.paySuccess);
+                } else {
+                  context.pushReplacement(AppRoutes.payFailure);
                 }
               },
             );

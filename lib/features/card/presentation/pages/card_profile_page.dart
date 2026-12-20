@@ -50,6 +50,7 @@ class _CardProfileViewState extends State<_CardProfileView> {
   Uint8List? _draftPhotoBytes;
   double? _draftSizeKb;
   bool _saving = false;
+  Timer? _sessionTicker;
 
   @override
   void initState() {
@@ -58,10 +59,17 @@ class _CardProfileViewState extends State<_CardProfileView> {
     _emailController = TextEditingController(text: state.email);
     _classController = TextEditingController(text: state.className);
     _majorController = TextEditingController(text: state.major);
+    _sessionTicker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      if (context.read<CardCubit>().cardPinSessionRemaining != null) {
+        setState(() {});
+      }
+    });
   }
 
   @override
   void dispose() {
+    _sessionTicker?.cancel();
     _emailController.dispose();
     _classController.dispose();
     _majorController.dispose();
@@ -195,6 +203,7 @@ class _CardProfileViewState extends State<_CardProfileView> {
     setState(() => _saving = true);
     try {
       final cardCubit = context.read<CardCubit>();
+      var photoSaved = false;
       if (_draftPhotoBase64 != null) {
         final photoError = await cardCubit.updatePhoto(
           pin: pin,
@@ -207,6 +216,7 @@ class _CardProfileViewState extends State<_CardProfileView> {
           showAppSnackBar(context, photoError, isError: true);
           return;
         }
+        photoSaved = true;
       }
 
       final profileError = await cardCubit.updateProfile(
@@ -217,13 +227,27 @@ class _CardProfileViewState extends State<_CardProfileView> {
       );
       if (!mounted) return;
       if (profileError != null) {
+        if (photoSaved) {
+          setState(() {
+            _draftPhotoPath = null;
+            _draftPhotoBase64 = null;
+            _draftPhotoBytes = null;
+            _draftSizeKb = null;
+          });
+          showAppSnackBar(
+            context,
+            'Đã lưu ảnh thẻ, nhưng cập nhật hồ sơ thất bại: $profileError',
+            isError: true,
+          );
+          return;
+        }
         showAppSnackBar(context, profileError, isError: true);
         return;
       }
 
       showAppSnackBar(
         context,
-        _draftPhotoBase64 != null
+        photoSaved
             ? 'Đã cập nhật hồ sơ và ảnh lên chip thẻ'
             : 'Đã ghi thông tin hồ sơ mới lên chip thẻ',
         isSuccess: true,

@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:student_card_mobile/core/theme/app_colors.dart';
 import 'package:student_card_mobile/core/theme/app_dimensions.dart';
 import 'package:student_card_mobile/core/theme/app_text_styles.dart';
-import 'package:student_card_mobile/features/dashboard/analytics/dashboard_keys.dart';
 import 'package:student_card_mobile/features/dashboard/presentation/cubit/dashboard_cubit.dart';
 import 'package:student_card_mobile/features/dashboard/strings/dashboard_strings.dart';
 import 'package:student_card_mobile/routes/app_routes.dart';
@@ -76,20 +75,6 @@ class DashboardHeader extends StatelessWidget {
     );
   }
 
-  Future<void> _confirmLogout(BuildContext context) async {
-    final ok = await showAppConfirmDialog(
-      context: context,
-      title: DashboardStrings.logoutConfirmTitle,
-      message: DashboardStrings.logoutConfirmMessage,
-      confirmLabel: DashboardStrings.logoutAction,
-      destructive: true,
-    );
-    if (ok && context.mounted) {
-      context.read<DashboardCubit>().logout();
-      context.go(AppRoutes.login);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = context.watch<DashboardCubit>().state;
@@ -112,9 +97,12 @@ class DashboardHeader extends StatelessWidget {
           ),
           child: Row(
             children: <Widget>[
-              InkWell(
-                onTap: () => _openProfileSheet(context, state),
-                borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+              Semantics(
+                button: true,
+                label: 'Mở thông tin tài khoản và đăng xuất',
+                child: InkWell(
+                  onTap: () => _openProfileSheet(context, state),
+                  borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
                 child: Container(
                   width: AppDimensions.avatarSize,
                   height: AppDimensions.avatarSize,
@@ -142,16 +130,11 @@ class DashboardHeader extends StatelessWidget {
                                 color: AppColors.onSurfaceContainer,
                               )),
                 ),
+                ),
               ),
               const SizedBox(width: AppDimensions.spacingMd),
               Expanded(
                 child: Text(state.studentName, style: AppTextStyles.titleLg),
-              ),
-              AppIconButton(
-                key: const ValueKey<String>(DashboardKeys.logoutButton),
-                icon: Icons.logout,
-                tooltip: DashboardStrings.logoutAction,
-                onPressed: () => _confirmLogout(context),
               ),
             ],
           ),

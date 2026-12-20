@@ -128,6 +128,9 @@ class _PaymentFailureView extends StatelessWidget {
                         onPressed: () {
                           if (context.canPop()) {
                             context.pop();
+                          } else if (payment.posCode.isNotEmpty &&
+                              payment.amount > 0) {
+                            context.go(AppRoutes.payConfirm);
                           } else {
                             context.go(AppRoutes.wallet);
                           }

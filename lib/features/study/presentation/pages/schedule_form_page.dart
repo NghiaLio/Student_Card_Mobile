@@ -64,7 +64,7 @@ class _ScheduleFormViewState extends State<_ScheduleFormView> {
     final item = widget.initialItem;
     _typeIndex = (item?.isExam ?? false) ? 1 : 0;
     _repeatWeekly = item?.repeatWeekly ?? true;
-    _selectedDate = item?.date ?? DateTime(2026, 12, 5);
+    _selectedDate = item?.date ?? DateTime.now();
     _startTime = _parseTime(
       item?.startTime ?? StudyStrings.scheduleFormStartValue,
       const TimeOfDay(hour: 9, minute: 30),
@@ -84,9 +84,7 @@ class _ScheduleFormViewState extends State<_ScheduleFormView> {
       text: item?.classGroup ?? StudyStrings.scheduleFormGroupValue,
     );
     _dateController = TextEditingController(
-      text: item != null
-          ? _formatIsoDate(item.date)
-          : StudyStrings.scheduleFormDateValue,
+      text: _formatIsoDate(_selectedDate),
     );
     _startController = TextEditingController(
       text: item?.startTime ?? StudyStrings.scheduleFormStartValue,
