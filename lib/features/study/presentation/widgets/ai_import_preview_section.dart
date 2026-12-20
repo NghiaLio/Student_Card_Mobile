@@ -22,10 +22,16 @@ class AiImportPreviewSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = rows ?? StudyAiImportData.rows;
-    final title = rows == null
-        ? StudyAiImportData.previewTitle
-        : 'Dữ liệu nhận diện (${items.length})';
+    final items = rows ?? const <AiImportPreviewRecord>[];
+    if (items.isEmpty) {
+      return const AppStateView(
+        icon: Icons.upload_file_outlined,
+        title: 'Chưa có dữ liệu thời khóa biểu',
+        message:
+            'Hãy chọn tệp PDF, Excel, CSV, ICS hoặc ảnh lịch học để AI trích xuất.',
+      );
+    }
+    final title = 'Dữ liệu nhận diện (${items.length})';
     return Semantics(
       container: true,
       label: StudyStrings.aiImportPreviewSemanticLabel,

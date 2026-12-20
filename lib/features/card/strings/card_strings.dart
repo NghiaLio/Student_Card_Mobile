@@ -2,7 +2,7 @@ import 'package:student_card_mobile/shared/strings/app_strings.dart';
 
 abstract final class CardStrings {
   static const String headerTitle = 'Thẻ sinh viên';
-  static const String headerSubtitle = 'Đọc nhanh không cần PIN · ECDSA P-256';
+  static const String headerSubtitle = 'Thông tin & quản lý thẻ';
   static const String activeBadge = 'ACTIVE';
 
   static const String cardBrandLabel = 'THẺ SINH VIÊN THÔNG MINH';
