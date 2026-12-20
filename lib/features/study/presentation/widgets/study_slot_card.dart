@@ -79,8 +79,13 @@ class StudySlotCard extends StatelessWidget {
                         ),
                     ],
                   ),
-                  const SizedBox(height: AppDimensions.spacingSm),
-                  Text(title, style: AppTextStyles.titleLg),
+                  const SizedBox(height: AppDimensions.spacingXs),
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.labelLg,
+                  ),
                   const SizedBox(height: AppDimensions.spacingXs),
                   Text(
                     meta,

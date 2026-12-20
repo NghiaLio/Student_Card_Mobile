@@ -75,6 +75,7 @@ abstract final class StudyCacheMapper {
       <String, dynamic>{
         'id': item.id,
         'date': item.date.toIso8601String(),
+        if (item.endDate != null) 'end_date': item.endDate!.toIso8601String(),
         'start_time': item.startTime,
         'end_time': item.endTime,
         'subject_name': item.subjectName,

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
@@ -15,6 +16,9 @@ abstract final class ApiLogFormatter {
     if (data == null) return '';
     if (data is FormData) {
       return 'FormData(files: ${data.files.length}, fields: ${data.fields.length})';
+    }
+    if (data is Uint8List) {
+      return 'Binary(${data.length} bytes)';
     }
     try {
       final encoded = jsonEncode(_sanitize(data));
@@ -52,7 +56,9 @@ abstract final class ApiLogFormatter {
         lower == 'new_pin') {
       return '***';
     }
-    if (lower == 'photo_base64' && value is String && value.length > 40) {
+    if ((lower == 'photo_base64' || lower == 'content_base64') &&
+        value is String &&
+        value.length > 40) {
       return 'base64(${value.length} chars)';
     }
     return _sanitize(value);

@@ -80,14 +80,7 @@ class StudyState extends Equatable {
       schedules.where((item) => item.isExam).toList();
 
   List<ScheduleItem> eventsForDay(DateTime day) {
-    return schedules
-        .where(
-          (item) =>
-              item.date.year == day.year &&
-              item.date.month == day.month &&
-              item.date.day == day.day,
-        )
-        .toList();
+    return schedules.where((item) => item.occursOn(day)).toList();
   }
 
   GradeCourseItem get selectedCourse {

@@ -65,7 +65,12 @@ class AgendaSlotCard extends StatelessWidget {
                   Row(
                     children: <Widget>[
                       Expanded(
-                        child: Text(title, style: AppTextStyles.titleLg),
+                        child: Text(
+                          title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.labelLg,
+                        ),
                       ),
                       const SizedBox(width: AppDimensions.spacingXs),
                       AppBadge(

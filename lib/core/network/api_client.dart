@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:logger/logger.dart';
 
@@ -22,7 +25,6 @@ class ApiClient {
                connectTimeout: ApiConfig.connectTimeout,
                receiveTimeout: ApiConfig.receiveTimeout,
                headers: const <String, Object?>{
-                 'Content-Type': 'application/json; charset=utf-8',
                  'Accept': 'application/json',
                  'Accept-Language': 'vi-VN',
                  'ngrok-skip-browser-warning': 'true',
@@ -80,12 +82,14 @@ class ApiClient {
           final ms = ApiLogFormatter.elapsedMs(error.requestOptions);
           final code = error.response?.statusCode ?? error.type.name;
           final errBody = ApiLogFormatter.formatPayload(error.response?.data);
+          final errDetail = errBody.isNotEmpty
+              ? '\n  res: $errBody'
+              : (error.message != null && error.message!.isNotEmpty
+                    ? '\n  err: ${error.message}'
+                    : (error.error != null ? '\n  err: ${error.error}' : ''));
           _log.w(
-            errBody.isEmpty
-                ? '✖ $code ${error.requestOptions.method} '
-                      '${ApiLogFormatter.shortPath(error.requestOptions.uri)} (${ms}ms)'
-                : '✖ $code ${error.requestOptions.method} '
-                      '${ApiLogFormatter.shortPath(error.requestOptions.uri)} (${ms}ms)\n  res: $errBody',
+            '✖ $code ${error.requestOptions.method} '
+            '${ApiLogFormatter.shortPath(error.requestOptions.uri)} (${ms}ms)$errDetail',
           );
           if (await _tryRefreshAndRetry(error, handler)) {
             return;
@@ -226,15 +230,72 @@ class ApiClient {
     required String filePath,
     String fieldName = 'file',
   }) async {
-    try {
-      final formData = FormData.fromMap(<String, dynamic>{
-        fieldName: await MultipartFile.fromFile(filePath),
-      });
-      final response = await _dio.post<dynamic>(path, data: formData);
-      return _asMap(response.data);
-    } on DioException catch (e) {
-      throw _mapDioError(e);
+    final file = File(filePath);
+    final bytes = await file.readAsBytes();
+    final rawName = file.uri.pathSegments.isNotEmpty
+        ? file.uri.pathSegments.last
+        : 'upload.bin';
+    final safeName = rawName.replaceAll('"', '_');
+    final encoded = base64Encode(bytes);
+
+    _log.d(
+      'File upload (JSON base64): file=$safeName '
+      'bytes=${bytes.length} b64=${encoded.length} '
+      'host=${_dio.options.baseUrl}',
+    );
+
+    final token = _session.accessToken;
+    final body = <String, dynamic>{
+      'filename': safeName,
+      'content_base64': encoded,
+    };
+
+    for (var attempt = 1; attempt <= 2; attempt++) {
+      final uploadDio = Dio(
+        BaseOptions(
+          baseUrl: _dio.options.baseUrl,
+          connectTimeout: ApiConfig.connectTimeout,
+          sendTimeout: const Duration(seconds: 60),
+          receiveTimeout: const Duration(seconds: 90),
+          headers: <String, Object?>{
+            'Accept': 'application/json',
+            'Accept-Language': 'vi-VN',
+            'ngrok-skip-browser-warning': 'true',
+            if (token != null && token.isNotEmpty)
+              'Authorization': 'Bearer $token',
+          },
+        ),
+      );
+      try {
+        final response = await uploadDio.post<dynamic>(
+          path,
+          data: body,
+          options: Options(
+            contentType: Headers.jsonContentType,
+            persistentConnection: false,
+          ),
+        );
+        return _asMap(response.data);
+      } on DioException catch (e) {
+        final shouldRetry =
+            attempt == 1 && e.type == DioExceptionType.connectionError;
+        _log.w(
+          '✖ ${e.response?.statusCode ?? e.type.name} POST $path '
+          '(attempt $attempt) err=${e.message ?? e.error}',
+        );
+        if (shouldRetry) {
+          await Future<void>.delayed(const Duration(milliseconds: 500));
+          continue;
+        }
+        throw _mapDioError(e);
+      } finally {
+        uploadDio.close();
+      }
     }
+    throw const ApiException(
+      code: 'NETWORK_ERROR',
+      message: 'Không thể tải tệp lên máy chủ. Vui lòng thử lại.',
+    );
   }
 
   Future<Map<String, dynamic>> putMap(String path, {Object? data}) async {
